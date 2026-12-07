@@ -1,0 +1,22 @@
+{
+  "app": {
+    "title": "PacketLens",
+    "kicker": "Network protocol visual lab",
+    "skipToContent": "Skip to main content",
+    "errorHeading": "Something went wrong",
+    "errorSummary": "Refresh the page. If the problem continues, check the console."
+  },
+  "home": {
+    "heading": "See how protocols work",
+    "summary": "Choose a protocol to inspect packets, timing, and encapsulation. Protocol content arrives in C1."
+  },
+  "protocol": {
+    "heading": "Protocol workspace",
+    "placeholder": "Placeholder workspace for protocol {{id}}. Protocol data arrives in C1."
+  },
+  "notFound": {
+    "heading": "Page not found",
+    "summary": "There is no page at this address.",
+    "back": "Back to home"
+  }
+}
