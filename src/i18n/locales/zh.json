@@ -59,11 +59,7 @@
   "topology": {
     "title": "网络拓扑",
     "viewNetwork": "网络",
-    "viewSequence": "时序",
-    "state": {
-      "source": "源",
-      "destination": "目的"
-    }
+    "viewSequence": "时序"
   },
   "sequence": {
     "title": "时序图"

@@ -59,11 +59,7 @@
   "topology": {
     "title": "Network topology",
     "viewNetwork": "Network",
-    "viewSequence": "Sequence",
-    "state": {
-      "source": "SRC",
-      "destination": "DST"
-    }
+    "viewSequence": "Sequence"
   },
   "sequence": {
     "title": "Sequence diagram"

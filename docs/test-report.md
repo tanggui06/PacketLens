@@ -11,9 +11,9 @@
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
 | `npm run test` | 11 个测试文件，42 个测试通过 |
-| `npm run validate:data` | 2 个协议、276 个 zh key、276 个 en key；结构、golden fixtures、校验和通过 |
+| `npm run validate:data` | 2 个协议、274 个 zh key、274 个 en key；结构、golden fixtures、校验和通过 |
 | `npm run test:e2e` | 7 条通过：DNS/TCP 闭环 + 1920/1280/768/390/360 布局（Chrome） |
-| `npm run build` | 通过；JS gzip 148.47 KB |
+| `npm run build` | 通过；JS gzip 148.36 KB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
