@@ -1,6 +1,7 @@
 import { I18nextProvider } from 'react-i18next';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { i18n } from '../i18n';
+import { DeviceSheetRoute } from '../routes/DeviceSheetRoute';
 import { HomeRoute } from '../routes/HomeRoute';
 import { NotFoundRoute } from '../routes/NotFoundRoute';
 import { ProtocolRoute } from '../routes/ProtocolRoute';
@@ -17,6 +18,9 @@ export function App() {
             <Routes>
               <Route path="/" element={<HomeRoute />} />
               <Route path="/protocol/:id" element={<ProtocolRoute />} />
+              {import.meta.env.DEV ? (
+                <Route path="/devices" element={<DeviceSheetRoute />} />
+              ) : null}
               <Route path="*" element={<NotFoundRoute />} />
             </Routes>
           </AppShell>

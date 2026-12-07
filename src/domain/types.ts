@@ -1,5 +1,9 @@
 export type Id = string;
 
+export const DEVICE_TYPES = ['client', 'router', 'switch', 'server', 'cloud'] as const;
+
+export type DeviceType = (typeof DEVICE_TYPES)[number];
+
 export interface Fact {
   labelKey: string;
   value?: string;
