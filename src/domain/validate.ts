@@ -160,6 +160,9 @@ export function validateProtocol(protocol: ProtocolDefinition): string[] {
   validateSteps(protocol.timeline.steps, protocol.timeline.durationMs, issues);
 
   const nodeIds = new Set(protocol.scene.nodes.map((node) => node.id));
+  const linkPairs = new Set(
+    protocol.scene.links.map((link) => [link.fromNodeId, link.toNodeId].sort().join('|')),
+  );
   const stepIndices = new Set(protocol.timeline.steps.map((step) => step.index));
   const stepById = new Map(protocol.timeline.steps.map((step) => [step.id, step]));
 
@@ -196,6 +199,27 @@ export function validateProtocol(protocol: ProtocolDefinition): string[] {
     }
     if (!nodeIds.has(packet.srcNodeId) || !nodeIds.has(packet.dstNodeId)) {
       addIssue(issues, 'V-10', `Packet ${packet.id} references a missing node`);
+    }
+    if (packet.routeNodeIds) {
+      const route = packet.routeNodeIds;
+      if (route[0] !== packet.srcNodeId || route.at(-1) !== packet.dstNodeId) {
+        addIssue(issues, 'V-10', `Packet ${packet.id} route endpoints do not match src/dst`);
+      }
+      for (const nodeId of route) {
+        if (!nodeIds.has(nodeId)) {
+          addIssue(issues, 'V-10', `Packet ${packet.id} route references missing node ${nodeId}`);
+        }
+      }
+      for (let index = 0; index < route.length - 1; index += 1) {
+        const pair = [route[index], route[index + 1]].sort().join('|');
+        if (!linkPairs.has(pair)) {
+          addIssue(
+            issues,
+            'V-10',
+            `Packet ${packet.id} route has no link between ${route[index]} and ${route[index + 1]}`,
+          );
+        }
+      }
     }
     if (
       packet.sendMs < step.startMs ||

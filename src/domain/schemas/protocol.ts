@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DEVICE_TYPES } from '../types';
 import type {
   Fact,
   Field,
@@ -25,7 +26,9 @@ export const FactSchema: z.ZodType<Fact> = z
 export const SceneNodeSchema: z.ZodType<SceneNode> = z.object({
   id: z.string().min(1),
   labelKey: z.string().min(1),
+  deviceType: z.enum(DEVICE_TYPES).optional(),
   address: z.string().optional(),
+  labelPosition: z.enum(['above', 'below', 'right']).optional(),
   position: z.object({ x: z.number(), y: z.number() }),
   visibleDuringSteps: z.array(z.number().int().nonnegative()).optional(),
 });
@@ -88,6 +91,7 @@ export const PacketSchema: z.ZodType<Packet> = z.object({
   stepId: z.string().min(1),
   srcNodeId: z.string().min(1),
   dstNodeId: z.string().min(1),
+  routeNodeIds: z.array(z.string().min(1)).min(2).optional(),
   sendMs: z.number().nonnegative(),
   arriveMs: z.number().nonnegative(),
   protocolLabel: z.string().min(1),

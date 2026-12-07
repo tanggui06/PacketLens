@@ -20,9 +20,16 @@
     "summary": "这个地址没有对应的页面。",
     "back": "返回首页"
   },
+  "catalog": {
+    "title": "互联网协议"
+  },
   "workspace": {
     "steps": "步骤",
     "stepDetail": "步骤详情",
+    "overview": "协议概览",
+    "contextRail": "协议概览与步骤",
+    "packetFlow": "数据包流",
+    "views": "视图",
     "noStep": "选择一个步骤，或播放时间轴。",
     "facts": "协议要点"
   },
@@ -50,7 +57,13 @@
     "empty": "时间轴到达前没有数据包。"
   },
   "topology": {
-    "title": "网络拓扑"
+    "title": "网络拓扑",
+    "viewNetwork": "网络",
+    "viewSequence": "时序",
+    "state": {
+      "source": "源",
+      "destination": "目的"
+    }
   },
   "sequence": {
     "title": "时序图"
@@ -80,19 +93,27 @@
     "name": "DNS",
     "summary": "域名系统：把域名解析为 IP 地址。",
     "fact": {
-      "rfc": { "label": "规范" },
-      "transport": { "label": "传输" },
+      "rfc": {
+        "label": "规范"
+      },
+      "transport": {
+        "label": "传输"
+      },
       "scenario": {
         "label": "场景",
         "value": "递归解析 www.example.com 的 A 记录"
       },
-      "record": { "label": "记录类型" }
+      "record": {
+        "label": "记录类型"
+      }
     },
     "node": {
       "client": "客户端",
-      "resolver": "递归解析器",
+      "router": "路由器",
+      "internet": "互联网",
+      "resolver": "DNS 解析器",
       "root": "根服务器",
-      "tld": "TLD 服务器",
+      "tld": ".com 顶级域服务器",
       "authoritative": "权威服务器"
     },
     "step": {
@@ -107,8 +128,8 @@
         "description": "解析器向根服务器发起迭代查询。根服务器不直接回答 A 记录，而是返回 com. 的 NS 引荐和 glue 地址。"
       },
       "tld": {
-        "title": "TLD 服务器",
-        "subtitle": "解析器 → TLD",
+        "title": ".com 顶级域服务器",
+        "subtitle": "解析器 → .com TLD",
         "description": "解析器转向 com. TLD 服务器。TLD 返回 example.com. 的 NS 引荐和 ns1.example.com. 的 glue 地址。"
       },
       "authoritative": {
@@ -123,14 +144,30 @@
       }
     },
     "packet": {
-      "1": { "info": "标准查询 www.example.com A" },
-      "2": { "info": "向根服务器的迭代查询" },
-      "3": { "info": "com. 的 NS 引荐 + glue" },
-      "4": { "info": "向 TLD 的迭代查询" },
-      "5": { "info": "example.com. 的 NS 引荐 + glue" },
-      "6": { "info": "向权威服务器的迭代查询" },
-      "7": { "info": "权威回答 A 203.0.113.10 TTL 300" },
-      "8": { "info": "返回客户端的递归回答" }
+      "1": {
+        "info": "标准查询 www.example.com A"
+      },
+      "2": {
+        "info": "向根服务器的迭代查询"
+      },
+      "3": {
+        "info": "com. 的 NS 引荐 + glue"
+      },
+      "4": {
+        "info": "向 TLD 的迭代查询"
+      },
+      "5": {
+        "info": "example.com. 的 NS 引荐 + glue"
+      },
+      "6": {
+        "info": "向权威服务器的迭代查询"
+      },
+      "7": {
+        "info": "权威回答 A 203.0.113.10 TTL 300"
+      },
+      "8": {
+        "info": "返回客户端的递归回答"
+      }
     }
   },
   "field": {

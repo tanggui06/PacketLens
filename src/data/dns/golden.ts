@@ -10,16 +10,16 @@ export const DNS_GOLDEN_FIXTURES = [
     qname: 'www.example.com',
     qtype: 1,
     qclass: 1,
-    ipv4Checksum: 37393,
-    udpChecksum: 22529,
+    ipv4Checksum: 44226,
+    udpChecksum: 29362,
   },
   {
     packetId: 'dns-packet-3',
     byteLength: 144,
     authorityName: 'com.',
-    glueAddress: '198.51.100.1',
-    ipv4Checksum: 27040,
-    udpChecksum: 20203,
+    glueAddress: '192.5.6.30',
+    ipv4Checksum: 59392,
+    udpChecksum: 12637,
   },
   {
     packetId: 'dns-packet-7',
@@ -27,8 +27,8 @@ export const DNS_GOLDEN_FIXTURES = [
     answerName: 'www.example.com.',
     answerAddress: '203.0.113.10',
     answerTtl: 300,
-    ipv4Checksum: 22465,
-    udpChecksum: 2981,
+    ipv4Checksum: 33767,
+    udpChecksum: 14283,
   },
 ] as const;
 
@@ -94,8 +94,8 @@ export function validateDnsGolden(protocol: ProtocolDefinition): string[] {
     expectField(query, 'dns-packet-1.dns.question.0.name', 'www.example.com', issues, 'query');
     expectField(query, 'dns-packet-1.dns.question.0.type', 1, issues, 'query');
     expectField(query, 'dns-packet-1.dns.question.0.class', 1, issues, 'query');
-    expectField(query, 'dns-packet-1.ipv4.checksum', 37393, issues, 'query');
-    expectField(query, 'dns-packet-1.udp.checksum', 22529, issues, 'query');
+    expectField(query, 'dns-packet-1.ipv4.checksum', 44226, issues, 'query');
+    expectField(query, 'dns-packet-1.udp.checksum', 29362, issues, 'query');
     const layerLengths = query.layers.map((layer) => layer.endByte - layer.startByte);
     if (layerLengths.join(',') !== '14,20,8,33') {
       issues.push(`V-12: query layer lengths are ${layerLengths.join(',')}, expected 14,20,8,33`);
@@ -105,15 +105,9 @@ export function validateDnsGolden(protocol: ProtocolDefinition): string[] {
   const referral = findPacket(protocol, 'dns-packet-3');
   if (referral) {
     expectField(referral, 'dns-packet-3.dns.authority.0.name', 'com.', issues, 'referral');
-    expectField(
-      referral,
-      'dns-packet-3.dns.additional.0.rdata',
-      '198.51.100.1',
-      issues,
-      'referral',
-    );
-    expectField(referral, 'dns-packet-3.ipv4.checksum', 27040, issues, 'referral');
-    expectField(referral, 'dns-packet-3.udp.checksum', 20203, issues, 'referral');
+    expectField(referral, 'dns-packet-3.dns.additional.0.rdata', '192.5.6.30', issues, 'referral');
+    expectField(referral, 'dns-packet-3.ipv4.checksum', 59392, issues, 'referral');
+    expectField(referral, 'dns-packet-3.udp.checksum', 12637, issues, 'referral');
   }
 
   const answer = findPacket(protocol, 'dns-packet-7');
@@ -121,8 +115,8 @@ export function validateDnsGolden(protocol: ProtocolDefinition): string[] {
     expectField(answer, 'dns-packet-7.dns.answer.0.name', 'www.example.com.', issues, 'answer');
     expectField(answer, 'dns-packet-7.dns.answer.0.rdata', '203.0.113.10', issues, 'answer');
     expectField(answer, 'dns-packet-7.dns.answer.0.ttl', 300, issues, 'answer');
-    expectField(answer, 'dns-packet-7.ipv4.checksum', 22465, issues, 'answer');
-    expectField(answer, 'dns-packet-7.udp.checksum', 2981, issues, 'answer');
+    expectField(answer, 'dns-packet-7.ipv4.checksum', 33767, issues, 'answer');
+    expectField(answer, 'dns-packet-7.udp.checksum', 14283, issues, 'answer');
   }
 
   return issues;

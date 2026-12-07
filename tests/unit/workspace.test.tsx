@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { usePlaybackStore } from '../../src/app/store/playback';
 import { useProgressStore } from '../../src/app/store/progress';
 import { DNS_PROTOCOL } from '../../src/data/dns';
@@ -9,9 +9,11 @@ import { i18n } from '../../src/i18n';
 
 function renderWorkspace() {
   return render(
-    <I18nextProvider i18n={i18n}>
-      <ProtocolWorkspace protocol={DNS_PROTOCOL} />
-    </I18nextProvider>,
+    <MemoryRouter initialEntries={['/protocol/dns']}>
+      <I18nextProvider i18n={i18n}>
+        <ProtocolWorkspace protocol={DNS_PROTOCOL} />
+      </I18nextProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -27,7 +29,27 @@ describe('ProtocolWorkspace', () => {
 
     expect(screen.getByTestId('protocol-title')).toHaveTextContent('DNS');
     expect(screen.getAllByTestId('step-button')).toHaveLength(5);
+    expect(screen.getByTestId('catalog')).toBeInTheDocument();
+    expect(screen.getByTestId('context-rail')).toBeInTheDocument();
+    expect(screen.getByTestId('packet-flow')).toBeInTheDocument();
     expect(screen.getByText('时间轴到达前没有数据包。')).toBeInTheDocument();
+  });
+
+  it('switches between topology and sequence without losing the timeline', () => {
+    renderWorkspace();
+
+    act(() => {
+      usePlaybackStore.getState().seek(22, DNS_PROTOCOL.timeline.durationMs);
+    });
+
+    fireEvent.click(screen.getByTestId('view-sequence'));
+
+    expect(screen.getByText('时序图')).toBeInTheDocument();
+    expect(screen.queryByText('网络拓扑')).not.toBeInTheDocument();
+    expect(screen.getByTestId('timeline-time')).toHaveTextContent('22 ms');
+
+    fireEvent.click(screen.getByTestId('view-topology'));
+    expect(screen.getByText('网络拓扑')).toBeInTheDocument();
   });
 
   it('reveals packets when the timeline advances and opens the inspector on row click', () => {
@@ -52,5 +74,29 @@ describe('ProtocolWorkspace', () => {
     fireEvent.click(screen.getAllByTestId('step-button')[2]!);
 
     expect(useProgressStore.getState().protocols.dns?.seenSteps).toEqual([2]);
+  });
+
+  it('marks the packet rows that belong to the current step', () => {
+    renderWorkspace();
+
+    act(() => {
+      usePlaybackStore.getState().seek(62, DNS_PROTOCOL.timeline.durationMs);
+    });
+
+    const activeStepRows = document.querySelectorAll(
+      '[data-testid="packet-row"][data-step-active]',
+    );
+    expect(activeStepRows).toHaveLength(1);
+    expect(activeStepRows[0]).toHaveTextContent('DNS 解析器');
+    expect(activeStepRows[0]).toHaveAttribute('data-state', 'current');
+  });
+
+  it('does not record progress when the timeline is scrubbed', () => {
+    renderWorkspace();
+
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '100' } });
+
+    expect(useProgressStore.getState().protocols.dns?.seenSteps ?? []).toEqual([]);
+    expect(useProgressStore.getState().protocols.dns?.completed ?? false).toBe(false);
   });
 });
