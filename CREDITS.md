@@ -36,6 +36,7 @@
 | eslint-plugin-react-hooks   | 7.1.1   | React Hooks 规则          | MIT        | 未单独统计 |
 | globals                     | 17.15.0 | ESLint 全局变量           | MIT        | 未单独统计 |
 | prettier                    | 3.10.2  | 格式化                    | MIT        | 12 MB      |
+| tsx                         | 4.23.15 | 运行 TypeScript 校验脚本  | MIT        | 未单独统计 |
 
 ## 未纳入 C0 的依赖
 

@@ -1,0 +1,206 @@
+.inspector {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+}
+
+.actions button {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.packetMeta {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.layerTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tab,
+.activeTab {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.activeTab {
+  border-color: var(--selected-border);
+  background: var(--selected-bg);
+}
+
+.range {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.columns {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+
+.subtitle {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fieldList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.fieldButton,
+.activeField {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.activeField {
+  background: var(--selected-bg);
+}
+
+.fieldButton em,
+.activeField em {
+  color: var(--data-amber);
+  font-size: 10px;
+  font-style: normal;
+}
+
+.fieldValue {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.hex {
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.hexRow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 120px;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.offset {
+  color: var(--text-muted);
+}
+
+.hexBytes {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.highlight {
+  background: var(--selected-bg);
+  color: var(--selected-border);
+  outline: 1px solid var(--selected-border);
+}
+
+.ascii {
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.detail p {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}
+
+.detail dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.detail dl div {
+  display: flex;
+  gap: 8px;
+}
+
+.detail dt {
+  min-width: 72px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

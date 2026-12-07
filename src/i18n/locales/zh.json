@@ -8,7 +8,8 @@
   },
   "home": {
     "heading": "看见协议如何工作",
-    "summary": "选择一个协议，观察数据包、时序和封装结构。协议内容将在 C1 接入。"
+    "summary": "选择一个协议，观察数据包、时序和封装结构。",
+    "start": "打开 DNS 示例"
   },
   "protocol": {
     "heading": "协议工作台",
@@ -18,5 +19,300 @@
     "heading": "页面未找到",
     "summary": "这个地址没有对应的页面。",
     "back": "返回首页"
+  },
+  "workspace": {
+    "steps": "步骤",
+    "stepDetail": "步骤详情",
+    "noStep": "选择一个步骤，或播放时间轴。",
+    "facts": "协议要点"
+  },
+  "timeline": {
+    "play": "播放",
+    "pause": "暂停",
+    "previousPacket": "上一包",
+    "nextPacket": "下一包",
+    "singleStep": "单步",
+    "replay": "重播",
+    "reset": "重置",
+    "speed": "速度",
+    "time": "时间",
+    "currentStep": "当前步骤"
+  },
+  "packetTable": {
+    "title": "数据包",
+    "number": "#",
+    "time": "时间",
+    "source": "源",
+    "destination": "目的",
+    "protocol": "协议",
+    "length": "长度",
+    "info": "信息",
+    "empty": "时间轴到达前没有数据包。"
+  },
+  "topology": {
+    "title": "网络拓扑"
+  },
+  "sequence": {
+    "title": "时序图"
+  },
+  "inspector": {
+    "title": "数据包检查器",
+    "close": "关闭",
+    "previous": "上一包",
+    "next": "下一包",
+    "layers": "协议层",
+    "fields": "字段",
+    "hex": "十六进制",
+    "noPacket": "当前没有可检查的数据包。"
+  },
+  "encapsulation": {
+    "title": "封装"
+  },
+  "progress": {
+    "seen": "已看步骤",
+    "completed": "已完成",
+    "reset": "重置进度"
+  },
+  "common": {
+    "example": "示例"
+  },
+  "dns": {
+    "name": "DNS",
+    "summary": "域名系统：把域名解析为 IP 地址。",
+    "fact": {
+      "rfc": { "label": "规范" },
+      "transport": { "label": "传输" },
+      "scenario": {
+        "label": "场景",
+        "value": "递归解析 www.example.com 的 A 记录"
+      },
+      "record": { "label": "记录类型" }
+    },
+    "node": {
+      "client": "客户端",
+      "resolver": "递归解析器",
+      "root": "根服务器",
+      "tld": "TLD 服务器",
+      "authoritative": "权威服务器"
+    },
+    "step": {
+      "resolver": {
+        "title": "询问解析器",
+        "subtitle": "客户端 → 递归解析器",
+        "description": "客户端向递归解析器发送递归查询，RD=1，请求解析 www.example.com 的 A 记录。"
+      },
+      "root": {
+        "title": "根服务器",
+        "subtitle": "解析器 → 根",
+        "description": "解析器向根服务器发起迭代查询。根服务器不直接回答 A 记录，而是返回 com. 的 NS 引荐和 glue 地址。"
+      },
+      "tld": {
+        "title": "TLD 服务器",
+        "subtitle": "解析器 → TLD",
+        "description": "解析器转向 com. TLD 服务器。TLD 返回 example.com. 的 NS 引荐和 ns1.example.com. 的 glue 地址。"
+      },
+      "authoritative": {
+        "title": "权威服务器",
+        "subtitle": "解析器 → 权威",
+        "description": "解析器向 example.com. 的权威服务器查询。权威服务器返回 www.example.com. 的 A 记录 203.0.113.10，TTL 300 秒。"
+      },
+      "answer": {
+        "title": "回答与缓存",
+        "subtitle": "解析器 → 客户端",
+        "description": "递归解析器把最终答案返回给客户端，并按 TTL 缓存该记录。"
+      }
+    },
+    "packet": {
+      "1": { "info": "标准查询 www.example.com A" },
+      "2": { "info": "向根服务器的迭代查询" },
+      "3": { "info": "com. 的 NS 引荐 + glue" },
+      "4": { "info": "向 TLD 的迭代查询" },
+      "5": { "info": "example.com. 的 NS 引荐 + glue" },
+      "6": { "info": "向权威服务器的迭代查询" },
+      "7": { "info": "权威回答 A 203.0.113.10 TTL 300" },
+      "8": { "info": "返回客户端的递归回答" }
+    }
+  },
+  "field": {
+    "ethernet": {
+      "dstMac": {
+        "name": "目的 MAC",
+        "description": "目的链路层地址。"
+      },
+      "srcMac": {
+        "name": "源 MAC",
+        "description": "源链路层地址。"
+      },
+      "etherType": {
+        "name": "EtherType",
+        "description": "上层协议类型，0x0800 表示 IPv4。"
+      }
+    },
+    "ipv4": {
+      "version": {
+        "name": "版本",
+        "description": "IP 版本，值为 4。"
+      },
+      "ihl": {
+        "name": "首部长度",
+        "description": "IPv4 首部长度，单位是 32 位字。"
+      },
+      "dscpEcn": {
+        "name": "DSCP / ECN",
+        "description": "服务类型与拥塞通知。"
+      },
+      "totalLength": {
+        "name": "总长度",
+        "description": "IPv4 首部与数据的总长度。"
+      },
+      "identification": {
+        "name": "标识",
+        "description": "分片重组使用的标识。"
+      },
+      "flagsFragment": {
+        "name": "标志与片偏移",
+        "description": "分片标志和片偏移；DF 表示不分片。"
+      },
+      "ttl": {
+        "name": "TTL",
+        "description": "生存时间，每经过一个路由器减一。"
+      },
+      "protocol": {
+        "name": "协议",
+        "description": "上层协议，17 表示 UDP。"
+      },
+      "headerChecksum": {
+        "name": "首部校验和",
+        "description": "IPv4 首部校验和。"
+      },
+      "srcAddress": {
+        "name": "源地址",
+        "description": "源 IPv4 地址。"
+      },
+      "dstAddress": {
+        "name": "目的地址",
+        "description": "目的 IPv4 地址。"
+      }
+    },
+    "udp": {
+      "srcPort": {
+        "name": "源端口",
+        "description": "源 UDP 端口。"
+      },
+      "dstPort": {
+        "name": "目的端口",
+        "description": "目的 UDP 端口；DNS 使用 53。"
+      },
+      "length": {
+        "name": "长度",
+        "description": "UDP 首部与数据的长度。"
+      },
+      "checksum": {
+        "name": "校验和",
+        "description": "UDP 校验和，覆盖伪首部、UDP 首部和数据。"
+      }
+    },
+    "dns": {
+      "id": {
+        "name": "事务 ID",
+        "description": "用于匹配查询与响应的 16 位标识。"
+      },
+      "flags": {
+        "name": "标志",
+        "description": "DNS 标志位集合。"
+      },
+      "qr": {
+        "name": "QR",
+        "description": "0 表示查询，1 表示响应。"
+      },
+      "opcode": {
+        "name": "Opcode",
+        "description": "操作码，0 表示标准查询。"
+      },
+      "aa": {
+        "name": "AA",
+        "description": "权威回答标志。"
+      },
+      "tc": {
+        "name": "TC",
+        "description": "截断标志；UDP 响应过大时置位。"
+      },
+      "rd": {
+        "name": "RD",
+        "description": "客户端期望递归。"
+      },
+      "ra": {
+        "name": "RA",
+        "description": "服务器支持递归。"
+      },
+      "z": {
+        "name": "Z",
+        "description": "保留位。"
+      },
+      "ad": {
+        "name": "AD",
+        "description": "认证数据标志。"
+      },
+      "cd": {
+        "name": "CD",
+        "description": "检查禁用标志。"
+      },
+      "rcode": {
+        "name": "RCODE",
+        "description": "响应码，0 表示 NOERROR。"
+      },
+      "qdcount": {
+        "name": "QDCOUNT",
+        "description": "问题区记录数。"
+      },
+      "ancount": {
+        "name": "ANCOUNT",
+        "description": "回答区记录数。"
+      },
+      "nscount": {
+        "name": "NSCOUNT",
+        "description": "权威区记录数。"
+      },
+      "arcount": {
+        "name": "ARCOUNT",
+        "description": "附加区记录数。"
+      },
+      "qname": {
+        "name": "QNAME",
+        "description": "查询域名，按标签编码。"
+      },
+      "qtype": {
+        "name": "QTYPE",
+        "description": "查询类型，1 表示 A。"
+      },
+      "qclass": {
+        "name": "QCLASS",
+        "description": "查询类，1 表示 IN。"
+      },
+      "name": {
+        "name": "NAME",
+        "description": "资源记录的域名。"
+      },
+      "type": {
+        "name": "TYPE",
+        "description": "资源记录类型。"
+      },
+      "class": {
+        "name": "CLASS",
+        "description": "资源记录类。"
+      },
+      "ttl": {
+        "name": "TTL",
+        "description": "资源记录缓存生存时间，单位秒。"
+      },
+      "rdlength": {
+        "name": "RDLENGTH",
+        "description": "RDATA 的字节长度。"
+      },
+      "rdata": {
+        "name": "RDATA",
+        "description": "资源记录数据；A 记录为 IPv4 地址，NS 记录为域名。"
+      }
+    }
   }
 }
