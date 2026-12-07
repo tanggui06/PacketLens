@@ -8,7 +8,8 @@
   },
   "home": {
     "heading": "See how protocols work",
-    "summary": "Choose a protocol to inspect packets, timing, and encapsulation. Protocol content arrives in C1."
+    "summary": "Choose a protocol to inspect packets, timing, and encapsulation.",
+    "start": "Open the DNS example"
   },
   "protocol": {
     "heading": "Protocol workspace",
@@ -18,5 +19,300 @@
     "heading": "Page not found",
     "summary": "There is no page at this address.",
     "back": "Back to home"
+  },
+  "workspace": {
+    "steps": "Steps",
+    "stepDetail": "Step detail",
+    "noStep": "Choose a step or play the timeline.",
+    "facts": "Protocol facts"
+  },
+  "timeline": {
+    "play": "Play",
+    "pause": "Pause",
+    "previousPacket": "Previous packet",
+    "nextPacket": "Next packet",
+    "singleStep": "Single step",
+    "replay": "Replay",
+    "reset": "Reset",
+    "speed": "Speed",
+    "time": "Time",
+    "currentStep": "Current step"
+  },
+  "packetTable": {
+    "title": "Packets",
+    "number": "#",
+    "time": "Time",
+    "source": "Source",
+    "destination": "Destination",
+    "protocol": "Protocol",
+    "length": "Length",
+    "info": "Info",
+    "empty": "No packets until the timeline reaches them."
+  },
+  "topology": {
+    "title": "Network topology"
+  },
+  "sequence": {
+    "title": "Sequence diagram"
+  },
+  "inspector": {
+    "title": "Packet inspector",
+    "close": "Close",
+    "previous": "Previous packet",
+    "next": "Next packet",
+    "layers": "Layers",
+    "fields": "Fields",
+    "hex": "Hex",
+    "noPacket": "There is no packet to inspect."
+  },
+  "encapsulation": {
+    "title": "Encapsulation"
+  },
+  "progress": {
+    "seen": "Seen steps",
+    "completed": "Completed",
+    "reset": "Reset progress"
+  },
+  "common": {
+    "example": "Example"
+  },
+  "dns": {
+    "name": "DNS",
+    "summary": "Domain Name System: resolves names to IP addresses.",
+    "fact": {
+      "rfc": { "label": "Spec" },
+      "transport": { "label": "Transport" },
+      "scenario": {
+        "label": "Scenario",
+        "value": "Recursive resolution of www.example.com A"
+      },
+      "record": { "label": "Record" }
+    },
+    "node": {
+      "client": "Client",
+      "resolver": "Recursive resolver",
+      "root": "Root server",
+      "tld": "TLD server",
+      "authoritative": "Authoritative server"
+    },
+    "step": {
+      "resolver": {
+        "title": "Ask the resolver",
+        "subtitle": "Client → recursive resolver",
+        "description": "The client sends a recursive query with RD=1, asking for the A record of www.example.com."
+      },
+      "root": {
+        "title": "Root server",
+        "subtitle": "Resolver → root",
+        "description": "The resolver sends an iterative query to the root. The root does not answer the A record; it returns a referral for com. with NS and glue records."
+      },
+      "tld": {
+        "title": "TLD server",
+        "subtitle": "Resolver → TLD",
+        "description": "The resolver follows the com. referral. The TLD returns a referral for example.com. with ns1.example.com. glue."
+      },
+      "authoritative": {
+        "title": "Authoritative server",
+        "subtitle": "Resolver → authoritative",
+        "description": "The resolver queries the authoritative server for example.com. It returns www.example.com. A 203.0.113.10 with TTL 300."
+      },
+      "answer": {
+        "title": "Answer and cache",
+        "subtitle": "Resolver → client",
+        "description": "The recursive resolver returns the final answer to the client and caches it for the TTL."
+      }
+    },
+    "packet": {
+      "1": { "info": "Standard query www.example.com A" },
+      "2": { "info": "Iterative query to the root" },
+      "3": { "info": "com. NS referral + glue" },
+      "4": { "info": "Iterative query to the TLD" },
+      "5": { "info": "example.com. NS referral + glue" },
+      "6": { "info": "Iterative query to the authoritative server" },
+      "7": { "info": "Authoritative answer A 203.0.113.10 TTL 300" },
+      "8": { "info": "Recursive answer to the client" }
+    }
+  },
+  "field": {
+    "ethernet": {
+      "dstMac": {
+        "name": "Destination MAC",
+        "description": "Destination link-layer address."
+      },
+      "srcMac": {
+        "name": "Source MAC",
+        "description": "Source link-layer address."
+      },
+      "etherType": {
+        "name": "EtherType",
+        "description": "Upper-layer protocol; 0x0800 means IPv4."
+      }
+    },
+    "ipv4": {
+      "version": {
+        "name": "Version",
+        "description": "IP version; this value is 4."
+      },
+      "ihl": {
+        "name": "Header length",
+        "description": "IPv4 header length in 32-bit words."
+      },
+      "dscpEcn": {
+        "name": "DSCP / ECN",
+        "description": "Service class and congestion notification."
+      },
+      "totalLength": {
+        "name": "Total length",
+        "description": "IPv4 header and payload length."
+      },
+      "identification": {
+        "name": "Identification",
+        "description": "Fragment reassembly identifier."
+      },
+      "flagsFragment": {
+        "name": "Flags and fragment offset",
+        "description": "Fragment flags and offset; DF means do not fragment."
+      },
+      "ttl": {
+        "name": "TTL",
+        "description": "Time to live, decremented by each router."
+      },
+      "protocol": {
+        "name": "Protocol",
+        "description": "Upper-layer protocol; 17 means UDP."
+      },
+      "headerChecksum": {
+        "name": "Header checksum",
+        "description": "IPv4 header checksum."
+      },
+      "srcAddress": {
+        "name": "Source address",
+        "description": "Source IPv4 address."
+      },
+      "dstAddress": {
+        "name": "Destination address",
+        "description": "Destination IPv4 address."
+      }
+    },
+    "udp": {
+      "srcPort": {
+        "name": "Source port",
+        "description": "Source UDP port."
+      },
+      "dstPort": {
+        "name": "Destination port",
+        "description": "Destination UDP port; DNS uses 53."
+      },
+      "length": {
+        "name": "Length",
+        "description": "UDP header and payload length."
+      },
+      "checksum": {
+        "name": "Checksum",
+        "description": "UDP checksum over the pseudo-header, header, and payload."
+      }
+    },
+    "dns": {
+      "id": {
+        "name": "Transaction ID",
+        "description": "16-bit identifier that matches queries and responses."
+      },
+      "flags": {
+        "name": "Flags",
+        "description": "DNS flag bits."
+      },
+      "qr": {
+        "name": "QR",
+        "description": "0 for query, 1 for response."
+      },
+      "opcode": {
+        "name": "Opcode",
+        "description": "Operation code; 0 is a standard query."
+      },
+      "aa": {
+        "name": "AA",
+        "description": "Authoritative answer flag."
+      },
+      "tc": {
+        "name": "TC",
+        "description": "Truncation flag; set when a UDP response is too large."
+      },
+      "rd": {
+        "name": "RD",
+        "description": "Recursion desired by the client."
+      },
+      "ra": {
+        "name": "RA",
+        "description": "Recursion available on the server."
+      },
+      "z": {
+        "name": "Z",
+        "description": "Reserved bit."
+      },
+      "ad": {
+        "name": "AD",
+        "description": "Authenticated data flag."
+      },
+      "cd": {
+        "name": "CD",
+        "description": "Checking disabled flag."
+      },
+      "rcode": {
+        "name": "RCODE",
+        "description": "Response code; 0 means NOERROR."
+      },
+      "qdcount": {
+        "name": "QDCOUNT",
+        "description": "Number of question records."
+      },
+      "ancount": {
+        "name": "ANCOUNT",
+        "description": "Number of answer records."
+      },
+      "nscount": {
+        "name": "NSCOUNT",
+        "description": "Number of authority records."
+      },
+      "arcount": {
+        "name": "ARCOUNT",
+        "description": "Number of additional records."
+      },
+      "qname": {
+        "name": "QNAME",
+        "description": "Queried domain name, encoded as labels."
+      },
+      "qtype": {
+        "name": "QTYPE",
+        "description": "Query type; 1 means A."
+      },
+      "qclass": {
+        "name": "QCLASS",
+        "description": "Query class; 1 means IN."
+      },
+      "name": {
+        "name": "NAME",
+        "description": "Resource record owner name."
+      },
+      "type": {
+        "name": "TYPE",
+        "description": "Resource record type."
+      },
+      "class": {
+        "name": "CLASS",
+        "description": "Resource record class."
+      },
+      "ttl": {
+        "name": "TTL",
+        "description": "Resource record cache lifetime in seconds."
+      },
+      "rdlength": {
+        "name": "RDLENGTH",
+        "description": "Length of RDATA in bytes."
+      },
+      "rdata": {
+        "name": "RDATA",
+        "description": "Record data; A records carry IPv4 addresses, NS records carry names."
+      }
+    }
   }
 }

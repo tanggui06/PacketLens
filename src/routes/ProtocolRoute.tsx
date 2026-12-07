@@ -1,14 +1,15 @@
-import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
+import { getProtocolById } from '../data/registry';
+import { ProtocolWorkspace } from '../features/protocol-overview/ProtocolWorkspace';
+import { NotFoundRoute } from './NotFoundRoute';
 
 export function ProtocolRoute() {
-  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
+  const protocol = getProtocolById(id);
 
-  return (
-    <section className="page">
-      <h1 className="page-title">{t('protocol.heading')}</h1>
-      <p className="page-text">{t('protocol.placeholder', { id: id ?? '' })}</p>
-    </section>
-  );
+  if (!protocol) {
+    return <NotFoundRoute />;
+  }
+
+  return <ProtocolWorkspace protocol={protocol} />;
 }

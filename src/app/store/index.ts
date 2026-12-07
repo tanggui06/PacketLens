@@ -5,5 +5,5 @@ export {
   type PlaybackStatus,
 } from './playback';
 export { usePreferencesStore } from './preferences';
-export { useProgressStore } from './progress';
+export { useProgressStore, type ProgressStore } from './progress';
 export { useUiStore, type UiState } from './ui';
