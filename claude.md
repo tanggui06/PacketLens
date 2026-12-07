@@ -223,7 +223,7 @@ scripts/
 
 | 阶段 | 内容 | 当前状态/出口 |
 |---|---|---|
-| 0 项目初始化与规范建立 | 明确边界、技术栈、本文件、Git、项目目录 | 规范与 Git 已建立；目录与脚手架在阶段 3 完成 |
+| 0 项目初始化与规范建立 | 明确边界、技术栈、本文件、Git、项目目录 | 已完成：规范、Git、技能治理与阶段 0 收尾；目录与脚手架在阶段 3 完成 |
 | 1 参考项目逆向分析 | 页面、组件、交互、动画、数据结构、视觉规范 | 已完成，见 `docs/research/01-04` |
 | 2 架构与实施计划 | 数据模型、模块职责、开发顺序、验收标准 | 已完成，基线 v0.2 已冻结 |
 | 3 基础工程 | Vite/React/TS 初始化、路由、状态、SVG 渲染环境、测试与 lint | C0 出口：build/typecheck/lint/空测试通过 |
@@ -234,12 +234,14 @@ scripts/
 
 # 9. 技能治理
 
-- 规范入口：[docs/governance/skills-policy.md](docs/governance/skills-policy.md)。
+- 规范入口：[docs/governance/skills-policy.md](docs/governance/skills-policy.md)；验收记录：[docs/governance/skills-verification.md](docs/governance/skills-verification.md)；阶段 0 收尾：[docs/governance/stage-0-closeout.md](docs/governance/stage-0-closeout.md)。
 - 技能只能辅助执行，不得覆盖 §2 的效力顺序、§3 的首期范围、§4 的技术栈、§5 的目录边界或 §7 的工作流。
 - 技能与 `claude.md` 冲突时，以 `claude.md` 为准；跳过冲突步骤并在任务记录中注明依据。
 - 禁止由技能自行决定或执行：新增/替换依赖、改技术栈、改目录边界、改数据模型、改 P0/P1/P2、改验收标准、扩大首期范围、自动 push/merge、自动安装、读取密钥或会话记录。
 - 项目默认自动加载：`core-typescript`、`test-quality`。
-- 仅手动调用：`accessibility`（P1 审计）、`architecture-and-design`、`react`、`frontend-design`。
-- 禁用：`webapp-testing`、`find-skills`、`obsidian:*`，以及 Superpowers 的 `brainstorming`、`test-driven-development`、`writing-plans`、`executing-plans`、`subagent-driven-development`、`using-git-worktrees`、`writing-skills`、`diagnosing-superpowers`。
-- `.claude/settings.json` 的 PreToolUse Hook 对技能调用和冻结文件编辑提供护栏；Hook 失败不得作为绕过治理的理由。
+- 仅手动调用：`accessibility`（P1 审计）、`architecture-and-design`、`react`、`frontend-design`、`update-config`。
+- 允许辅助：Superpowers 的 `verification-before-completion`、`systematic-debugging`、`receiving-code-review`、`requesting-code-review`、`finishing-a-development-branch`、`dispatching-parallel-agents`、`using-superpowers`。
+- 禁用：`webapp-testing`、`find-skills`、`skill-creator`、`plugin-authoring`、`fewer-permission-prompts`、`obsidian:*`，以及 Superpowers 的 `brainstorming`、`test-driven-development`、`writing-plans`、`executing-plans`、`subagent-driven-development`、`using-git-worktrees`、`writing-skills`、`diagnosing-superpowers`。
+- `.claude/settings.json` 的 PreToolUse Hook 保护 `claude.md`、`docs/baseline/`、`docs/governance/`、`.claude/settings.json`、Hook 脚本与测试、`skills-lock.json`；Hook 覆盖 `Skill`、`Edit`、`Write`、`MultiEdit`、`NotebookEdit`，不覆盖 `Bash`。Hook 失败关闭，不得作为绕过治理的理由。
+- 技能安装产物 `.claude/skills/` 与本地 `settings.local.json` 不入 Git；`skills-lock.json`、`.claude/settings.json`、`docs/governance/plugin-lock.json` 入库。
 - 技能治理变更必须按 §7.1 人工确认，并更新 `docs/governance/` 的版本与验证记录。

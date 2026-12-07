@@ -4,8 +4,12 @@
     "architecture-and-design": "user-invocable-only",
     "react": "user-invocable-only",
     "frontend-design": "user-invocable-only",
+    "update-config": "user-invocable-only",
     "webapp-testing": "off",
     "find-skills": "off",
+    "skill-creator": "off",
+    "plugin-authoring": "off",
+    "fewer-permission-prompts": "off",
     "obsidian:defuddle": "off",
     "obsidian:json-canvas": "off",
     "obsidian:knap": "off",
@@ -38,7 +42,7 @@
         ]
       },
       {
-        "matcher": "Edit|Write",
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [
           {
             "type": "command",
