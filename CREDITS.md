@@ -1,0 +1,48 @@
+# 第三方依赖与资产记录
+
+本文件记录 PacketLens 直接依赖的用途、版本、许可证和大致安装体积。版本以 `package.json` 与 `package-lock.json` 为准。
+
+## 运行时依赖
+
+| 依赖             | 版本    | 用途                       | 许可证 | 约体积 |
+| ---------------- | ------- | -------------------------- | ------ | ------ |
+| react            | 19.3.1  | UI 运行时                  | MIT    | 235 KB |
+| react-dom        | 19.3.1  | DOM 渲染                   | MIT    | 7.8 MB |
+| react-router-dom | 7.18.7  | 客户端路由                 | MIT    | 16 KB  |
+| zustand          | 5.1.0   | 播放/偏好/进度/UI 状态切片 | MIT    | 215 KB |
+| zod              | 4.6.7   | 存储与领域数据校验         | MIT    | 7.5 MB |
+| i18next          | 27.2.11 | i18n 核心                  | MIT    | 637 KB |
+| react-i18next    | 18.0.3  | React i18n 绑定            | MIT    | 660 KB |
+
+## 开发依赖
+
+| 依赖                        | 版本    | 用途                      | 许可证     | 约体积     |
+| --------------------------- | ------- | ------------------------- | ---------- | ---------- |
+| typescript                  | 6.0.3   | 类型检查                  | Apache-2.0 | 24 MB      |
+| vite                        | 8.4.1   | 构建与开发服务器          | MIT        | 2.6 MB     |
+| @vitejs/plugin-react        | 6.3.1   | React 插件                | MIT        | 未单独统计 |
+| @types/node                 | 26.6.11 | Node 类型                 | MIT        | 未单独统计 |
+| @types/react                | 19.3.3  | React 类型                | MIT        | 未单独统计 |
+| @types/react-dom            | 19.3.0  | React DOM 类型            | MIT        | 未单独统计 |
+| vitest                      | 5.1.2   | 单元测试                  | MIT        | 3.0 MB     |
+| jsdom                       | 29.1.1  | 浏览器环境模拟            | MIT        | 12 MB      |
+| @testing-library/react      | 16.3.3  | 组件测试                  | MIT        | 未单独统计 |
+| @testing-library/jest-dom   | 8.0.0   | DOM 断言                  | MIT        | 未单独统计 |
+| @testing-library/user-event | 14.6.14 | 用户交互模拟              | MIT        | 未单独统计 |
+| @playwright/test            | 1.65.2  | E2E 配置；C0 不下载浏览器 | Apache-2.0 | 40 KB      |
+| eslint                      | 10.16.0 | Lint                      | MIT        | 3.8 MB     |
+| @eslint/js                  | 10.0.1  | ESLint 基础规则           | MIT        | 未单独统计 |
+| typescript-eslint           | 8.74.0  | TypeScript ESLint         | MIT        | 68 KB      |
+| eslint-plugin-react-hooks   | 7.1.1   | React Hooks 规则          | MIT        | 未单独统计 |
+| globals                     | 17.15.0 | ESLint 全局变量           | MIT        | 未单独统计 |
+| prettier                    | 3.10.2  | 格式化                    | MIT        | 12 MB      |
+
+## 未纳入 C0 的依赖
+
+- `vite-plugin-pwa`：C3 离线能力。
+- `axe-core` / `@axe-core/playwright`：C5/P1 可访问性审计。
+- `tsx`：仅当 Node 原生 TypeScript 执行不可用时评估。
+
+## 资产
+
+当前 C0 未复制参考站源码、SVG、文案、字体或品牌元素。设计令牌使用基线 §11.3 的建议值，原型评审后可能调整。
