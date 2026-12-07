@@ -29,7 +29,12 @@ export function ProtocolOverview({
             {t(protocol.nameKey)}
           </h1>
         </div>
-        <ProgressBadge seen={seen} total={total} completed={completed} />
+        <div className={styles.headerActions}>
+          <ProgressBadge seen={seen} total={total} completed={completed} />
+          <button type="button" className={styles.reset} onClick={onResetProgress}>
+            {t('progress.reset')}
+          </button>
+        </div>
       </header>
       <p className={styles.summary}>{t(protocol.summaryKey)}</p>
 
@@ -42,10 +47,6 @@ export function ProtocolOverview({
           </div>
         ))}
       </dl>
-
-      <button type="button" className={styles.reset} onClick={onResetProgress}>
-        {t('progress.reset')}
-      </button>
     </section>
   );
 }

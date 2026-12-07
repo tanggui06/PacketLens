@@ -1,6 +1,9 @@
 .section {
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 8px;
+  min-height: 0;
+  height: 100%;
 }
 
 .title {
@@ -10,9 +13,10 @@
 }
 
 .canvas {
+  display: block;
   width: 100%;
-  height: auto;
-  min-height: 260px;
+  height: 100%;
+  min-height: 220px;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: var(--surface);
@@ -121,6 +125,30 @@
   text-anchor: start;
 }
 
+.idleNode {
+  opacity: 0.38;
+}
+
+.stateBadge {
+  pointer-events: none;
+}
+
+.stateBadge rect {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.stateBadge text {
+  fill: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
 .inFlight {
   pointer-events: none;
 }
@@ -206,6 +234,17 @@
   }
   78% {
     transform: translateY(-3px) scale(1.01);
+  }
+}
+
+@media (max-width: 1279px) {
+  .section {
+    height: auto;
+  }
+
+  .canvas {
+    height: auto;
+    min-height: 260px;
   }
 }
 

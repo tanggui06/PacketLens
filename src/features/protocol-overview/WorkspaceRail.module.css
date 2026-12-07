@@ -1,6 +1,6 @@
 .rail {
   display: grid;
-  gap: 12px;
+  gap: 8px;
   align-content: start;
   min-width: 0;
 }

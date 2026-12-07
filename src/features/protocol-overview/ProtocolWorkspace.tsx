@@ -263,6 +263,8 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
               protocol={protocol}
               inFlight={inFlight}
               currentPacket={currentPacket}
+              currentStep={currentStep}
+              inspectorOpen={inspectorOpen}
               timeMs={virtualTimeMs}
             />
           ) : (
@@ -319,6 +321,7 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
           protocol={protocol}
           packets={revealedPackets}
           currentPacket={currentPacket}
+          currentStepId={currentStep?.id}
           onSelect={handlePacketClick}
         />
       </section>

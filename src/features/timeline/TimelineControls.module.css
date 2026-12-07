@@ -10,8 +10,17 @@
 .row {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
+  padding-right: 8px;
+  border-right: 1px solid var(--border);
 }
 
 .row button,

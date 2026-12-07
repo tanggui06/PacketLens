@@ -40,24 +40,30 @@ export function TimelineControls({
   return (
     <section className={styles.controls} aria-label={t('timeline.time')}>
       <div className={styles.row}>
-        <button type="button" onClick={isPlaying ? onPause : onPlay} data-testid="timeline-play">
-          {isPlaying ? t('timeline.pause') : t('timeline.play')}
-        </button>
-        <button type="button" onClick={onPreviousPacket} data-testid="timeline-previous-packet">
-          {t('timeline.previousPacket')}
-        </button>
-        <button type="button" onClick={onNextPacket} data-testid="timeline-next-packet">
-          {t('timeline.nextPacket')}
-        </button>
-        <button type="button" onClick={onSingleStep} data-testid="timeline-single-step">
-          {t('timeline.singleStep')}
-        </button>
-        <button type="button" onClick={onReplay}>
-          {t('timeline.replay')}
-        </button>
-        <button type="button" onClick={onReset}>
-          {t('timeline.reset')}
-        </button>
+        <div className={styles.group}>
+          <button type="button" onClick={isPlaying ? onPause : onPlay} data-testid="timeline-play">
+            {isPlaying ? t('timeline.pause') : t('timeline.play')}
+          </button>
+        </div>
+        <div className={styles.group}>
+          <button type="button" onClick={onPreviousPacket} data-testid="timeline-previous-packet">
+            {t('timeline.previousPacket')}
+          </button>
+          <button type="button" onClick={onNextPacket} data-testid="timeline-next-packet">
+            {t('timeline.nextPacket')}
+          </button>
+          <button type="button" onClick={onSingleStep} data-testid="timeline-single-step">
+            {t('timeline.singleStep')}
+          </button>
+        </div>
+        <div className={styles.group}>
+          <button type="button" onClick={onReplay}>
+            {t('timeline.replay')}
+          </button>
+          <button type="button" onClick={onReset}>
+            {t('timeline.reset')}
+          </button>
+        </div>
         <label className={styles.speed}>
           <span>{t('timeline.speed')}</span>
           <select

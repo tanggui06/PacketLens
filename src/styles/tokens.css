@@ -27,11 +27,10 @@
   --font-mono: 'JetBrains Mono', 'Noto Sans Mono', ui-monospace, monospace;
   --radius-panel: 4px;
   --radius-modal: 6px;
-  --layout-max: 1440px;
   --layout-header-height: 56px;
   --layout-catalog: 300px;
   --layout-rail: 340px;
-  --layout-packet: 260px;
+  --layout-packet: clamp(300px, 40vh, 380px);
   --layout-gap: 16px;
   --layout-pad: 24px;
 }

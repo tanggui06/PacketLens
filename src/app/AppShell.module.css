@@ -22,9 +22,10 @@
 }
 
 .main {
-  width: min(var(--layout-max), 100%);
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: var(--layout-pad) var(--layout-pad) 48px;
+  padding: var(--layout-pad) var(--layout-pad) 24px;
   flex: 1;
 }
 
@@ -33,5 +34,9 @@
   .main {
     padding-right: 16px;
     padding-left: 16px;
+  }
+
+  .main {
+    padding-bottom: 48px;
   }
 }

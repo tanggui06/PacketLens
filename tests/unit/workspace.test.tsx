@@ -75,4 +75,28 @@ describe('ProtocolWorkspace', () => {
 
     expect(useProgressStore.getState().protocols.dns?.seenSteps).toEqual([2]);
   });
+
+  it('marks the packet rows that belong to the current step', () => {
+    renderWorkspace();
+
+    act(() => {
+      usePlaybackStore.getState().seek(62, DNS_PROTOCOL.timeline.durationMs);
+    });
+
+    const activeStepRows = document.querySelectorAll(
+      '[data-testid="packet-row"][data-step-active]',
+    );
+    expect(activeStepRows).toHaveLength(1);
+    expect(activeStepRows[0]).toHaveTextContent('DNS 解析器');
+    expect(activeStepRows[0]).toHaveAttribute('data-state', 'current');
+  });
+
+  it('does not record progress when the timeline is scrubbed', () => {
+    renderWorkspace();
+
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '100' } });
+
+    expect(useProgressStore.getState().protocols.dns?.seenSteps ?? []).toEqual([]);
+    expect(useProgressStore.getState().protocols.dns?.completed ?? false).toBe(false);
+  });
 });

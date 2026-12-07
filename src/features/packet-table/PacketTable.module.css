@@ -14,6 +14,7 @@
 .scroll {
   overflow: auto;
   min-height: 0;
+  scroll-padding-top: 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: var(--surface);
@@ -22,20 +23,64 @@
 .table {
   width: 100%;
   min-width: 760px;
-  border-collapse: collapse;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 12px;
+  line-height: 1.2;
+}
+
+.colNumber {
+  width: 5%;
+}
+
+.colTime {
+  width: 10%;
+}
+
+.colSource,
+.colDestination {
+  width: 17%;
+}
+
+.colProtocol {
+  width: 9%;
+}
+
+.colLength {
+  width: 8%;
+}
+
+.colInfo {
+  width: 34%;
 }
 
 .table th,
 .table td {
-  padding: 6px 10px;
+  padding: 3px 8px;
+  overflow: hidden;
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
 }
 
+.table td {
+  text-overflow: ellipsis;
+}
+
+.table thead {
+  position: relative;
+  z-index: 2;
+}
+
+.table tbody {
+  position: relative;
+  z-index: 0;
+}
+
 .table th {
   position: sticky;
+  z-index: 3;
   top: 0;
   background: var(--surface);
   color: var(--text-muted);
@@ -45,6 +90,7 @@
 }
 
 .table tbody tr {
+  scroll-margin-top: 24px;
   cursor: pointer;
 }
 
@@ -57,9 +103,35 @@
   outline-offset: -2px;
 }
 
+.inStep {
+  background: color-mix(in srgb, var(--selected-bg) 38%, var(--surface));
+}
+
 .current {
   background: var(--selected-bg);
   box-shadow: inset 3px 0 0 var(--selected-border);
+}
+
+.cellName {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cellAddress {
+  display: block;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.info {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .mono {

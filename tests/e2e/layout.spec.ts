@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const VIEWPORTS = [
+  { width: 1920, height: 1080 },
   { width: 1280, height: 800 },
   { width: 768, height: 900 },
   { width: 390, height: 844 },
@@ -17,6 +18,27 @@ async function hasPageOverflow(page: Page) {
   return page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
+}
+
+async function hasPageVerticalOverflow(page: Page) {
+  return page.evaluate(
+    () => document.documentElement.scrollHeight > document.documentElement.clientHeight + 1,
+  );
+}
+
+async function visiblePacketRows(page: Page) {
+  const scroll = await box(page.getByTestId('packet-table-scroll'));
+  const rows = page.getByTestId('packet-row');
+  let visible = 0;
+
+  for (let index = 0; index < (await rows.count()); index += 1) {
+    const row = await rows.nth(index).boundingBox();
+    if (row && row.y >= scroll.y - 1 && row.y + row.height <= scroll.y + scroll.height + 1) {
+      visible += 1;
+    }
+  }
+
+  return visible;
 }
 
 for (const viewport of VIEWPORTS) {
@@ -40,10 +62,11 @@ for (const viewport of VIEWPORTS) {
       expect(catalog.width).toBeLessThanOrEqual(320);
       expect(rail.width).toBeGreaterThanOrEqual(320);
       expect(rail.width).toBeLessThanOrEqual(360);
-      expect(packets.height).toBeGreaterThanOrEqual(220);
-      expect(packets.height).toBeLessThanOrEqual(260);
+      expect(packets.height).toBeGreaterThanOrEqual(300);
+      expect(packets.height).toBeLessThanOrEqual(400);
       expect(Math.abs(packets.x - canvas.x)).toBeLessThanOrEqual(2);
       expect(Math.abs(packets.x + packets.width - (rail.x + rail.width))).toBeLessThanOrEqual(2);
+      expect(await hasPageVerticalOverflow(page)).toBe(false);
     }
 
     if (viewport.width >= 768 && viewport.width < 1280) {
@@ -57,16 +80,39 @@ for (const viewport of VIEWPORTS) {
     }
 
     await page.getByTestId('timeline-play').click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const pageScrollY = await page.evaluate(() => window.scrollY);
     await expect(page.getByTestId('timeline-time')).toContainText('100 ms');
     await expect(page.getByTestId('packet-row')).toHaveCount(8);
+    expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollY);
+
+    const currentRow = page.locator('[data-testid="packet-row"][data-state="current"]');
+    await expect(currentRow).toHaveCount(1);
+    const currentRowBox = await box(currentRow);
+    const tableScrollBox = await box(page.getByTestId('packet-table-scroll'));
+    expect(currentRowBox.y + currentRowBox.height).toBeLessThanOrEqual(
+      tableScrollBox.y + tableScrollBox.height + 1,
+    );
+
+    if (viewport.width >= 1920) {
+      expect(await visiblePacketRows(page)).toBeGreaterThanOrEqual(7);
+    } else if (viewport.width >= 1280) {
+      expect(await visiblePacketRows(page)).toBeGreaterThanOrEqual(5);
+    }
 
     await page.getByTestId('view-sequence').click();
     await expect(page.getByText('时序图')).toBeVisible();
     expect(await hasPageOverflow(page)).toBe(false);
+    if (viewport.width >= 1280) {
+      expect(await hasPageVerticalOverflow(page)).toBe(false);
+    }
 
     await page.getByTestId('step-button').nth(2).click();
     await page.getByTestId('packet-row').last().click();
     await expect(page.getByTestId('inspector')).toBeVisible();
     expect(await hasPageOverflow(page)).toBe(false);
+    if (viewport.width >= 1280) {
+      expect(await hasPageVerticalOverflow(page)).toBe(false);
+    }
   });
 }

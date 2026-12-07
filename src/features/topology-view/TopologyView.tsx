@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { DeviceType, Packet, ProtocolDefinition, SceneNode } from '../../domain/types';
+import type { DeviceType, Packet, ProtocolDefinition, SceneNode, Step } from '../../domain/types';
 import { deviceAssetSrc } from '../../lib/deviceAssets';
 import styles from './TopologyView.module.css';
 
@@ -13,6 +13,8 @@ interface TopologyViewProps {
   protocol: ProtocolDefinition;
   inFlight: InFlightPacket[];
   currentPacket: Packet | null;
+  currentStep: Step | null;
+  inspectorOpen?: boolean;
   timeMs: number;
 }
 
@@ -20,7 +22,8 @@ interface LinkArrowsProps {
   from: SceneNode;
   to: SceneNode;
   kind: 'wired' | 'wireless' | 'logical';
-  active: boolean;
+  forwardActive: boolean;
+  backwardActive: boolean;
 }
 
 function arrowPoints(x: number, y: number, ux: number, uy: number) {
@@ -30,7 +33,7 @@ function arrowPoints(x: number, y: number, ux: number, uy: number) {
   return `${x},${y} ${x - ux * size + px},${y - uy * size + py} ${x - ux * size - px},${y - uy * size - py}`;
 }
 
-function LinkArrows({ from, to, kind, active }: LinkArrowsProps) {
+function LinkArrows({ from, to, kind, forwardActive, backwardActive }: LinkArrowsProps) {
   const dx = to.position.x - from.position.x;
   const dy = to.position.y - from.position.y;
   const length = Math.hypot(dx, dy);
@@ -60,14 +63,13 @@ function LinkArrows({ from, to, kind, active }: LinkArrowsProps) {
     y: from.position.y + uy * nodeGap - offsetY,
   };
 
-  const lineClass = active
-    ? styles.activeLink
-    : kind === 'wired'
+  const baseLineClass =
+    kind === 'wired'
       ? styles.wiredLink
       : kind === 'wireless'
         ? styles.wirelessLink
         : styles.logicalLink;
-  const arrowClass = active ? styles.activeArrow : styles[`${kind}Arrow`];
+  const baseArrowClass = styles[`${kind}Arrow`];
 
   return (
     <>
@@ -76,19 +78,30 @@ function LinkArrows({ from, to, kind, active }: LinkArrowsProps) {
         y1={forwardStart.y}
         x2={forwardEnd.x - ux * trim}
         y2={forwardEnd.y - uy * trim}
-        className={lineClass}
+        className={forwardActive ? styles.activeLink : baseLineClass}
+        data-arrow="forward"
+        data-active={forwardActive || undefined}
       />
-      <polygon points={arrowPoints(forwardEnd.x, forwardEnd.y, ux, uy)} className={arrowClass} />
+      <polygon
+        points={arrowPoints(forwardEnd.x, forwardEnd.y, ux, uy)}
+        className={forwardActive ? styles.activeArrow : baseArrowClass}
+        data-arrow="forward"
+        data-active={forwardActive || undefined}
+      />
       <line
         x1={backwardStart.x}
         y1={backwardStart.y}
         x2={backwardEnd.x + ux * trim}
         y2={backwardEnd.y + uy * trim}
-        className={lineClass}
+        className={backwardActive ? styles.activeLink : baseLineClass}
+        data-arrow="backward"
+        data-active={backwardActive || undefined}
       />
       <polygon
         points={arrowPoints(backwardEnd.x, backwardEnd.y, -ux, -uy)}
-        className={arrowClass}
+        className={backwardActive ? styles.activeArrow : baseArrowClass}
+        data-arrow="backward"
+        data-active={backwardActive || undefined}
       />
     </>
   );
@@ -152,7 +165,29 @@ function pointOnRoute(points: { x: number; y: number }[], progress: number) {
   return points.at(-1)!;
 }
 
-export function TopologyView({ protocol, inFlight, currentPacket, timeMs }: TopologyViewProps) {
+type NodeVisualState = 'source' | 'destination' | 'active' | 'idle';
+
+interface DirectionState {
+  forward: boolean;
+  backward: boolean;
+}
+
+function packetRoute(packet: Packet): string[] {
+  return packet.routeNodeIds ?? [packet.srcNodeId, packet.dstNodeId];
+}
+
+function pairKey(a: string, b: string): string {
+  return [a, b].sort().join('|');
+}
+
+export function TopologyView({
+  protocol,
+  inFlight,
+  currentPacket,
+  currentStep,
+  inspectorOpen = false,
+  timeMs,
+}: TopologyViewProps) {
   const { t } = useTranslation();
   const nodes = new Map(protocol.scene.nodes.map((node) => [node.id, node]));
   const rawId = useId();
@@ -188,18 +223,42 @@ export function TopologyView({ protocol, inFlight, currentPacket, timeMs }: Topo
     [],
   );
 
-  const routeIdSet = new Set(
-    currentPacket?.routeNodeIds ??
-      (currentPacket ? [currentPacket.srcNodeId, currentPacket.dstNodeId] : []),
+  const stepPackets = currentStep
+    ? protocol.timeline.packets.filter((packet) => packet.stepId === currentStep.id)
+    : [];
+  const focusPackets = inspectorOpen && currentPacket ? [currentPacket] : stepPackets;
+  const focusPacket = focusPackets[0] ?? null;
+  const activeNodeIds = new Set<string>();
+  const directions = new Map<string, DirectionState>();
+  const linksByPair = new Map(
+    protocol.scene.links.map((link) => [pairKey(link.fromNodeId, link.toNodeId), link]),
   );
-  const activePairs = new Set<string>();
-  const route = currentPacket?.routeNodeIds ?? [];
-  for (let index = 0; index < route.length - 1; index += 1) {
-    activePairs.add([route[index], route[index + 1]].sort().join('|'));
+
+  for (const packet of focusPackets) {
+    const route = packetRoute(packet);
+    for (const nodeId of route) activeNodeIds.add(nodeId);
+
+    for (let index = 0; index < route.length - 1; index += 1) {
+      const fromId = route[index]!;
+      const toId = route[index + 1]!;
+      const key = pairKey(fromId, toId);
+      const link = linksByPair.get(key);
+      if (!link) continue;
+
+      const state = directions.get(key) ?? { forward: false, backward: false };
+      if (link.fromNodeId === fromId && link.toNodeId === toId) {
+        state.forward = true;
+      } else if (link.fromNodeId === toId && link.toNodeId === fromId) {
+        state.backward = true;
+      }
+      directions.set(key, state);
+    }
   }
-  if (currentPacket && route.length === 0) {
-    activePairs.add([currentPacket.srcNodeId, currentPacket.dstNodeId].sort().join('|'));
-  }
+
+  const focusRoute = focusPacket ? packetRoute(focusPacket) : [];
+  const badgeSourceId = focusRoute[0] ?? null;
+  const badgeDestinationId = focusRoute.at(-1) ?? null;
+  const hasFocus = focusPackets.length > 0;
 
   return (
     <section className={styles.section} aria-labelledby="topology-title">
@@ -234,7 +293,18 @@ export function TopologyView({ protocol, inFlight, currentPacket, timeMs }: Topo
           const from = nodes.get(link.fromNodeId);
           const to = nodes.get(link.toNodeId);
           if (!from || !to) return null;
-          const active = activePairs.has([link.fromNodeId, link.toNodeId].sort().join('|'));
+          const direction = directions.get(pairKey(link.fromNodeId, link.toNodeId));
+          const forwardActive = direction?.forward ?? false;
+          const backwardActive = direction?.backward ?? false;
+          const active = forwardActive || backwardActive;
+          const directionLabel =
+            forwardActive && backwardActive
+              ? 'both'
+              : forwardActive
+                ? 'forward'
+                : backwardActive
+                  ? 'backward'
+                  : undefined;
 
           return (
             <g
@@ -242,26 +312,40 @@ export function TopologyView({ protocol, inFlight, currentPacket, timeMs }: Topo
               data-testid="topology-link"
               data-link-id={link.id}
               data-active={active || undefined}
+              data-direction={directionLabel}
             >
-              <LinkArrows from={from} to={to} kind={link.kind} active={active} />
+              <LinkArrows
+                from={from}
+                to={to}
+                kind={link.kind}
+                forwardActive={forwardActive}
+                backwardActive={backwardActive}
+              />
             </g>
           );
         })}
 
         {protocol.scene.nodes.map((node) => {
-          const current =
-            currentPacket?.srcNodeId === node.id || currentPacket?.dstNodeId === node.id;
-          const inRoute = routeIdSet.has(node.id);
+          const state: NodeVisualState | undefined = !hasFocus
+            ? undefined
+            : node.id === badgeSourceId
+              ? 'source'
+              : node.id === badgeDestinationId
+                ? 'destination'
+                : activeNodeIds.has(node.id)
+                  ? 'active'
+                  : 'idle';
+          const endpoint = state === 'source' || state === 'destination';
           const labelRight = node.labelPosition === 'right';
           const labelAbove = node.labelPosition === 'above';
-          const nameClass = current
+          const nameClass = endpoint
             ? labelRight
               ? styles.currentNameRight
               : styles.currentName
             : labelRight
               ? styles.nodeLabelRight
               : styles.nodeLabel;
-          const addressClass = current
+          const addressClass = endpoint
             ? labelRight
               ? styles.currentAddressRight
               : styles.currentAddress
@@ -274,7 +358,8 @@ export function TopologyView({ protocol, inFlight, currentPacket, timeMs }: Topo
               key={node.id}
               data-testid="topology-node"
               data-node-id={node.id}
-              data-state={current ? 'current' : inRoute ? 'route' : undefined}
+              data-state={state}
+              className={state === 'idle' ? styles.idleNode : undefined}
               transform={`translate(${node.position.x} ${node.position.y})`}
             >
               <g
@@ -283,6 +368,14 @@ export function TopologyView({ protocol, inFlight, currentPacket, timeMs }: Topo
               >
                 <DeviceImage type={node.deviceType} />
               </g>
+              {endpoint ? (
+                <g className={styles.stateBadge} transform="translate(16 -58)" data-badge={state}>
+                  <rect x="0" y="-11" width="30" height="14" rx="3" />
+                  <text x="15" y="0">
+                    {t(state === 'source' ? 'topology.state.source' : 'topology.state.destination')}
+                  </text>
+                </g>
+              ) : null}
               <text
                 x={labelRight ? 40 : 0}
                 y={labelRight ? 0 : labelAbove ? -86 : 24}

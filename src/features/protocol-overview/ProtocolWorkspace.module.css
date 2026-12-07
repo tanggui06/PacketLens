@@ -1,11 +1,14 @@
 .workspace {
   display: grid;
   grid-template-columns: var(--layout-catalog) minmax(0, 1fr) var(--layout-rail);
+  grid-template-rows: minmax(0, 1fr) var(--layout-packet);
   grid-template-areas:
     'catalog canvas rail'
     'catalog packets packets';
   gap: var(--layout-gap);
-  align-items: start;
+  align-items: stretch;
+  height: calc(100vh - var(--layout-header-height) - (var(--layout-pad) * 2));
+  min-height: 640px;
 }
 
 .catalogArea {
@@ -13,24 +16,31 @@
   display: grid;
   align-self: stretch;
   min-width: 0;
+  min-height: 0;
   position: sticky;
-  top: 16px;
-  max-height: calc(100vh - 32px);
+  top: 0;
+  max-height: 100%;
   overflow: auto;
 }
 
 .canvasArea {
+  position: relative;
   grid-area: canvas;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   gap: 8px;
-  align-content: start;
+  height: 100%;
+  min-height: 0;
   min-width: 0;
 }
 
 .viewTabs {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
   display: inline-flex;
   gap: 2px;
-  justify-self: start;
   padding: 2px;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
@@ -61,14 +71,16 @@
 
 .canvasPanel {
   min-width: 0;
+  min-height: 0;
 }
 
 .railArea {
   grid-area: rail;
   min-width: 0;
+  min-height: 0;
   position: sticky;
-  top: 16px;
-  max-height: calc(100vh - 32px);
+  top: 0;
+  max-height: 100%;
   overflow: auto;
 }
 
@@ -78,6 +90,7 @@
   grid-template-rows: auto minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
+  min-height: 0;
   height: var(--layout-packet);
 }
 
@@ -100,10 +113,14 @@
 @media (max-width: 1279px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto;
     grid-template-areas:
       'catalog catalog'
       'canvas rail'
       'packets packets';
+    align-items: start;
+    height: auto;
+    min-height: 0;
   }
 
   .catalogArea,
@@ -111,6 +128,21 @@
     position: static;
     max-height: none;
     overflow: visible;
+  }
+
+  .canvasArea {
+    position: static;
+    grid-template-rows: auto auto;
+    height: auto;
+  }
+
+  .viewTabs {
+    position: static;
+    justify-self: start;
+  }
+
+  .packetFlow {
+    height: auto;
   }
 }
 
