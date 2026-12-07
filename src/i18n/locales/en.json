@@ -216,7 +216,7 @@
       },
       "protocol": {
         "name": "Protocol",
-        "description": "Upper-layer protocol; 17 means UDP."
+        "description": "Upper-layer protocol; 6 is TCP, 17 is UDP."
       },
       "headerChecksum": {
         "name": "Header checksum",
@@ -349,6 +349,201 @@
       "rdata": {
         "name": "RDATA",
         "description": "Record data; A records carry IPv4 addresses, NS records carry names."
+      }
+    },
+    "tcp": {
+      "srcPort": {
+        "name": "Source port",
+        "description": "TCP port of the sender."
+      },
+      "dstPort": {
+        "name": "Destination port",
+        "description": "TCP port of the receiver; port 80 in this example."
+      },
+      "seq": {
+        "name": "Sequence number",
+        "description": "Sequence number of the first byte in this segment."
+      },
+      "ack": {
+        "name": "Acknowledgment number",
+        "description": "Next byte expected from the peer; meaningful when ACK is set."
+      },
+      "dataOffset": {
+        "name": "Data offset",
+        "description": "TCP header length in 32-bit words; 5 means 20 bytes."
+      },
+      "reserved": {
+        "name": "Reserved",
+        "description": "Reserved bits; must be zero."
+      },
+      "ns": {
+        "name": "NS",
+        "description": "ECN nonce concealment protection bit."
+      },
+      "flags": {
+        "name": "Flags",
+        "description": "TCP control flags."
+      },
+      "cwr": {
+        "name": "CWR",
+        "description": "Congestion Window Reduced."
+      },
+      "ece": {
+        "name": "ECE",
+        "description": "ECN-Echo."
+      },
+      "urg": {
+        "name": "URG",
+        "description": "Urgent pointer is significant."
+      },
+      "ackFlag": {
+        "name": "ACK",
+        "description": "Acknowledgment number is significant."
+      },
+      "psh": {
+        "name": "PSH",
+        "description": "Push buffered data to the application promptly."
+      },
+      "rst": {
+        "name": "RST",
+        "description": "Reset the connection."
+      },
+      "syn": {
+        "name": "SYN",
+        "description": "Synchronize sequence numbers during connection setup."
+      },
+      "fin": {
+        "name": "FIN",
+        "description": "The sender has no more data and is closing the connection."
+      },
+      "window": {
+        "name": "Window",
+        "description": "Receive window size in bytes."
+      },
+      "checksum": {
+        "name": "Checksum",
+        "description": "Checksum over the TCP pseudo-header, TCP header, and payload."
+      },
+      "urgentPointer": {
+        "name": "Urgent pointer",
+        "description": "Offset to urgent data; meaningless when URG=0."
+      },
+      "options": {
+        "name": "Options",
+        "description": "TCP options; this SYN carries MSS."
+      },
+      "optionKind": {
+        "name": "Option kind",
+        "description": "Option kind; 2 means MSS."
+      },
+      "optionLength": {
+        "name": "Option length",
+        "description": "Total option length in bytes."
+      },
+      "mss": {
+        "name": "MSS",
+        "description": "Maximum segment size; 1460 bytes in this example."
+      }
+    }
+  },
+  "tcp": {
+    "name": "TCP",
+    "summary": "Transmission Control Protocol: a connection-oriented, reliable byte stream over IP.",
+    "fact": {
+      "rfc": {
+        "label": "Spec"
+      },
+      "transport": {
+        "label": "Transport"
+      },
+      "port": {
+        "label": "Ports"
+      },
+      "scenario": {
+        "label": "Scenario",
+        "value": "Three-way handshake, data transfer, four-way close"
+      }
+    },
+    "node": {
+      "client": "Client",
+      "router": "Router",
+      "internet": "Internet",
+      "server": "Web server"
+    },
+    "step": {
+      "syn": {
+        "title": "SYN: connection request",
+        "subtitle": "Client → server",
+        "description": "The client sends a SYN with its initial sequence number and advertises MSS 1460. The server enters SYN-RECEIVED."
+      },
+      "synAck": {
+        "title": "SYN-ACK: server accepts",
+        "subtitle": "Server → client",
+        "description": "The server replies with SYN and ACK, carrying its own ISN and acknowledging the client SYN (Ack = client ISN + 1)."
+      },
+      "ack": {
+        "title": "ACK: connection established",
+        "subtitle": "Client → server",
+        "description": "The client acknowledges the server SYN (Ack = server ISN + 1). The three-way handshake completes and both sides enter ESTABLISHED."
+      },
+      "data": {
+        "title": "Data transfer",
+        "subtitle": "Client → server",
+        "description": "The client sends a PSH + ACK segment starting at client ISN + 1. The application payload is shown as opaque bytes, not fabricated plaintext."
+      },
+      "dataAck": {
+        "title": "Server ACK",
+        "subtitle": "Server → client",
+        "description": "The server acknowledges the 12-byte payload with Ack = client ISN + 1 + 12. TCP provides a reliable, ordered byte stream."
+      },
+      "fin": {
+        "title": "Active close FIN",
+        "subtitle": "Client → server",
+        "description": "The client sends FIN + ACK to stop sending data and enters FIN-WAIT-1. FIN consumes one sequence number."
+      },
+      "passiveAck": {
+        "title": "Passive ACK",
+        "subtitle": "Server → client",
+        "description": "The server acknowledges the client FIN with Ack = client FIN sequence + 1, entering CLOSE-WAIT; the client enters FIN-WAIT-2."
+      },
+      "passiveFin": {
+        "title": "Passive close FIN",
+        "subtitle": "Server → client",
+        "description": "The server sends its own FIN + ACK to close its direction. This FIN also consumes one sequence number."
+      },
+      "finalAck": {
+        "title": "Final ACK",
+        "subtitle": "Client → server",
+        "description": "The client acknowledges the server FIN with Ack = server FIN sequence + 1. The four-way close completes."
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "SYN: client requests a connection"
+      },
+      "2": {
+        "info": "SYN-ACK: server accepts and returns its ISN"
+      },
+      "3": {
+        "info": "ACK: three-way handshake complete"
+      },
+      "4": {
+        "info": "PSH + ACK: 12 bytes of application data"
+      },
+      "5": {
+        "info": "ACK: acknowledges 12 data bytes"
+      },
+      "6": {
+        "info": "FIN + ACK: client starts active close"
+      },
+      "7": {
+        "info": "ACK: server acknowledges client FIN"
+      },
+      "8": {
+        "info": "FIN + ACK: server closes its direction"
+      },
+      "9": {
+        "info": "ACK: client acknowledges server FIN"
       }
     }
   }

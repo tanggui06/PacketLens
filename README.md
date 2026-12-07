@@ -2,7 +2,7 @@
 
 PacketLens 是一个交互式网络协议可视化实验室，用拓扑、时序、时间轴和数据包检查器展示协议的工作过程。
 
-当前处于 **C1.5 视觉原型与布局骨架（UI 审计收尾）**：DNS 纵向切片、三列工作台、满宽布局、设备素材拓扑、步骤联动、双向链路和到达跳动已贯通；TCP/TLS/HTTP 仍待 C2。
+当前处于 **C2 协议内容开发（TCP 完成）**：DNS 纵向切片、C1.5 工作台、TCP 三次握手/数据传输/四次挥手已贯通；TLS、HTTP/1.1、HTTP/2、HTTP/3 待继续。
 
 ## 环境
 
@@ -32,6 +32,7 @@ npm run build         # 类型检查 + 生产构建
 - 需求合同：[claude.md](claude.md)
 - 冻结基线：[docs/baseline/01-development-baseline.md](docs/baseline/01-development-baseline.md)
 - C1.5 视觉审查：[docs/prototype/c1.5-visual-review.md](docs/prototype/c1.5-visual-review.md)
+- C2 TCP 复核：[docs/prototype/c2-tcp-review.md](docs/prototype/c2-tcp-review.md)
 - 技能治理：[docs/governance/skills-policy.md](docs/governance/skills-policy.md)
 - 参考站研究：[docs/research/01-reference-overview.md](docs/research/01-reference-overview.md)
 
@@ -47,9 +48,19 @@ npm run build         # 类型检查 + 生产构建
 - 步骤切换驱动拓扑路径和节点状态；数据包表格标记当前步骤行，当前包自动滚入可视区。
 - 设备图形直接使用用户提供的矢量与位图素材（`public/devices/`）。
 - 暖纸 + 深海蓝令牌；链路/网格改为蓝色体系；深浅对比度测试。
-- 38 个单元/组件测试、6 条 E2E；DNS golden fixtures 与 i18n key parity 通过。
+- 42 个单元/组件测试、7 条 E2E；DNS/TCP golden fixtures 与 i18n key parity 通过。
 
-尚未实现：TCP/TLS/HTTP/1.1/HTTP/2/HTTP/3、主题/语言切换 UI、PWA/离线、完整响应式与 WCAG 审计、CI、PCAP 导入。
+## C2 进度
+
+已完成 **TCP**：
+
+- 9 个步骤、9 个数据包：SYN → SYN-ACK → ACK → 数据 → ACK → 主动 FIN → ACK → 被动 FIN → 最终 ACK。
+- TCP 首部字段：端口、Seq/Ack、Data Offset、8 个标志位、Window、Checksum、Urgent Pointer、SYN/SYN-ACK 的 MSS 选项。
+- 应用负载作为 opaque 层展示，不伪造明文。
+- 3 组 golden fixtures；序号算术、标志组合、TCP checksum 断言。
+- `/protocol/tcp` E2E：播放、步骤跳转、数据包检查器、刷新恢复。
+
+待实现：TLS、HTTP/1.1、HTTP/2、HTTP/3、主题/语言切换 UI、PWA/离线、完整响应式与 WCAG 审计、CI、PCAP 导入。
 
 ## 许可与第三方资产
 

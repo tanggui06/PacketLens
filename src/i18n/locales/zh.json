@@ -216,7 +216,7 @@
       },
       "protocol": {
         "name": "协议",
-        "description": "上层协议，17 表示 UDP。"
+        "description": "上层协议；6 表示 TCP，17 表示 UDP。"
       },
       "headerChecksum": {
         "name": "首部校验和",
@@ -349,6 +349,201 @@
       "rdata": {
         "name": "RDATA",
         "description": "资源记录数据；A 记录为 IPv4 地址，NS 记录为域名。"
+      }
+    },
+    "tcp": {
+      "srcPort": {
+        "name": "源端口",
+        "description": "发送方 TCP 端口。"
+      },
+      "dstPort": {
+        "name": "目的端口",
+        "description": "接收方 TCP 端口；本示例为 80。"
+      },
+      "seq": {
+        "name": "序列号",
+        "description": "本段首字节在字节流中的序号。"
+      },
+      "ack": {
+        "name": "确认号",
+        "description": "期望收到的下一个字节序号；仅在 ACK 标志置位时有效。"
+      },
+      "dataOffset": {
+        "name": "数据偏移",
+        "description": "TCP 首部长度，单位是 32 位字；5 表示 20 字节。"
+      },
+      "reserved": {
+        "name": "保留位",
+        "description": "保留位，当前必须为 0。"
+      },
+      "ns": {
+        "name": "NS",
+        "description": "ECN nonce 隐藏保护位。"
+      },
+      "flags": {
+        "name": "标志",
+        "description": "TCP 控制标志集合。"
+      },
+      "cwr": {
+        "name": "CWR",
+        "description": "拥塞窗口减少标志。"
+      },
+      "ece": {
+        "name": "ECE",
+        "description": "ECN-Echo 标志。"
+      },
+      "urg": {
+        "name": "URG",
+        "description": "紧急指针有效标志。"
+      },
+      "ackFlag": {
+        "name": "ACK",
+        "description": "确认号有效标志。"
+      },
+      "psh": {
+        "name": "PSH",
+        "description": "提示接收方尽快把数据交给应用层。"
+      },
+      "rst": {
+        "name": "RST",
+        "description": "重置连接标志。"
+      },
+      "syn": {
+        "name": "SYN",
+        "description": "同步序号，用于建立连接。"
+      },
+      "fin": {
+        "name": "FIN",
+        "description": "发送方没有更多数据，用于关闭连接。"
+      },
+      "window": {
+        "name": "窗口",
+        "description": "接收窗口大小，表示可接收的字节数。"
+      },
+      "checksum": {
+        "name": "校验和",
+        "description": "覆盖 TCP 伪首部、TCP 首部和数据的校验和。"
+      },
+      "urgentPointer": {
+        "name": "紧急指针",
+        "description": "紧急数据相对序列号的偏移；URG=0 时无意义。"
+      },
+      "options": {
+        "name": "选项",
+        "description": "TCP 选项；本示例 SYN 中携带 MSS。"
+      },
+      "optionKind": {
+        "name": "选项类型",
+        "description": "选项类型；2 表示 MSS。"
+      },
+      "optionLength": {
+        "name": "选项长度",
+        "description": "选项总长度，单位是字节。"
+      },
+      "mss": {
+        "name": "MSS",
+        "description": "最大报文段长度；本示例为 1460 字节。"
+      }
+    }
+  },
+  "tcp": {
+    "name": "TCP",
+    "summary": "传输控制协议：在不可靠的 IP 网络上提供面向连接的可靠字节流。",
+    "fact": {
+      "rfc": {
+        "label": "规范"
+      },
+      "transport": {
+        "label": "传输"
+      },
+      "port": {
+        "label": "端口"
+      },
+      "scenario": {
+        "label": "场景",
+        "value": "三次握手、数据传输、四次挥手"
+      }
+    },
+    "node": {
+      "client": "客户端",
+      "router": "路由器",
+      "internet": "互联网",
+      "server": "Web 服务器"
+    },
+    "step": {
+      "syn": {
+        "title": "SYN：请求建立连接",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 SYN，携带初始序号 ISN，并通告 MSS 1460。服务器收到后进入 SYN-RECEIVED，等待确认。"
+      },
+      "synAck": {
+        "title": "SYN-ACK：服务器确认",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器返回 SYN 和 ACK，携带自己的初始序号，并确认客户端的 SYN（Ack = 客户端 ISN + 1）。"
+      },
+      "ack": {
+        "title": "ACK：连接建立",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 ACK，确认服务器的 SYN（Ack = 服务器 ISN + 1）。三次握手完成，双方进入 ESTABLISHED。"
+      },
+      "data": {
+        "title": "数据传输",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 PSH + ACK 数据段，序号从客户端 ISN + 1 开始；应用负载作为 opaque 字节展示，不伪造明文。"
+      },
+      "dataAck": {
+        "title": "服务器 ACK",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器确认收到的 12 字节应用数据，Ack = 客户端 ISN + 1 + 12。TCP 提供可靠、有序的字节流。"
+      },
+      "fin": {
+        "title": "主动关闭 FIN",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 FIN + ACK，表示不再发送数据，进入 FIN-WAIT-1。FIN 会消耗一个序号。"
+      },
+      "passiveAck": {
+        "title": "被动方 ACK",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器确认客户端的 FIN，Ack = 客户端 FIN 序号 + 1。服务器进入 CLOSE-WAIT，客户端进入 FIN-WAIT-2。"
+      },
+      "passiveFin": {
+        "title": "被动方 FIN",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器发送自己的 FIN + ACK，表示也可以关闭连接；该 FIN 同样消耗一个序号。"
+      },
+      "finalAck": {
+        "title": "最终 ACK",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端确认服务器的 FIN，Ack = 服务器 FIN 序号 + 1。双方完成四次挥手，连接关闭。"
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "SYN：客户端请求建立连接"
+      },
+      "2": {
+        "info": "SYN-ACK：服务器接受并回传序号"
+      },
+      "3": {
+        "info": "ACK：三次握手完成"
+      },
+      "4": {
+        "info": "PSH + ACK：12 字节应用数据"
+      },
+      "5": {
+        "info": "ACK：确认 12 字节数据"
+      },
+      "6": {
+        "info": "FIN + ACK：客户端主动关闭"
+      },
+      "7": {
+        "info": "ACK：服务器确认客户端 FIN"
+      },
+      "8": {
+        "info": "FIN + ACK：服务器被动关闭"
+      },
+      "9": {
+        "info": "ACK：客户端确认服务器 FIN"
       }
     }
   }

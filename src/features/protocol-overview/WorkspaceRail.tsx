@@ -47,6 +47,7 @@ export function WorkspaceRail({
     >
       {inspectorOpen && currentPacket ? (
         <PacketInspector
+          key={currentPacket.id}
           packet={currentPacket}
           canPrevious={packetIndex > 0}
           canNext={packetIndex >= 0 && packetIndex < revealedPackets.length - 1}

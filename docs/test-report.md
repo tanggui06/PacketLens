@@ -1,6 +1,6 @@
 # PacketLens 测试记录
 
-> 当前阶段：C1.5 视觉原型与布局骨架（UI 审计收尾）
+> 当前阶段：C2 协议内容开发（TCP 完成）
 > 日期：2026-12-07
 > 环境：Node.js 24.12.0 / npm / Chrome（Playwright `channel: "chrome"`）
 
@@ -10,10 +10,10 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 10 个测试文件，38 个测试通过 |
-| `npm run validate:data` | 1 个协议、183 个 zh key、183 个 en key；结构、golden fixtures、校验和通过 |
-| `npm run test:e2e` | 6 条通过：DNS 闭环 + 1920/1280/768/390/360 布局（Chrome） |
-| `npm run build` | 通过；JS gzip 143.77 KB |
+| `npm run test` | 11 个测试文件，42 个测试通过 |
+| `npm run validate:data` | 2 个协议、276 个 zh key、276 个 en key；结构、golden fixtures、校验和通过 |
+| `npm run test:e2e` | 7 条通过：DNS/TCP 闭环 + 1920/1280/768/390/360 布局（Chrome） |
+| `npm run build` | 通过；JS gzip 148.47 KB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -34,6 +34,19 @@
 - 检查器在 340px 右栏内单列展示；短视口下右栏内部滚动。
 - 进度、播放、表格、时序、检查器与 DNS golden fixtures 保持通过；新增跳转不记 seen、步骤行同步等回归测试。
 
+## 2.1 C2 TCP 覆盖
+
+- `/protocol/tcp` 场景：客户端 → 路由器 → 互联网 → Web 服务器。
+- 9 个步骤、9 个数据包：SYN、SYN-ACK、ACK、数据、ACK、主动 FIN、被动 ACK、被动 FIN、最终 ACK。
+- TCP 首部：端口、Seq/Ack、Data Offset、CWR/ECE/URG/ACK/PSH/RST/SYN/FIN、Window、Checksum、Urgent Pointer；SYN/SYN-ACK 含 MSS 选项。
+- 应用负载为 12 字节 opaque 层，不生成明文字段。
+- 3 组 golden fixtures：
+  - 三次握手：SYN/SYN-ACK/ACK 的标志、Seq/Ack、长度与 checksum。
+  - 数据：PSH+ACK 数据段与服务器 ACK，断言 12 字节负载与 Ack 算术。
+  - 四次挥手：FIN+ACK/ACK/FIN+ACK/ACK 的序号算术与标志。
+- 检查器默认打开最后一个含字段的层（TCP），不会一打开就停在 opaque 应用负载。
+- 步骤联动、拓扑方向、表格当前行自动定位沿用 C1.5 行为。
+
 ## 3. E2E 场景
 
 `tests/e2e/dns.spec.ts`：
@@ -43,6 +56,14 @@
 3. 跳转到第 3 步（22 ms），确认 3 个可见数据包。
 4. 点击当前数据包行，打开检查器，切换到 DNS 层，点击字段，确认字段详情。
 5. 刷新页面，确认恢复到第 3 步和 22 ms。
+
+`tests/e2e/tcp.spec.ts`：
+
+1. 打开 `/protocol/tcp`，确认标题、9 个步骤、初始无数据包。
+2. 播放到 180 ms，确认 9 个数据包和“已完成”。
+3. 跳到第 5 步（80 ms），确认 4 个可见包。
+4. 点击数据包，检查器默认 TCP 层；查看 Seq 字段详情。
+5. 刷新后恢复到上一记录步骤（60 ms）。
 
 `tests/e2e/layout.spec.ts`：
 
