@@ -4,6 +4,9 @@
 .playwright-mcp/
 .superpowers/
 
+# Local reference material (not distributed)
+docs/material/
+
 # Node / Vite / test artifacts
 node_modules/
 dist/

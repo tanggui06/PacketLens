@@ -44,6 +44,9 @@ export function TopologyView({ protocol, inFlight, currentPacket }: TopologyView
               x2={to.position.x}
               y2={to.position.y}
               className={active ? styles.activeLink : styles.link}
+              data-testid="topology-link"
+              data-link-id={link.id}
+              data-active={active || undefined}
             />
           );
         })}
@@ -66,7 +69,12 @@ export function TopologyView({ protocol, inFlight, currentPacket }: TopologyView
           const current =
             currentPacket?.srcNodeId === node.id || currentPacket?.dstNodeId === node.id;
           return (
-            <g key={node.id}>
+            <g
+              key={node.id}
+              data-testid="topology-node"
+              data-node-id={node.id}
+              data-state={current ? 'current' : undefined}
+            >
               <circle
                 cx={node.position.x}
                 cy={node.position.y}

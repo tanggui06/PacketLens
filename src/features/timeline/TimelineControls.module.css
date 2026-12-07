@@ -1,7 +1,7 @@
 .controls {
   display: grid;
-  gap: 10px;
-  padding: 12px;
+  gap: 6px;
+  padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: var(--surface);
@@ -18,7 +18,7 @@
 .speed select {
   min-height: 32px;
   padding: 4px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-panel);
   background: var(--surface-2);
   color: var(--text);

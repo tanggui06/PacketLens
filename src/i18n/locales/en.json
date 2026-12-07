@@ -20,9 +20,16 @@
     "summary": "There is no page at this address.",
     "back": "Back to home"
   },
+  "catalog": {
+    "title": "Internet protocols"
+  },
   "workspace": {
     "steps": "Steps",
     "stepDetail": "Step detail",
+    "overview": "Protocol overview",
+    "contextRail": "Overview and steps",
+    "packetFlow": "Packet flow",
+    "views": "Views",
     "noStep": "Choose a step or play the timeline.",
     "facts": "Protocol facts"
   },
@@ -50,7 +57,9 @@
     "empty": "No packets until the timeline reaches them."
   },
   "topology": {
-    "title": "Network topology"
+    "title": "Network topology",
+    "viewNetwork": "Network",
+    "viewSequence": "Sequence"
   },
   "sequence": {
     "title": "Sequence diagram"

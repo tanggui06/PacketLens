@@ -65,8 +65,8 @@ export function PacketTable({ protocol, packets, currentPacket, onSelect }: Pack
             })}
           </tbody>
         </table>
+        {packets.length === 0 ? <p className={styles.empty}>{t('packetTable.empty')}</p> : null}
       </div>
-      {packets.length === 0 ? <p className={styles.empty}>{t('packetTable.empty')}</p> : null}
     </section>
   );
 }

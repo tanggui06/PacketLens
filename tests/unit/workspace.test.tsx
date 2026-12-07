@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
+import { MemoryRouter } from 'react-router-dom';
 import { usePlaybackStore } from '../../src/app/store/playback';
 import { useProgressStore } from '../../src/app/store/progress';
 import { DNS_PROTOCOL } from '../../src/data/dns';
@@ -8,9 +9,11 @@ import { i18n } from '../../src/i18n';
 
 function renderWorkspace() {
   return render(
-    <I18nextProvider i18n={i18n}>
-      <ProtocolWorkspace protocol={DNS_PROTOCOL} />
-    </I18nextProvider>,
+    <MemoryRouter initialEntries={['/protocol/dns']}>
+      <I18nextProvider i18n={i18n}>
+        <ProtocolWorkspace protocol={DNS_PROTOCOL} />
+      </I18nextProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -26,7 +29,27 @@ describe('ProtocolWorkspace', () => {
 
     expect(screen.getByTestId('protocol-title')).toHaveTextContent('DNS');
     expect(screen.getAllByTestId('step-button')).toHaveLength(5);
+    expect(screen.getByTestId('catalog')).toBeInTheDocument();
+    expect(screen.getByTestId('context-rail')).toBeInTheDocument();
+    expect(screen.getByTestId('packet-flow')).toBeInTheDocument();
     expect(screen.getByText('时间轴到达前没有数据包。')).toBeInTheDocument();
+  });
+
+  it('switches between topology and sequence without losing the timeline', () => {
+    renderWorkspace();
+
+    act(() => {
+      usePlaybackStore.getState().seek(22, DNS_PROTOCOL.timeline.durationMs);
+    });
+
+    fireEvent.click(screen.getByTestId('view-sequence'));
+
+    expect(screen.getByText('时序图')).toBeInTheDocument();
+    expect(screen.queryByText('网络拓扑')).not.toBeInTheDocument();
+    expect(screen.getByTestId('timeline-time')).toHaveTextContent('22 ms');
+
+    fireEvent.click(screen.getByTestId('view-topology'));
+    expect(screen.getByText('网络拓扑')).toBeInTheDocument();
   });
 
   it('reveals packets when the timeline advances and opens the inspector on row click', () => {

@@ -1,202 +1,134 @@
 .workspace {
   display: grid;
-  gap: 16px;
-}
-
-.header {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.kicker {
-  margin: 0 0 4px;
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-
-.title {
-  margin: 0 0 6px;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.summary {
-  margin: 0;
-  max-width: 68ch;
-  color: var(--text-muted);
-}
-
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
-  background: var(--surface);
-}
-
-.facts div {
-  display: flex;
-  gap: 6px;
-  align-items: baseline;
-}
-
-.facts dt {
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.facts dd {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: var(--layout-catalog) minmax(0, 1fr) var(--layout-rail);
+  grid-template-areas:
+    'catalog canvas rail'
+    'catalog packets packets';
+  gap: var(--layout-gap);
   align-items: start;
 }
 
-.sidebar {
+.catalogArea {
+  grid-area: catalog;
   display: grid;
-  gap: 12px;
+  align-self: stretch;
+  min-width: 0;
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
 }
 
-.sectionTitle {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.steps {
+.canvasArea {
+  grid-area: canvas;
   display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.step,
-.activeStep {
-  display: flex;
-  width: 100%;
   gap: 8px;
-  align-items: center;
-  padding: 8px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-panel);
-  background: transparent;
-  color: var(--text);
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
+  align-content: start;
+  min-width: 0;
 }
 
-.step:hover {
-  background: var(--surface-2);
-}
-
-.activeStep {
-  border-color: var(--selected-border);
-  background: var(--selected-bg);
-}
-
-.stepIndex {
-  display: inline-grid;
-  width: 20px;
-  height: 20px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--surface-2);
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
-}
-
-.activeStep .stepIndex {
-  background: var(--accent);
-  color: var(--surface);
-}
-
-.seenDot {
-  width: 6px;
-  height: 6px;
-  margin-left: auto;
-  border-radius: 50%;
-  background: var(--success);
-}
-
-.stepDetail {
-  padding: 12px;
+.viewTabs {
+  display: inline-flex;
+  gap: 2px;
+  justify-self: start;
+  padding: 2px;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: var(--surface);
 }
 
-.stepDetail h3 {
-  margin: 8px 0 4px;
-  font-size: 16px;
-}
-
-.stepDetail p {
-  margin: 0 0 8px;
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.subtitle {
-  font-family: var(--font-mono);
-  font-size: 11px !important;
-}
-
-.muted {
-  color: var(--text-muted);
-}
-
-.resetProgress {
-  margin-top: 8px;
-  padding: 4px 8px;
-  border: 1px solid var(--border);
+.viewTab,
+.activeViewTab {
+  padding: 4px 12px;
+  border: 1px solid transparent;
   border-radius: var(--radius-panel);
-  background: var(--surface-2);
+  background: transparent;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.stage {
-  display: grid;
-  gap: 16px;
+.viewTab:hover {
+  background: var(--surface-2);
+}
+
+.activeViewTab {
+  border-color: var(--selected-border);
+  background: var(--selected-bg);
+  color: var(--text);
+}
+
+.canvasPanel {
   min-width: 0;
 }
 
-.noInspector {
-  padding: 12px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-panel);
-  color: var(--text-muted);
+.railArea {
+  grid-area: rail;
+  min-width: 0;
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
 }
 
-@media (max-width: 900px) {
-  .header {
-    flex-direction: column;
+.packetFlow {
+  grid-area: packets;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  height: var(--layout-packet);
+}
+
+.packetTools,
+.packetToolsSolo {
+  display: grid;
+  gap: 8px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.packetTools {
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+}
+
+.packetToolsSolo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 1279px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas:
+      'catalog catalog'
+      'canvas rail'
+      'packets packets';
   }
 
-  .grid {
-    grid-template-columns: 1fr;
+  .catalogArea,
+  .railArea {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 767px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'catalog'
+      'canvas'
+      'rail'
+      'packets';
+  }
+
+  .packetFlow {
+    height: auto;
+  }
+
+  .packetTools {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

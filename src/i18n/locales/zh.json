@@ -20,9 +20,16 @@
     "summary": "这个地址没有对应的页面。",
     "back": "返回首页"
   },
+  "catalog": {
+    "title": "互联网协议"
+  },
   "workspace": {
     "steps": "步骤",
     "stepDetail": "步骤详情",
+    "overview": "协议概览",
+    "contextRail": "协议概览与步骤",
+    "packetFlow": "数据包流",
+    "views": "视图",
     "noStep": "选择一个步骤，或播放时间轴。",
     "facts": "协议要点"
   },
@@ -50,7 +57,9 @@
     "empty": "时间轴到达前没有数据包。"
   },
   "topology": {
-    "title": "网络拓扑"
+    "title": "网络拓扑",
+    "viewNetwork": "网络",
+    "viewSequence": "时序"
   },
   "sequence": {
     "title": "时序图"

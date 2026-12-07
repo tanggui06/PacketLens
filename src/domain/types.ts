@@ -1,6 +1,18 @@
 export type Id = string;
 
-export const DEVICE_TYPES = ['client', 'router', 'switch', 'server', 'cloud'] as const;
+export const DEVICE_TYPES = [
+  'client',
+  'mobile',
+  'router',
+  'switch',
+  'access-point',
+  'cloud',
+  'server',
+  'dns-server',
+  'proxy',
+  'firewall',
+  'vpn-gateway',
+] as const;
 
 export type DeviceType = (typeof DEVICE_TYPES)[number];
 
@@ -13,6 +25,7 @@ export interface Fact {
 export interface SceneNode {
   id: Id;
   labelKey: string;
+  deviceType?: DeviceType;
   address?: string;
   position: { x: number; y: number };
   visibleDuringSteps?: number[];

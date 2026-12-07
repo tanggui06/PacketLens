@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DEVICE_TYPES } from '../types';
 import type {
   Fact,
   Field,
@@ -25,6 +26,7 @@ export const FactSchema: z.ZodType<Fact> = z
 export const SceneNodeSchema: z.ZodType<SceneNode> = z.object({
   id: z.string().min(1),
   labelKey: z.string().min(1),
+  deviceType: z.enum(DEVICE_TYPES).optional(),
   address: z.string().optional(),
   position: z.object({ x: z.number(), y: z.number() }),
   visibleDuringSteps: z.array(z.number().int().nonnegative()).optional(),

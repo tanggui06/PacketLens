@@ -1,22 +1,24 @@
 import { useId } from 'react';
-import { DEVICE_TYPES } from '../domain/types';
+import { DEVICE_TYPES, type DeviceType } from '../domain/types';
 import { DeviceIcon } from '../features/topology-view/DeviceIcon';
+import { NodeStateMarker } from '../features/topology-view/NodeStateMarker';
 import styles from './DeviceSheetRoute.module.css';
 
-const DEVICE_LABELS = {
-  client: '客户端 / workstation',
+const DEVICE_LABELS: Record<DeviceType, string> = {
+  client: '个人电脑 / client',
+  mobile: '手机 / mobile',
   router: '路由器 / router',
   switch: '交换机 / switch',
-  server: '服务器 / server',
-  cloud: '云 / cloud',
-  fallback: '回退 / fallback',
-} as const;
+  'access-point': '无线接入点 / access point',
+  cloud: '互联网云 / cloud',
+  server: '通用服务器 / server',
+  'dns-server': 'DNS 服务器 / DNS server',
+  proxy: '代理服务器 / proxy',
+  firewall: '防火墙 / firewall',
+  'vpn-gateway': 'VPN 网关 / VPN gateway',
+};
 
 const THEMES = ['light', 'dark'] as const;
-
-type SheetDeviceType = (typeof DEVICE_TYPES)[number] | 'fallback';
-
-const SHEET_TYPES: readonly SheetDeviceType[] = [...DEVICE_TYPES, 'fallback'];
 
 function GridSwatch() {
   const rawId = useId();
@@ -39,29 +41,20 @@ function GridSwatch() {
   );
 }
 
-function NodeStateSamples() {
+function StateSample({ state }: { state: 'idle' | 'source' | 'destination' }) {
   return (
-    <div className={styles.states}>
-      <div className={styles.state}>
-        <svg viewBox="0 0 96 96" className={styles.miniCanvas} aria-label="idle 状态">
-          <DeviceIcon type="server" />
-        </svg>
-        <span>idle</span>
-      </div>
-      <div className={styles.state}>
-        <svg viewBox="0 0 96 96" className={styles.miniCanvas} aria-label="source 状态">
-          <ellipse cx="48" cy="54" rx="31" ry="33" className={styles.sourceRing} />
-          <DeviceIcon type="server" />
-        </svg>
-        <span>source</span>
-      </div>
-      <div className={styles.state}>
-        <svg viewBox="0 0 96 96" className={styles.miniCanvas} aria-label="destination 状态">
-          <ellipse cx="48" cy="54" rx="31" ry="33" className={styles.destinationRing} />
-          <DeviceIcon type="server" />
-        </svg>
-        <span>destination</span>
-      </div>
+    <div className={styles.state}>
+      <svg viewBox="0 0 124 124" className={styles.miniCanvas} aria-label={`${state} 状态`}>
+        <g transform="translate(62 102)">
+          {state === 'idle' ? null : <NodeStateMarker state={state} angle={0} />}
+          <svg x="-32" y="-58" width="64" height="64" viewBox="0 0 96 96">
+            <DeviceIcon type="dns-server" />
+          </svg>
+          <text x="0" y="16" className={styles.stateLabel}>
+            {state}
+          </text>
+        </g>
+      </svg>
     </div>
   );
 }
@@ -69,30 +62,19 @@ function NodeStateSamples() {
 function LinkSamples() {
   return (
     <div className={styles.links}>
-      <div className={styles.linkRow}>
-        <svg viewBox="0 0 180 24" aria-hidden="true">
-          <line x1="4" y1="12" x2="176" y2="12" className={styles.wired} />
-        </svg>
-        <span>wired</span>
-      </div>
-      <div className={styles.linkRow}>
-        <svg viewBox="0 0 180 24" aria-hidden="true">
-          <line x1="4" y1="12" x2="176" y2="12" className={styles.wireless} />
-        </svg>
-        <span>wireless</span>
-      </div>
-      <div className={styles.linkRow}>
-        <svg viewBox="0 0 180 24" aria-hidden="true">
-          <line x1="4" y1="12" x2="176" y2="12" className={styles.logical} />
-        </svg>
-        <span>logical</span>
-      </div>
-      <div className={styles.linkRow}>
-        <svg viewBox="0 0 180 24" aria-hidden="true">
-          <line x1="4" y1="12" x2="176" y2="12" className={styles.active} />
-        </svg>
-        <span>active</span>
-      </div>
+      {[
+        ['wired', styles.wired],
+        ['wireless', styles.wireless],
+        ['logical', styles.logical],
+        ['active', styles.active],
+      ].map(([label, className]) => (
+        <div key={label} className={styles.linkRow}>
+          <svg viewBox="0 0 180 24" aria-hidden="true">
+            <line x1="4" y1="12" x2="176" y2="12" className={className} />
+          </svg>
+          <span>{label}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -101,10 +83,10 @@ export function DeviceSheetRoute() {
   return (
     <article className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.kicker}>DEV ONLY · C1.5 ASSET REVIEW</p>
-        <h1 className={styles.title}>设备线稿样张</h1>
+        <p className={styles.kicker}>DEV ONLY · C1.5 DEVICE REVIEW</p>
+        <h1 className={styles.title}>设备线稿样张 v2</h1>
         <p className={styles.note}>
-          原创等距 SVG，仅使用 PacketLens 令牌。审批通过前不接入拓扑组件。
+          按参考资料重绘的原创等距 SVG，使用 PacketLens 令牌；审批通过后再接入拓扑。
         </p>
       </header>
 
@@ -113,61 +95,38 @@ export function DeviceSheetRoute() {
           <section key={theme} className={styles.panel} data-theme={theme}>
             <div className={styles.panelHeader}>
               <h2>{theme}</h2>
-              <span className={styles.panelHint}>96px / 64px / 40px</span>
+              <span className={styles.panelHint}>11 device types · 96px</span>
             </div>
 
             <div className={styles.devices}>
-              {SHEET_TYPES.map((key) => {
-                const type = key === 'fallback' ? undefined : key;
-                return (
-                  <figure key={key} className={styles.device}>
-                    <svg
-                      viewBox="0 0 96 96"
-                      className={styles.preview}
-                      role="img"
-                      aria-label={DEVICE_LABELS[key]}
-                    >
-                      <DeviceIcon type={type} />
-                    </svg>
-                    <figcaption className={styles.caption}>
-                      <span>{DEVICE_LABELS[key]}</span>
-                      <code>{key}</code>
-                    </figcaption>
-                  </figure>
-                );
-              })}
-            </div>
-
-            <div className={styles.sizes}>
-              {[64, 40].map((size) => (
-                <div key={size} className={styles.sizeSample}>
+              {DEVICE_TYPES.map((type) => (
+                <figure key={type} className={styles.device}>
                   <svg
                     viewBox="0 0 96 96"
-                    width={size}
-                    height={size}
+                    className={styles.preview}
                     role="img"
-                    aria-label={`server ${size}px`}
+                    aria-label={DEVICE_LABELS[type]}
                   >
-                    <DeviceIcon type="server" />
+                    <DeviceIcon type={type} />
                   </svg>
-                  <span>{size}px</span>
-                </div>
+                  <figcaption className={styles.caption}>
+                    <span>{DEVICE_LABELS[type]}</span>
+                    <code>{type}</code>
+                  </figcaption>
+                </figure>
               ))}
             </div>
 
             <h3 className={styles.subhead}>节点状态</h3>
-            <NodeStateSamples />
+            <div className={styles.states}>
+              <StateSample state="idle" />
+              <StateSample state="source" />
+              <StateSample state="destination" />
+            </div>
 
             <h3 className={styles.subhead}>链路与网格</h3>
             <LinkSamples />
             <GridSwatch />
-
-            <div className={styles.swatches}>
-              <span className={styles.swatchTop}>top</span>
-              <span className={styles.swatchLeft}>left</span>
-              <span className={styles.swatchRight}>right</span>
-              <span className={styles.swatchEdge}>edge</span>
-            </div>
           </section>
         ))}
       </div>

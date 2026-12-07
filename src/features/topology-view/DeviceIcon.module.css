@@ -51,6 +51,15 @@
   vector-effect: non-scaling-stroke;
 }
 
+.glyph {
+  fill: none;
+  stroke: var(--device-edge);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
 .solidDetail {
   fill: var(--device-edge);
 }
