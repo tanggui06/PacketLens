@@ -1,4 +1,3 @@
-import { beforeEach, describe, expect, it } from 'vitest';
 import { useProgressStore } from '../../src/app/store/progress';
 import { PROGRESS_KEY } from '../../src/lib/storage';
 

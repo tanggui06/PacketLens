@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { DNS_PROTOCOL } from '../../src/data/dns';
 import { DNS_GOLDEN_FIXTURES, validateDnsGolden } from '../../src/data/dns/golden';
 import { validateProtocol } from '../../src/domain/validate';

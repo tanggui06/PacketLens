@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
-import { beforeEach, describe, expect, it } from 'vitest';
 import { usePlaybackStore } from '../../src/app/store/playback';
 import { useProgressStore } from '../../src/app/store/progress';
 import { DNS_PROTOCOL } from '../../src/data/dns';

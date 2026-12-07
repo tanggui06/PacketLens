@@ -1,4 +1,3 @@
-import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_PREFERENCES, DEFAULT_PROGRESS } from '../../src/domain/schemas';
 import {
   PREFERENCES_KEY,

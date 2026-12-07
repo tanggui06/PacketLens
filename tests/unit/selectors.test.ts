@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { DNS_PROTOCOL } from '../../src/data/dns';
 import {
   getCurrentPacket,
