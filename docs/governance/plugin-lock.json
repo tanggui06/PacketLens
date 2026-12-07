@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-07",
+  "plugins": {
+    "superpowers": {
+      "pluginId": "superpowers@claude-plugins-official",
+      "source": "obra/superpowers",
+      "marketplace": "anthropics/claude-plugins-official",
+      "version": "7.0.2",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "scope": "local",
+      "projectDependency": false,
+      "enabled": true,
+      "note": "本机可选；不作为 PacketLens 项目依赖。治理规则与禁用列表见 skills-policy.md。"
+    },
+    "obsidian": {
+      "pluginId": "obsidian@obsidian-skills",
+      "source": "obsidianmd/obsidian-skills",
+      "marketplace": "obsidian-skills",
+      "version": "1.2.0",
+      "commit": "398127736bd4ba42d767b1419fee1a927508370b",
+      "scope": "user",
+      "projectDependency": false,
+      "enabled": false,
+      "note": "用户级插件；本项目通过 skillOverrides 禁用其技能。"
+    }
+  }
+}

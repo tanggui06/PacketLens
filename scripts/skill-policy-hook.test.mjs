@@ -6,15 +6,19 @@ import test from 'node:test';
 
 const hook = resolve('scripts/skill-policy-hook.mjs');
 
-function invoke(payload, env = {}) {
+function invokeRaw(raw, env = {}) {
   const result = spawnSync(process.execPath, [hook], {
-    input: JSON.stringify(payload),
+    input: raw,
     encoding: 'utf8',
     env: { ...process.env, ...env },
   });
 
   assert.equal(result.status, 0, result.stderr);
   return JSON.parse(result.stdout);
+}
+
+function invoke(payload, env = {}) {
+  return invokeRaw(JSON.stringify(payload), env);
 }
 
 function decision(payload, env) {
@@ -29,6 +33,10 @@ function edit(filePath) {
   return { tool_name: 'Edit', tool_input: { file_path: filePath } };
 }
 
+function multiEdit(filePath) {
+  return { tool_name: 'MultiEdit', tool_input: { file_path: filePath, edits: [] } };
+}
+
 test('denies a disabled superpowers workflow skill', () => {
   assert.equal(decision(skill('superpowers:test-driven-development')), 'deny');
   assert.equal(decision(skill('brainstorming')), 'deny');
@@ -41,6 +49,25 @@ test('denies a disabled project skill', () => {
 test('denies a skill-discovery or Obsidian skill', () => {
   assert.equal(decision(skill('find-skills')), 'deny');
   assert.equal(decision(skill('obsidian:obsidian-markdown')), 'deny');
+  assert.equal(decision(skill('defuddle')), 'deny');
+});
+
+test('denies governed built-in skills', () => {
+  assert.equal(decision(skill('skill-creator')), 'deny');
+  assert.equal(decision(skill('plugin-authoring')), 'deny');
+  assert.equal(decision(skill('fewer-permission-prompts')), 'deny');
+  assert.equal(decision(skill('update-config')), undefined);
+});
+
+test('fails closed on empty or malformed input', () => {
+  assert.equal(
+    invokeRaw('').hookSpecificOutput?.permissionDecision,
+    'deny',
+  );
+  assert.equal(
+    invokeRaw('not-json').hookSpecificOutput?.permissionDecision,
+    'deny',
+  );
 });
 
 test('allows an adopted project skill', () => {
@@ -79,6 +106,27 @@ test('asks for an absolute baseline path', () => {
     ),
     'ask',
   );
+});
+
+test('asks before MultiEdit reaches a protected file', () => {
+  assert.equal(decision(multiEdit('claude.md')), 'ask');
+  assert.equal(
+    decision(multiEdit('docs/governance/skills-policy.md')),
+    'ask',
+  );
+});
+
+test('asks before editing governance and enforcement files', () => {
+  for (const filePath of [
+    '.claude/settings.json',
+    'scripts/skill-policy-hook.mjs',
+    'scripts/skill-policy-hook.test.mjs',
+    'skills-lock.json',
+    'docs/governance/plugin-lock.json',
+    'docs/baseline/new-file.md',
+  ]) {
+    assert.equal(decision(edit(filePath)), 'ask', filePath);
+  }
 });
 
 test('allows a normal source-file edit', () => {

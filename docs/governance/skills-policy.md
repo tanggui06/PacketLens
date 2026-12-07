@@ -1,6 +1,6 @@
 # PacketLens 技能治理规范
 
-> 版本：1.0
+> 版本：1.1
 > 日期：2026-12-07
 > 状态：生效
 > 上位约束：[claude.md](../../claude.md)
@@ -15,6 +15,7 @@
 - 项目本地安装的 `.claude/skills/`；
 - 项目启用的插件技能（当前为 Superpowers）；
 - 用户级但在本项目会话中可见的技能（当前为 `find-skills`、Obsidian 插件）；
+- 可能在会话中出现的运行环境内置技能（仅对明确列出的项目相关内置技能设限）；
 - 由技能触发的脚本、Hook、外部 CLI 和安装行为。
 
 本规范不改变 PacketLens 的需求、技术栈、数据模型或验收标准。技能只能辅助执行，不能成为第二套需求来源。
@@ -81,6 +82,19 @@
 | 禁用 | `superpowers:writing-skills` | `off` + Hook 拒绝 | 本项目不维护技能，避免技能 sprawl |
 | 禁用 | `superpowers:diagnosing-superpowers` | `off` + Hook 拒绝 | 读取会话记录并可能访问外部 issue，超出本项目需要 |
 
+### 3.1 内置/系统技能
+
+运行环境自带技能不纳入项目安装清单，但下列与治理边界直接相关的技能需要显式处置：
+
+| 内置技能 | 处置 | 理由 |
+|---|---|---|
+| `skill-creator` | `off` | 本项目不维护技能，与禁用 `writing-skills` 的理由一致 |
+| `plugin-authoring` | `off` | 本项目不维护插件 |
+| `fewer-permission-prompts` | `off` | 会读取权限/会话历史，超出本项目需要 |
+| `update-config` | `user-invocable-only` | 可修改 `.claude/settings.json`，只能由人工显式调用 |
+
+其他内置技能（如 `dataviz`、`code-review`、`simplify`、`run`、`init`、`security-review`）保留为运行环境能力，但仍受 §2.2 与 §4 约束；它们不能改变 PacketLens 的需求、技术栈或基线。
+
 ## 4. 权限边界
 
 技能继承当前会话的工具权限，不获得额外权限。允许与禁止如下：
@@ -90,7 +104,8 @@
 | 读取项目文件、基线、研究文档 | 允许 |
 | 运行类型检查、lint、单测、E2E、数据校验 | 允许，按 `claude.md` §6.2 |
 | 修改业务代码 | 允许，但必须先 Plan，并遵守基线目录与数据模型 |
-| 修改 `claude.md` 或 `docs/baseline/` | 必须人工批准；Hook 会返回 `ask` |
+| 修改 `claude.md`、`docs/baseline/`、`docs/governance/` | 必须人工批准；Hook 会返回 `ask` |
+| 修改 `.claude/settings.json`、Hook 脚本、`skills-lock.json` | 必须人工批准；Hook 会返回 `ask` |
 | 新增依赖、全局安装、下载浏览器 | 必须人工批准；禁止技能自动执行 |
 | `git push`、合并、改写远程 | 必须明确授权；禁止技能自动执行 |
 | 读取密钥、凭据、会话记录 | 禁止 |
@@ -103,7 +118,8 @@
 - `skills-lock.json`：安装来源、提交、哈希的锁定记录。
 - `.claude/settings.json`：技能启用/禁用、Hook、项目级治理。
 - `scripts/skill-policy-hook.mjs` 与测试。
-- `docs/governance/` 下的本规范与验证记录。
+- `docs/governance/` 下的本规范、验证记录、阶段 0 收尾记录与 `plugin-lock.json`。
+- `.gitignore`：本地安装产物与会话文件的忽略规则。
 
 ### 5.2 忽略
 
@@ -114,9 +130,14 @@
 
 `skills-lock.json` 保留安装记录（包括当前禁用的 `webapp-testing`）；是否启用由 `.claude/settings.json` 决定，不以删除 lock 条目表示禁用。
 
+`computedHash` 由技能安装器生成，本项目不重新实现该哈希算法，也不手改该字段。恢复技能时按 `source` 与 `commit` 重新安装；不启用自动更新。
+
+`docs/governance/plugin-lock.json` 记录插件名称、版本、提交、启用范围与是否为项目依赖。Superpowers 是本机可选工具，不是项目依赖；Obsidian 在本项目禁用。
+
 ### 5.3 更新
 
 - 项目技能升级必须同时更新 `skills-lock.json` 的 `source`、`commit`、`computedHash`，并经人工审查。
+- 插件升级必须同步更新 `plugin-lock.json`，并经人工审查。
 - 不启用技能自动更新；不在会话中自动安装新技能。
 - 新技能进入项目前，必须记录来源、许可、脚本/外部依赖、权限需求和与基线的冲突评估。
 
@@ -124,16 +145,31 @@
 
 项目在 [`.claude/settings.json`](../../.claude/settings.json) 中配置两类 `PreToolUse` 防护：
 
-1. **Skill 调用**：拒绝 §3 中标记为“禁用”的技能。
-2. **Edit/Write**：对 `claude.md`、`docs/baseline/00-consistency-audit.md`、`docs/baseline/01-development-baseline.md` 返回 `ask`，要求人工批准。
+1. **Skill 调用**：拒绝 §3 中标记为“禁用”的技能，包括裸名称与命名空间名称。
+2. **Edit/Write/MultiEdit/NotebookEdit**：对受保护文件返回 `ask`，要求人工批准。
+
+受保护路径：
+
+- `claude.md`；
+- `docs/baseline/` 下的全部文件；
+- `docs/governance/` 下的全部文件；
+- `.claude/settings.json`；
+- `scripts/skill-policy-hook.mjs` 与其测试；
+- `skills-lock.json`。
+
+失败行为：
+
+- Hook 脚本解析失败、空 stdin 或运行异常时采取失败关闭，不允许调用继续。
+- `.claude/settings.json` 中设置 `onFailure: "block"`；`Skill` 与文件工具在 Hook 失败时都会被阻止。
+- 若 Hook 脚本本身损坏，使用 Bash 修复脚本，或在 `/hooks` 中人工处理；不得把失败当成绕过治理的理由。
 
 防护脚本：[`scripts/skill-policy-hook.mjs`](../../scripts/skill-policy-hook.mjs)。
 
 限制：
 
-- Hook 只覆盖 `Skill` 与文件工具；不覆盖 `Bash` 中的重定向、删除或脚本写入。
+- Hook 覆盖 `Skill`、`Edit`、`Write`、`MultiEdit`、`NotebookEdit`；不覆盖 `Bash` 中的重定向、删除或脚本写入。
 - Hook 是治理护栏，不是安全沙箱；人工审查仍是最终关口。
-- Hook 脚本本身可被修改；修改 Hook 或策略需要人工审查。
+- Hook 脚本本身可被修改；修改 Hook 或策略需要人工批准并补测试。
 
 ## 7. 变更控制
 
@@ -148,3 +184,9 @@
 - 冻结基线编辑返回 `ask`；
 - 普通业务文件编辑不被误拦；
 - TDD、feature-first、RSC、Python Playwright 等冲突场景以 PacketLens 规则为准。
+
+## 9. 签核
+
+- 审核人：唐乾诚
+- 日期：2026-12-07
+- 范围：阶段 0 收尾与 C0 计划（技能治理规范 v1.0）

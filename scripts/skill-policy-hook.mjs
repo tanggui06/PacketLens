@@ -13,6 +13,16 @@ import { readFileSync } from 'node:fs';
 const DENIED_SKILLS = new Set([
   'webapp-testing',
   'find-skills',
+  'skill-creator',
+  'plugin-authoring',
+  'fewer-permission-prompts',
+  'defuddle',
+  'json-canvas',
+  'knap',
+  'obsidian-bases',
+  'obsidian-cli',
+  'obsidian-headless',
+  'obsidian-markdown',
   'brainstorming',
   'test-driven-development',
   'writing-plans',
@@ -35,15 +45,22 @@ const DENIED_PREFIXES = ['obsidian:'];
 
 const PROTECTED_FILES = new Set([
   'claude.md',
-  'docs/baseline/00-consistency-audit.md',
-  'docs/baseline/01-development-baseline.md',
+  '.claude/settings.json',
+  'scripts/skill-policy-hook.mjs',
+  'scripts/skill-policy-hook.test.mjs',
+  'skills-lock.json',
 ]);
+
+const PROTECTED_PREFIXES = ['docs/baseline/', 'docs/governance/'];
 
 function readPayload() {
   try {
-    return JSON.parse(readFileSync(0, 'utf8'));
+    const raw = readFileSync(0, 'utf8').trim();
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
   } catch {
-    return {};
+    return null;
   }
 }
 
@@ -80,16 +97,35 @@ function isDeniedSkill(name) {
 
 function isProtectedFile(filePath) {
   const normalized = filePath.replaceAll('\\', '/').toLowerCase();
-  if (PROTECTED_FILES.has(normalized)) return true;
 
-  // Hooks can run with an unset or unexpected working directory. Match the
-  // known baseline paths by suffix as well as by project-relative path.
-  return [...PROTECTED_FILES].some((protectedPath) =>
-    normalized.endsWith(`/${protectedPath}`),
+  if (
+    [...PROTECTED_FILES].some(
+      (protectedPath) =>
+        normalized === protectedPath || normalized.endsWith(`/${protectedPath}`),
+    )
+  ) {
+    return true;
+  }
+
+  // Match both project-relative and absolute paths, regardless of hook cwd.
+  return PROTECTED_PREFIXES.some(
+    (prefix) =>
+      normalized === prefix.slice(0, -1) ||
+      normalized.startsWith(prefix) ||
+      normalized.includes(`/${prefix}`),
   );
 }
 
 const payload = readPayload();
+
+if (payload === null) {
+  decide(
+    'deny',
+    'PacketLens governance hook received an invalid or empty payload; refusing to allow the tool call.',
+  );
+  process.exit(0);
+}
+
 const toolName = payload.tool_name ?? '';
 const input = payload.tool_input ?? {};
 
@@ -103,12 +139,17 @@ if (toolName === 'Skill') {
   } else {
     allow();
   }
-} else if (toolName === 'Edit' || toolName === 'Write' || toolName === 'NotebookEdit') {
+} else if (
+  toolName === 'Edit' ||
+  toolName === 'Write' ||
+  toolName === 'MultiEdit' ||
+  toolName === 'NotebookEdit'
+) {
   const filePath = String(input.file_path ?? input.notebook_path ?? '');
   if (filePath && isProtectedFile(filePath)) {
     decide(
       'ask',
-      'PacketLens: this file is frozen or authoritative. Confirm the change, then update the baseline version and audit record as required by claude.md §7.1.',
+      'PacketLens: this file is frozen or governed. Confirm the change, then update the governance record as required by claude.md §7.1.',
     );
   } else {
     allow();
