@@ -1,0 +1,56 @@
+.section {
+  display: grid;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.canvas {
+  width: 100%;
+  height: auto;
+  min-height: 280px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.lifeline {
+  stroke: var(--border);
+  stroke-dasharray: 4 4;
+}
+
+.participant {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.messageLine {
+  stroke: var(--data-blue);
+  stroke-width: 1.5;
+}
+
+.currentLine {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.messageLabel {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-anchor: middle;
+}
+
+.arrow {
+  fill: var(--data-blue);
+}
+
+.currentMessage .arrow {
+  fill: var(--accent);
+}
