@@ -1,0 +1,55 @@
+{
+  "skillOverrides": {
+    "accessibility": "user-invocable-only",
+    "architecture-and-design": "user-invocable-only",
+    "react": "user-invocable-only",
+    "frontend-design": "user-invocable-only",
+    "webapp-testing": "off",
+    "find-skills": "off",
+    "obsidian:defuddle": "off",
+    "obsidian:json-canvas": "off",
+    "obsidian:knap": "off",
+    "obsidian:obsidian-bases": "off",
+    "obsidian:obsidian-cli": "off",
+    "obsidian:obsidian-headless": "off",
+    "obsidian:obsidian-markdown": "off",
+    "superpowers:brainstorming": "off",
+    "superpowers:test-driven-development": "off",
+    "superpowers:writing-plans": "off",
+    "superpowers:executing-plans": "off",
+    "superpowers:subagent-driven-development": "off",
+    "superpowers:using-git-worktrees": "off",
+    "superpowers:writing-skills": "off",
+    "superpowers:diagnosing-superpowers": "off"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/scripts/skill-policy-hook.mjs\"",
+            "shell": "bash",
+            "timeout": 5,
+            "onFailure": "block",
+            "statusMessage": "Checking PacketLens skills policy"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/scripts/skill-policy-hook.mjs\"",
+            "shell": "bash",
+            "timeout": 5,
+            "onFailure": "block",
+            "statusMessage": "Checking protected PacketLens files"
+          }
+        ]
+      }
+    ]
+  }
+}

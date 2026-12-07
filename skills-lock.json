@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "accessibility": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "325a2c23fc471037f0477759d09634b9d363b4fb9258756c4f3b0d59cb85e66a",
+      "skillPath": "skills/accessibility/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    },
+    "architecture-and-design": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "53a1f96c6657da586c01b8421e32ee2d65979874f6a99401392b672b0127cc29",
+      "skillPath": "skills/architecture-and-design/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    },
+    "core-typescript": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "c79953c37b5b842dd7f801c3a8b22eadf865568a0cf5c537155bde3207ac2ec3",
+      "skillPath": "skills/core-typescript/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "react": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "df70951ac7793e3c0ced6e138102b3f802bc2db971394f193a16467f600e5f8b",
+      "skillPath": "skills/react/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    },
+    "test-quality": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "4b3fc07554fc98ef1334a225d409664da31ef2e0db6618c151c1587a17612f06",
+      "skillPath": "skills/test-quality/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    },
+    "webapp-testing": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

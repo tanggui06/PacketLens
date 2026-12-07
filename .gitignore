@@ -1,0 +1,5 @@
+# Local Claude Code installation and session artifacts
+.claude/skills/
+.claude/settings.local.json
+.playwright-mcp/
+.superpowers/
