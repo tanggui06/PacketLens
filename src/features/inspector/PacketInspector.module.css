@@ -22,6 +22,7 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
@@ -82,8 +83,8 @@
 
 .columns {
   display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .subtitle {
@@ -96,7 +97,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  max-height: 280px;
+  max-height: 220px;
   overflow-y: auto;
 }
 
@@ -145,8 +146,8 @@
 
 .hexRow {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 120px;
-  gap: 8px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 6px;
   white-space: nowrap;
 }
 
@@ -167,6 +168,7 @@
 }
 
 .ascii {
+  display: none;
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;

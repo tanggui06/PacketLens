@@ -20,9 +20,16 @@
     "summary": "There is no page at this address.",
     "back": "Back to home"
   },
+  "catalog": {
+    "title": "Internet protocols"
+  },
   "workspace": {
     "steps": "Steps",
     "stepDetail": "Step detail",
+    "overview": "Protocol overview",
+    "contextRail": "Overview and steps",
+    "packetFlow": "Packet flow",
+    "views": "Views",
     "noStep": "Choose a step or play the timeline.",
     "facts": "Protocol facts"
   },
@@ -50,7 +57,13 @@
     "empty": "No packets until the timeline reaches them."
   },
   "topology": {
-    "title": "Network topology"
+    "title": "Network topology",
+    "viewNetwork": "Network",
+    "viewSequence": "Sequence",
+    "state": {
+      "source": "SRC",
+      "destination": "DST"
+    }
   },
   "sequence": {
     "title": "Sequence diagram"
@@ -80,19 +93,27 @@
     "name": "DNS",
     "summary": "Domain Name System: resolves names to IP addresses.",
     "fact": {
-      "rfc": { "label": "Spec" },
-      "transport": { "label": "Transport" },
+      "rfc": {
+        "label": "Spec"
+      },
+      "transport": {
+        "label": "Transport"
+      },
       "scenario": {
         "label": "Scenario",
         "value": "Recursive resolution of www.example.com A"
       },
-      "record": { "label": "Record" }
+      "record": {
+        "label": "Record"
+      }
     },
     "node": {
       "client": "Client",
-      "resolver": "Recursive resolver",
+      "router": "Router",
+      "internet": "Internet",
+      "resolver": "DNS resolver",
       "root": "Root server",
-      "tld": "TLD server",
+      "tld": ".com TLD server",
       "authoritative": "Authoritative server"
     },
     "step": {
@@ -107,8 +128,8 @@
         "description": "The resolver sends an iterative query to the root. The root does not answer the A record; it returns a referral for com. with NS and glue records."
       },
       "tld": {
-        "title": "TLD server",
-        "subtitle": "Resolver → TLD",
+        "title": ".com TLD server",
+        "subtitle": "Resolver → .com TLD",
         "description": "The resolver follows the com. referral. The TLD returns a referral for example.com. with ns1.example.com. glue."
       },
       "authoritative": {
@@ -123,14 +144,30 @@
       }
     },
     "packet": {
-      "1": { "info": "Standard query www.example.com A" },
-      "2": { "info": "Iterative query to the root" },
-      "3": { "info": "com. NS referral + glue" },
-      "4": { "info": "Iterative query to the TLD" },
-      "5": { "info": "example.com. NS referral + glue" },
-      "6": { "info": "Iterative query to the authoritative server" },
-      "7": { "info": "Authoritative answer A 203.0.113.10 TTL 300" },
-      "8": { "info": "Recursive answer to the client" }
+      "1": {
+        "info": "Standard query www.example.com A"
+      },
+      "2": {
+        "info": "Iterative query to the root"
+      },
+      "3": {
+        "info": "com. NS referral + glue"
+      },
+      "4": {
+        "info": "Iterative query to the TLD"
+      },
+      "5": {
+        "info": "example.com. NS referral + glue"
+      },
+      "6": {
+        "info": "Iterative query to the authoritative server"
+      },
+      "7": {
+        "info": "Authoritative answer A 203.0.113.10 TTL 300"
+      },
+      "8": {
+        "info": "Recursive answer to the client"
+      }
     }
   },
   "field": {

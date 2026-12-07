@@ -13,11 +13,12 @@ const ROOT_MAC = '02:00:5e:00:53:01';
 const TLD_MAC = '02:00:5e:00:53:02';
 const AUTH_MAC = '02:00:5e:00:53:03';
 
-const CLIENT_IP = '192.0.2.10';
-const RESOLVER_IP = '198.51.100.53';
-const ROOT_IP = '198.51.100.1';
-const TLD_IP = '203.0.113.1';
-const AUTH_IP = '203.0.113.53';
+const CLIENT_IP = '192.168.1.10';
+const ROUTER_IP = '192.168.1.1';
+const RESOLVER_IP = '8.8.8.8';
+const ROOT_IP = '198.41.0.4';
+const TLD_IP = '192.5.6.30';
+const AUTH_IP = '198.51.100.53';
 
 function query(id: number, rd: number): DnsMessage {
   return {
@@ -50,7 +51,7 @@ const ROOT_REFERRAL: DnsMessage = {
       type: 1,
       rclass: 1,
       ttl: 172800,
-      rdata: { kind: 'A', address: '198.51.100.1' },
+      rdata: { kind: 'A', address: '192.5.6.30' },
     },
   ],
 };
@@ -75,7 +76,7 @@ const TLD_REFERRAL: DnsMessage = {
       type: 1,
       rclass: 1,
       ttl: 172800,
-      rdata: { kind: 'A', address: '203.0.113.53' },
+      rdata: { kind: 'A', address: '198.51.100.53' },
     },
   ],
 };
@@ -301,6 +302,21 @@ const packets = [
   }),
 ];
 
+const ROUTES: Record<string, string[]> = {
+  'dns-packet-1': ['client', 'router', 'internet', 'resolver'],
+  'dns-packet-2': ['resolver', 'internet', 'root'],
+  'dns-packet-3': ['root', 'internet', 'resolver'],
+  'dns-packet-4': ['resolver', 'internet', 'tld'],
+  'dns-packet-5': ['tld', 'internet', 'resolver'],
+  'dns-packet-6': ['resolver', 'internet', 'authoritative'],
+  'dns-packet-7': ['authoritative', 'internet', 'resolver'],
+  'dns-packet-8': ['resolver', 'internet', 'router', 'client'],
+};
+
+for (const packet of packets) {
+  packet.routeNodeIds = ROUTES[packet.id];
+}
+
 export const DNS_PROTOCOL: ProtocolDefinition = {
   id: 'dns',
   group: 'application',
@@ -321,41 +337,70 @@ export const DNS_PROTOCOL: ProtocolDefinition = {
       {
         id: 'client',
         labelKey: 'dns.node.client',
+        deviceType: 'client',
         address: CLIENT_IP,
-        position: { x: 60, y: 200 },
+        position: { x: 65, y: 215 },
+      },
+      {
+        id: 'router',
+        labelKey: 'dns.node.router',
+        deviceType: 'router',
+        address: ROUTER_IP,
+        position: { x: 185, y: 200 },
+      },
+      {
+        id: 'internet',
+        labelKey: 'dns.node.internet',
+        deviceType: 'cloud',
+        position: { x: 315, y: 235 },
       },
       {
         id: 'resolver',
         labelKey: 'dns.node.resolver',
+        deviceType: 'dns-server',
         address: RESOLVER_IP,
-        position: { x: 260, y: 200 },
+        labelPosition: 'above',
+        position: { x: 405, y: 95 },
       },
       {
         id: 'root',
         labelKey: 'dns.node.root',
+        deviceType: 'dns-server',
         address: ROOT_IP,
-        position: { x: 500, y: 70 },
+        labelPosition: 'right',
+        position: { x: 505, y: 115 },
       },
       {
         id: 'tld',
         labelKey: 'dns.node.tld',
+        deviceType: 'dns-server',
         address: TLD_IP,
-        position: { x: 500, y: 200 },
+        labelPosition: 'right',
+        position: { x: 505, y: 215 },
       },
       {
         id: 'authoritative',
         labelKey: 'dns.node.authoritative',
+        deviceType: 'dns-server',
         address: AUTH_IP,
-        position: { x: 500, y: 330 },
+        labelPosition: 'right',
+        position: { x: 505, y: 315 },
       },
     ],
     links: [
-      { id: 'link-client-resolver', fromNodeId: 'client', toNodeId: 'resolver', kind: 'wired' },
-      { id: 'link-resolver-root', fromNodeId: 'resolver', toNodeId: 'root', kind: 'logical' },
-      { id: 'link-resolver-tld', fromNodeId: 'resolver', toNodeId: 'tld', kind: 'logical' },
+      { id: 'link-client-router', fromNodeId: 'client', toNodeId: 'router', kind: 'wired' },
+      { id: 'link-router-internet', fromNodeId: 'router', toNodeId: 'internet', kind: 'wired' },
       {
-        id: 'link-resolver-authoritative',
-        fromNodeId: 'resolver',
+        id: 'link-internet-resolver',
+        fromNodeId: 'internet',
+        toNodeId: 'resolver',
+        kind: 'logical',
+      },
+      { id: 'link-internet-root', fromNodeId: 'internet', toNodeId: 'root', kind: 'logical' },
+      { id: 'link-internet-tld', fromNodeId: 'internet', toNodeId: 'tld', kind: 'logical' },
+      {
+        id: 'link-internet-authoritative',
+        fromNodeId: 'internet',
         toNodeId: 'authoritative',
         kind: 'logical',
       },

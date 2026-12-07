@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlaybackStore } from '../../app/store/playback';
 import { useProgressStore } from '../../app/store/progress';
+import { PROTOCOLS } from '../../data/registry';
 import type { Packet, ProtocolDefinition, Step } from '../../domain/types';
 import {
   getCurrentPacket,
@@ -13,14 +14,14 @@ import {
   getRevealedPackets,
   getStepByIndex,
 } from '../../engines/playback/selectors';
+import { CatalogSidebar } from '../catalog/CatalogSidebar';
 import { EncapsulationBar } from '../encapsulation/EncapsulationBar';
-import { PacketInspector } from '../inspector/PacketInspector';
 import { PacketTable } from '../packet-table/PacketTable';
-import { ProgressBadge } from '../progress/ProgressBadge';
 import { SequenceView } from '../sequence-view/SequenceView';
 import { TimelineControls } from '../timeline/TimelineControls';
 import { usePlaybackClock } from '../timeline/usePlaybackClock';
 import { TopologyView } from '../topology-view/TopologyView';
+import { WorkspaceRail } from './WorkspaceRail';
 import styles from './ProtocolWorkspace.module.css';
 
 interface ProtocolWorkspaceProps {
@@ -33,6 +34,7 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
   const { t } = useTranslation();
   const { timeline } = protocol;
   const durationMs = timeline.durationMs;
+  const [view, setView] = useState<'topology' | 'sequence'>('topology');
 
   const virtualTimeMs = usePlaybackStore((state) => state.virtualTimeMs);
   const status = usePlaybackStore((state) => state.status);
@@ -210,85 +212,94 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
 
   return (
     <article className={styles.workspace} data-testid="protocol-workspace">
-      <header className={styles.header}>
-        <div>
-          <p className={styles.kicker}>{protocol.group.toUpperCase()}</p>
-          <h1 className={styles.title} data-testid="protocol-title">
-            {t(protocol.nameKey)}
-          </h1>
-          <p className={styles.summary}>{t(protocol.summaryKey)}</p>
-        </div>
-        <ProgressBadge
-          seen={seenSteps.length}
-          total={timeline.steps.length}
-          completed={completed}
+      <div className={styles.catalogArea}>
+        <CatalogSidebar
+          protocols={PROTOCOLS}
+          activeProtocolId={protocol.id}
+          currentStepId={currentStep?.id}
+          seenSteps={seenSteps}
+          onStepClick={handleStepClick}
         />
-      </header>
+      </div>
 
-      <dl className={styles.facts} aria-label={t('workspace.facts')}>
-        {protocol.facts.map((fact) => (
-          <div key={fact.labelKey}>
-            <dt>{t(fact.labelKey)}</dt>
-            <dd>{fact.valueKey ? t(fact.valueKey) : fact.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <section className={styles.canvasArea} data-testid="canvas-panel">
+        <div className={styles.viewTabs} role="tablist" aria-label={t('workspace.views')}>
+          <button
+            type="button"
+            role="tab"
+            id="workspace-view-network"
+            aria-selected={view === 'topology'}
+            aria-controls="workspace-view-panel"
+            className={view === 'topology' ? styles.activeViewTab : styles.viewTab}
+            data-testid="view-topology"
+            onClick={() => setView('topology')}
+          >
+            {t('topology.viewNetwork')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="workspace-view-sequence"
+            aria-selected={view === 'sequence'}
+            aria-controls="workspace-view-panel"
+            className={view === 'sequence' ? styles.activeViewTab : styles.viewTab}
+            data-testid="view-sequence"
+            onClick={() => setView('sequence')}
+          >
+            {t('topology.viewSequence')}
+          </button>
+        </div>
 
-      <div className={styles.grid}>
-        <aside className={styles.sidebar} aria-label={t('workspace.steps')}>
-          <h2 className={styles.sectionTitle}>{t('workspace.steps')}</h2>
-          <ol className={styles.steps}>
-            {timeline.steps.map((step) => {
-              const isCurrent = step.id === currentStep?.id;
-              const isSeen = seenSteps.includes(step.index);
-              return (
-                <li key={step.id}>
-                  <button
-                    type="button"
-                    className={isCurrent ? styles.activeStep : styles.step}
-                    aria-current={isCurrent ? 'step' : undefined}
-                    data-testid="step-button"
-                    onClick={() => handleStepClick(step)}
-                  >
-                    <span className={styles.stepIndex}>{step.index + 1}</span>
-                    <span>{t(step.titleKey)}</span>
-                    {isSeen ? <span className={styles.seenDot} aria-hidden="true" /> : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+        <div
+          id="workspace-view-panel"
+          role="tabpanel"
+          aria-labelledby={
+            view === 'topology' ? 'workspace-view-network' : 'workspace-view-sequence'
+          }
+          className={styles.canvasPanel}
+        >
+          {view === 'topology' ? (
+            <TopologyView
+              protocol={protocol}
+              inFlight={inFlight}
+              currentPacket={currentPacket}
+              currentStep={currentStep}
+              inspectorOpen={inspectorOpen}
+              timeMs={virtualTimeMs}
+            />
+          ) : (
+            <SequenceView
+              protocol={protocol}
+              revealedPackets={revealedPackets}
+              currentPacket={currentPacket}
+            />
+          )}
+        </div>
+      </section>
 
-          <div className={styles.stepDetail} data-testid="step-detail">
-            <h2 className={styles.sectionTitle}>{t('workspace.stepDetail')}</h2>
-            {currentStep ? (
-              <>
-                <h3>{t(currentStep.titleKey)}</h3>
-                {currentStep.subtitleKey ? (
-                  <p className={styles.subtitle}>{t(currentStep.subtitleKey)}</p>
-                ) : null}
-                <p>{t(currentStep.descriptionKey)}</p>
-              </>
-            ) : (
-              <p className={styles.muted}>{t('workspace.noStep')}</p>
-            )}
-            <button
-              type="button"
-              className={styles.resetProgress}
-              onClick={() => resetProtocol(protocol.id)}
-            >
-              {t('progress.reset')}
-            </button>
-          </div>
-        </aside>
+      <div className={styles.railArea}>
+        <WorkspaceRail
+          protocol={protocol}
+          currentStep={currentStep}
+          seenSteps={seenSteps.length}
+          totalSteps={timeline.steps.length}
+          completed={completed}
+          inspectorOpen={inspectorOpen}
+          currentPacket={currentPacket}
+          revealedPackets={revealedPackets}
+          onCloseInspector={closeInspector}
+          onPreviousPacket={handleInspectorPrevious}
+          onNextPacket={handleInspectorNext}
+          onResetProgress={() => resetProtocol(protocol.id)}
+        />
+      </div>
 
-        <div className={styles.stage}>
-          <TopologyView protocol={protocol} inFlight={inFlight} currentPacket={currentPacket} />
-          <SequenceView
-            protocol={protocol}
-            revealedPackets={revealedPackets}
-            currentPacket={currentPacket}
-          />
+      <section
+        className={styles.packetFlow}
+        aria-label={t('workspace.packetFlow')}
+        data-testid="packet-flow"
+      >
+        <div className={currentPacket ? styles.packetTools : styles.packetToolsSolo}>
           <TimelineControls
             timeMs={virtualTimeMs}
             durationMs={durationMs}
@@ -304,34 +315,16 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
             onReset={handleReset}
             onSpeedChange={setSpeed}
           />
-          <PacketTable
-            protocol={protocol}
-            packets={revealedPackets}
-            currentPacket={currentPacket}
-            onSelect={handlePacketClick}
-          />
-          {inspectorOpen ? (
-            currentPacket ? (
-              <PacketInspector
-                packet={currentPacket}
-                canPrevious={
-                  revealedPackets.findIndex((packet) => packet.id === currentPacket.id) > 0
-                }
-                canNext={
-                  revealedPackets.findIndex((packet) => packet.id === currentPacket.id) <
-                  revealedPackets.length - 1
-                }
-                onClose={closeInspector}
-                onPrevious={handleInspectorPrevious}
-                onNext={handleInspectorNext}
-              />
-            ) : (
-              <section className={styles.noInspector}>{t('inspector.noPacket')}</section>
-            )
-          ) : null}
-          <EncapsulationBar packet={currentPacket} />
+          {currentPacket ? <EncapsulationBar packet={currentPacket} /> : null}
         </div>
-      </div>
+        <PacketTable
+          protocol={protocol}
+          packets={revealedPackets}
+          currentPacket={currentPacket}
+          currentStepId={currentStep?.id}
+          onSelect={handlePacketClick}
+        />
+      </section>
     </article>
   );
 }

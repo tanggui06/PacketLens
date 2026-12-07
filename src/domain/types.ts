@@ -1,5 +1,21 @@
 export type Id = string;
 
+export const DEVICE_TYPES = [
+  'client',
+  'mobile',
+  'router',
+  'switch',
+  'access-point',
+  'cloud',
+  'server',
+  'dns-server',
+  'proxy',
+  'firewall',
+  'vpn-gateway',
+] as const;
+
+export type DeviceType = (typeof DEVICE_TYPES)[number];
+
 export interface Fact {
   labelKey: string;
   value?: string;
@@ -9,7 +25,9 @@ export interface Fact {
 export interface SceneNode {
   id: Id;
   labelKey: string;
+  deviceType?: DeviceType;
   address?: string;
+  labelPosition?: 'above' | 'below' | 'right';
   position: { x: number; y: number };
   visibleDuringSteps?: number[];
 }
@@ -70,6 +88,7 @@ export interface Packet {
   stepId: Id;
   srcNodeId: Id;
   dstNodeId: Id;
+  routeNodeIds?: Id[];
   sendMs: number;
   arriveMs: number;
   protocolLabel: string;

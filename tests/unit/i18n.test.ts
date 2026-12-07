@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import en from '../../src/i18n/locales/en.json';
 import zh from '../../src/i18n/locales/zh.json';
 
