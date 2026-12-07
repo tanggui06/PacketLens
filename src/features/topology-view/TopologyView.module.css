@@ -18,26 +18,51 @@
   background: var(--surface);
 }
 
-.link {
-  stroke: var(--border);
-  stroke-width: 1.5;
+.wiredLink,
+.wirelessLink,
+.logicalLink,
+.activeLink {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.wiredLink {
+  stroke: var(--link-wired);
+  stroke-width: 1.4;
+}
+
+.wirelessLink {
+  stroke: var(--link-wireless);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+}
+
+.logicalLink {
+  stroke: var(--link-logical);
+  stroke-width: 1.4;
+  stroke-dasharray: 1.5 4;
+  stroke-linecap: round;
 }
 
 .activeLink {
-  stroke: var(--accent);
-  stroke-width: 2.5;
+  stroke: var(--link-active);
+  stroke-width: 2.2;
 }
 
-.node {
-  fill: var(--surface-2);
-  stroke: var(--border);
-  stroke-width: 1.5;
+.wiredArrow {
+  fill: var(--link-wired);
 }
 
-.currentNode {
-  fill: var(--selected-bg);
-  stroke: var(--selected-border);
-  stroke-width: 2.5;
+.wirelessArrow {
+  fill: var(--link-wireless);
+}
+
+.logicalArrow {
+  fill: var(--link-logical);
+}
+
+.activeArrow {
+  fill: var(--link-active);
 }
 
 .nodeLabel {
@@ -54,15 +79,146 @@
   text-anchor: middle;
 }
 
-.packetDot {
+.currentName {
+  fill: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.currentAddress {
+  fill: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-anchor: middle;
+}
+
+.nodeLabelRight {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: start;
+}
+
+.nodeAddressRight {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-anchor: start;
+}
+
+.currentNameRight {
+  fill: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: start;
+}
+
+.currentAddressRight {
+  fill: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-anchor: start;
+}
+
+.inFlight {
+  pointer-events: none;
+}
+
+.packetHalo {
+  fill: var(--surface);
+  stroke: var(--data-blue);
+  stroke-width: 1.2;
+  opacity: 0.95;
+  vector-effect: non-scaling-stroke;
+}
+
+.packetTop,
+.packetLeft,
+.packetRight {
+  stroke: var(--data-blue);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.packetTop {
   fill: var(--data-blue);
-  stroke: var(--surface);
-  stroke-width: 2;
+  opacity: 0.55;
+}
+
+.packetLeft {
+  fill: var(--data-blue);
+  opacity: 0.85;
+}
+
+.packetRight {
+  fill: var(--data-blue);
+  opacity: 0.7;
 }
 
 .packetLabel {
   fill: var(--data-blue);
+  stroke: var(--surface);
+  stroke-width: 3;
+  paint-order: stroke;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
+  text-anchor: middle;
+}
+
+.staticPacket {
+  display: none;
+  pointer-events: none;
+}
+
+.staticPacket rect {
+  fill: var(--surface);
+  stroke: var(--data-blue);
+  stroke-width: 1;
+}
+
+.staticPacket text {
+  fill: var(--data-blue);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.bouncing {
+  animation: node-bounce 480ms ease-out;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes node-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-7px) scale(1.03);
+  }
+  62% {
+    transform: translateY(0) scale(1);
+  }
+  78% {
+    transform: translateY(-3px) scale(1.01);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bouncing {
+    animation: none;
+  }
+
+  .inFlight {
+    display: none;
+  }
+
+  .staticPacket {
+    display: block;
+  }
 }

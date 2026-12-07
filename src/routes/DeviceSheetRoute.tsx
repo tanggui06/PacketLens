@@ -1,7 +1,5 @@
 import { useId } from 'react';
 import { DEVICE_TYPES, type DeviceType } from '../domain/types';
-import { DeviceIcon } from '../features/topology-view/DeviceIcon';
-import { NodeStateMarker } from '../features/topology-view/NodeStateMarker';
 import styles from './DeviceSheetRoute.module.css';
 
 const DEVICE_LABELS: Record<DeviceType, string> = {
@@ -19,6 +17,10 @@ const DEVICE_LABELS: Record<DeviceType, string> = {
 };
 
 const THEMES = ['light', 'dark'] as const;
+
+function deviceSrc(type: DeviceType) {
+  return type === 'client' ? '/devices/client.svg' : `/devices/${type}.webp`;
+}
 
 function GridSwatch() {
   const rawId = useId();
@@ -41,20 +43,19 @@ function GridSwatch() {
   );
 }
 
-function StateSample({ state }: { state: 'idle' | 'source' | 'destination' }) {
+function StateSamples() {
   return (
-    <div className={styles.state}>
-      <svg viewBox="0 0 124 124" className={styles.miniCanvas} aria-label={`${state} 状态`}>
-        <g transform="translate(62 102)">
-          {state === 'idle' ? null : <NodeStateMarker state={state} angle={0} />}
-          <svg x="-32" y="-58" width="64" height="64" viewBox="0 0 96 96">
-            <DeviceIcon type="dns-server" />
-          </svg>
-          <text x="0" y="16" className={styles.stateLabel}>
-            {state}
-          </text>
-        </g>
-      </svg>
+    <div className={styles.states}>
+      {[
+        ['normal', '/devices/dns-server.webp'],
+        ['source', '/devices/dns-server-source.webp'],
+        ['target', '/devices/dns-server-target.webp'],
+      ].map(([label, src]) => (
+        <figure key={label} className={styles.state}>
+          <img src={src} alt={`DNS server ${label}`} />
+          <figcaption>{label}</figcaption>
+        </figure>
+      ))}
     </div>
   );
 }
@@ -83,10 +84,11 @@ export function DeviceSheetRoute() {
   return (
     <article className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.kicker}>DEV ONLY · C1.5 DEVICE REVIEW</p>
-        <h1 className={styles.title}>设备线稿样张 v2</h1>
+        <p className={styles.kicker}>DEV ONLY · C1.5 MATERIAL DEVICES</p>
+        <h1 className={styles.title}>设备素材预览</h1>
         <p className={styles.note}>
-          按参考资料重绘的原创等距 SVG，使用 PacketLens 令牌；审批通过后再接入拓扑。
+          直接使用你提供的矢量与位图素材：client 为 SVG，其余为从参考图裁切的透明
+          WebP。拓扑节点将复用这一套。
         </p>
       </header>
 
@@ -95,20 +97,13 @@ export function DeviceSheetRoute() {
           <section key={theme} className={styles.panel} data-theme={theme}>
             <div className={styles.panelHeader}>
               <h2>{theme}</h2>
-              <span className={styles.panelHint}>11 device types · 96px</span>
+              <span className={styles.panelHint}>11 device types</span>
             </div>
 
             <div className={styles.devices}>
               {DEVICE_TYPES.map((type) => (
                 <figure key={type} className={styles.device}>
-                  <svg
-                    viewBox="0 0 96 96"
-                    className={styles.preview}
-                    role="img"
-                    aria-label={DEVICE_LABELS[type]}
-                  >
-                    <DeviceIcon type={type} />
-                  </svg>
+                  <img src={deviceSrc(type)} alt={DEVICE_LABELS[type]} className={styles.preview} />
                   <figcaption className={styles.caption}>
                     <span>{DEVICE_LABELS[type]}</span>
                     <code>{type}</code>
@@ -117,12 +112,8 @@ export function DeviceSheetRoute() {
               ))}
             </div>
 
-            <h3 className={styles.subhead}>节点状态</h3>
-            <div className={styles.states}>
-              <StateSample state="idle" />
-              <StateSample state="source" />
-              <StateSample state="destination" />
-            </div>
+            <h3 className={styles.subhead}>节点状态素材</h3>
+            <StateSamples />
 
             <h3 className={styles.subhead}>链路与网格</h3>
             <LinkSamples />

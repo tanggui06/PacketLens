@@ -2,13 +2,13 @@
 
 PacketLens 是一个交互式网络协议可视化实验室，用拓扑、时序、时间轴和数据包检查器展示协议的工作过程。
 
-当前处于 **C1 DNS 纵向切片**：DNS 的数据、播放、数据包表格、拓扑、时序、检查器和本地进度已经贯通；TCP/TLS/HTTP 仍待 C2。
+当前处于 **C1.5 视觉原型与布局骨架**：DNS 纵向切片、三列工作台、设备素材拓扑、双向链路和到达跳动已贯通；TCP/TLS/HTTP 仍待 C2。
 
 ## 环境
 
 - Node.js >= 22.12（当前验证版本 24.12.0）
 - npm
-- Chrome（C1 E2E 使用本机 Chrome `channel: "chrome"`；完整浏览器矩阵在 C5）
+- Chrome（E2E 使用本机 Chrome `channel: "chrome"`；完整浏览器矩阵在 C5）
 
 ## 命令
 
@@ -19,30 +19,35 @@ npm run typecheck     # tsc --noEmit
 npm run lint          # ESLint
 npm run test          # Vitest 单元/组件测试
 npm run validate:data # DNS 数据、golden fixtures 与 i18n key 校验
-npm run test:e2e      # Playwright DNS 闭环（使用本机 Chrome）
+npm run test:e2e      # Playwright DNS 闭环 + 1280/768/390/360 布局
 npm run build         # 类型检查 + 生产构建
 ```
+
+开发环境额外路由：
+
+- `/devices`：设备素材预览（仅 `import.meta.env.DEV`，生产构建不注册）。
 
 ## 文档
 
 - 需求合同：[claude.md](claude.md)
 - 冻结基线：[docs/baseline/01-development-baseline.md](docs/baseline/01-development-baseline.md)
+- C1.5 视觉审查：[docs/prototype/c1.5-visual-review.md](docs/prototype/c1.5-visual-review.md)
 - 技能治理：[docs/governance/skills-policy.md](docs/governance/skills-policy.md)
 - 参考站研究：[docs/research/01-reference-overview.md](docs/research/01-reference-overview.md)
 
-## C1 范围
+## C1.5 范围
 
 已建立：
 
-- DNS `www.example.com` A 记录递归解析：客户端 → 解析器 → 根 → TLD → 权威 → 返回
-- 5 个步骤、8 个数据包，75 字节查询包与 3 个 golden fixtures
-- 单一时间轴驱动的播放、暂停、上一包/下一包、单步、重播、重置、速度
-- 数据包表格、网络拓扑、时序图、协议层/字段/hex 检查器、封装条
-- `seen` 进度语义、最后步骤恢复、完成判定与重置
-- 中英文 DNS 文案、172 个 key 的 parity 校验
-- 单元/组件测试 21 个，Playwright DNS E2E 1 条
+- 三列工作台：左栏通高协议目录 + 步骤；中上网络/时序画布；右侧概览/步骤详情/检查器；底部跨中+右控制台。
+- 1280/768/390/360 无页面级横向滚动；右侧检查器 340px 单列化。
+- DNS 流程按参考站调整为：客户端 → 路由器 → 互联网云 → DNS 解析器 / 根 / .com TLD / 权威服务器。
+- 链路使用双向箭头；数据到达目标节点时图标跳动；节点圆圈已移除。
+- 设备图形直接使用用户提供的矢量与位图素材（`public/devices/`）。
+- 暖纸 + 深海蓝令牌；链路/网格改为蓝色体系；深浅对比度测试。
+- 35 个单元/组件测试、5 条 E2E；DNS golden fixtures 与 i18n key parity 通过。
 
-尚未实现：TCP/TLS/HTTP/1.1/HTTP/2/HTTP/3、PWA/离线、完整响应式、完整 WCAG 审计、CI、PCAP 导入。
+尚未实现：TCP/TLS/HTTP/1.1/HTTP/2/HTTP/3、主题/语言切换 UI、PWA/离线、完整响应式与 WCAG 审计、CI、PCAP 导入。
 
 ## 许可与第三方资产
 

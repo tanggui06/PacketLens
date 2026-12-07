@@ -259,7 +259,12 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
           className={styles.canvasPanel}
         >
           {view === 'topology' ? (
-            <TopologyView protocol={protocol} inFlight={inFlight} currentPacket={currentPacket} />
+            <TopologyView
+              protocol={protocol}
+              inFlight={inFlight}
+              currentPacket={currentPacket}
+              timeMs={virtualTimeMs}
+            />
           ) : (
             <SequenceView
               protocol={protocol}

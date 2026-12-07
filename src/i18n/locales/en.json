@@ -99,9 +99,11 @@
     },
     "node": {
       "client": "Client",
-      "resolver": "Recursive resolver",
+      "router": "Router",
+      "internet": "Internet",
+      "resolver": "DNS resolver",
       "root": "Root server",
-      "tld": "TLD server",
+      "tld": ".com TLD server",
       "authoritative": "Authoritative server"
     },
     "step": {
@@ -116,8 +118,8 @@
         "description": "The resolver sends an iterative query to the root. The root does not answer the A record; it returns a referral for com. with NS and glue records."
       },
       "tld": {
-        "title": "TLD server",
-        "subtitle": "Resolver → TLD",
+        "title": ".com TLD server",
+        "subtitle": "Resolver → .com TLD",
         "description": "The resolver follows the com. referral. The TLD returns a referral for example.com. with ns1.example.com. glue."
       },
       "authoritative": {

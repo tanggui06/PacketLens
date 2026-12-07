@@ -18,6 +18,8 @@ describe('DNS data', () => {
       Object.fromEntries(DNS_PROTOCOL.scene.nodes.map((node) => [node.id, node.deviceType])),
     ).toEqual({
       client: 'client',
+      router: 'router',
+      internet: 'cloud',
       resolver: 'dns-server',
       root: 'dns-server',
       tld: 'dns-server',

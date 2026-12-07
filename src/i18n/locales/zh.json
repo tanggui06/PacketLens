@@ -99,9 +99,11 @@
     },
     "node": {
       "client": "客户端",
-      "resolver": "递归解析器",
+      "router": "路由器",
+      "internet": "互联网",
+      "resolver": "DNS 解析器",
       "root": "根服务器",
-      "tld": "TLD 服务器",
+      "tld": ".com 顶级域服务器",
       "authoritative": "权威服务器"
     },
     "step": {
@@ -116,8 +118,8 @@
         "description": "解析器向根服务器发起迭代查询。根服务器不直接回答 A 记录，而是返回 com. 的 NS 引荐和 glue 地址。"
       },
       "tld": {
-        "title": "TLD 服务器",
-        "subtitle": "解析器 → TLD",
+        "title": ".com 顶级域服务器",
+        "subtitle": "解析器 → .com TLD",
         "description": "解析器转向 com. TLD 服务器。TLD 返回 example.com. 的 NS 引荐和 ns1.example.com. 的 glue 地址。"
       },
       "authoritative": {

@@ -48,10 +48,6 @@ const TEXT_PAIRS = [
 ] as const;
 
 const NON_TEXT_PAIRS = [
-  ['device-edge', 'surface'],
-  ['device-edge', 'device-face-top'],
-  ['device-edge', 'device-face-left'],
-  ['device-edge', 'device-face-right'],
   ['link-wired', 'surface'],
   ['link-wireless', 'surface'],
   ['link-logical', 'surface'],

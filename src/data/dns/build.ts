@@ -35,6 +35,7 @@ export interface PacketInput {
   stepId: string;
   srcNodeId: string;
   dstNodeId: string;
+  routeNodeIds?: string[];
   sendMs: number;
   arriveMs: number;
   infoKey: string;
@@ -764,6 +765,7 @@ export function buildPacket(input: PacketInput): Packet {
     stepId: input.stepId,
     srcNodeId: input.srcNodeId,
     dstNodeId: input.dstNodeId,
+    routeNodeIds: input.routeNodeIds,
     sendMs: input.sendMs,
     arriveMs: input.arriveMs,
     protocolLabel: 'DNS',

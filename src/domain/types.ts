@@ -27,6 +27,7 @@ export interface SceneNode {
   labelKey: string;
   deviceType?: DeviceType;
   address?: string;
+  labelPosition?: 'above' | 'below' | 'right';
   position: { x: number; y: number };
   visibleDuringSteps?: number[];
 }
@@ -87,6 +88,7 @@ export interface Packet {
   stepId: Id;
   srcNodeId: Id;
   dstNodeId: Id;
+  routeNodeIds?: Id[];
   sendMs: number;
   arriveMs: number;
   protocolLabel: string;
