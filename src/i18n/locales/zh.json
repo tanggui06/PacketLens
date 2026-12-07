@@ -1,0 +1,22 @@
+{
+  "app": {
+    "title": "PacketLens",
+    "kicker": "网络协议可视化实验室",
+    "skipToContent": "跳到主要内容",
+    "errorHeading": "页面加载出错",
+    "errorSummary": "请刷新页面；如果问题持续出现，请查看控制台。"
+  },
+  "home": {
+    "heading": "看见协议如何工作",
+    "summary": "选择一个协议，观察数据包、时序和封装结构。协议内容将在 C1 接入。"
+  },
+  "protocol": {
+    "heading": "协议工作台",
+    "placeholder": "协议 {{id}} 的工作台占位；协议数据将在 C1 接入。"
+  },
+  "notFound": {
+    "heading": "页面未找到",
+    "summary": "这个地址没有对应的页面。",
+    "back": "返回首页"
+  }
+}
