@@ -8,7 +8,9 @@
 
 .header {
   display: flex;
+  gap: 12px;
   align-items: center;
+  justify-content: space-between;
   min-height: var(--layout-header-height);
   padding: 0 var(--layout-pad);
   border-bottom: 1px solid var(--border);
@@ -19,6 +21,73 @@
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.01em;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.offline {
+  padding: 3px 8px;
+  border: 1px solid var(--data-amber);
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+  color: var(--data-amber);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.language {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+}
+
+.control,
+.activeControl,
+.themeToggle {
+  border: 1px solid transparent;
+  border-radius: var(--radius-panel);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.control,
+.activeControl {
+  min-width: 30px;
+  padding: 3px 6px;
+}
+
+.control:hover,
+.themeToggle:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.activeControl {
+  border-color: var(--selected-border);
+  background: var(--selected-bg);
+  color: var(--text);
+}
+
+.themeToggle {
+  padding: 5px 10px;
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.themeToggle[aria-pressed='true'] {
+  border-color: var(--selected-border);
+  background: var(--selected-bg);
 }
 
 .main {

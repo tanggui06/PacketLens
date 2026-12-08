@@ -2,6 +2,7 @@
   "app": {
     "title": "PacketLens",
     "kicker": "Network protocol visual lab",
+    "offline": "Offline",
     "skipToContent": "Skip to main content",
     "errorHeading": "Something went wrong",
     "errorSummary": "Refresh the page. If the problem continues, check the console."
@@ -21,7 +22,9 @@
     "back": "Back to home"
   },
   "catalog": {
-    "title": "Internet protocols"
+    "title": "Internet protocols",
+    "open": "Catalog",
+    "close": "Close catalog"
   },
   "workspace": {
     "steps": "Steps",
@@ -33,6 +36,13 @@
     "views": "Views",
     "noStep": "Choose a step or play the timeline.",
     "facts": "Protocol facts"
+  },
+  "preferences": {
+    "language": "Language",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
   },
   "timeline": {
     "play": "Play",

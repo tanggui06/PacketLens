@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlaybackStore } from '../../app/store/playback';
 import { useProgressStore } from '../../app/store/progress';
+import { useUiStore } from '../../app/store/ui';
 import { PROTOCOLS } from '../../data/registry';
 import type { Packet, ProtocolDefinition, Step } from '../../domain/types';
 import {
@@ -14,6 +15,8 @@ import {
   getRevealedPackets,
   getStepByIndex,
 } from '../../engines/playback/selectors';
+import { useDialogA11y } from '../../lib/useDialogA11y';
+import { useMediaQuery } from '../../lib/useMediaQuery';
 import { CatalogSidebar } from '../catalog/CatalogSidebar';
 import { EncapsulationBar } from '../encapsulation/EncapsulationBar';
 import { PacketInspector } from '../inspector/PacketInspector';
@@ -43,6 +46,12 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
   const detailMode = detailView.protocolId === protocol.id ? detailView.mode : 'overview';
   const showOverview = () => setDetailView({ protocolId: protocol.id, mode: 'overview' });
   const showStep = () => setDetailView({ protocolId: protocol.id, mode: 'step' });
+  const isMobile = useMediaQuery('(max-width: 767px)');
+  const drawerOpen = useUiStore((state) => state.drawerOpen);
+  const openDrawer = useUiStore((state) => state.openDrawer);
+  const closeDrawer = useUiStore((state) => state.closeDrawer);
+  const catalogRef = useRef<HTMLDivElement | null>(null);
+  const inspectorRef = useRef<HTMLDivElement | null>(null);
 
   const virtualTimeMs = usePlaybackStore((state) => state.virtualTimeMs);
   const status = usePlaybackStore((state) => state.status);
@@ -137,6 +146,30 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
     markCompleted,
   ]);
 
+  useEffect(() => {
+    if (!isMobile) closeDrawer();
+  }, [isMobile, closeDrawer]);
+
+  useEffect(() => {
+    closeDrawer();
+  }, [protocol.id, closeDrawer]);
+
+  useDialogA11y({
+    open: isMobile && drawerOpen,
+    onClose: closeDrawer,
+    containerRef: catalogRef,
+    trapFocus: true,
+    lockScroll: true,
+  });
+
+  useDialogA11y({
+    open: inspectorOpen && currentPacket !== null,
+    onClose: closeInspector,
+    containerRef: inspectorRef,
+    trapFocus: isMobile,
+    lockScroll: isMobile,
+  });
+
   const setTime = (timeMs: number) => {
     lastTimeRef.current = timeMs;
     seek(timeMs, durationMs);
@@ -157,6 +190,16 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
   const selectView = (next: 'topology' | 'sequence') => {
     setView(next);
     if (inspectorOpen) closeInspector();
+  };
+
+  const handleCatalogStepClick = (step: Step) => {
+    handleStepClick(step);
+    closeDrawer();
+  };
+
+  const handleProtocolSelect = () => {
+    showOverview();
+    closeDrawer();
   };
 
   const handlePacketClick = (packet: Packet) => {
@@ -224,30 +267,65 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
     if (packet) handlePacketClick(packet);
   };
 
+  const catalogClassName =
+    isMobile && drawerOpen ? `${styles.catalogArea} ${styles.drawerOpen}` : styles.catalogArea;
+
   return (
     <article
       className={styles.workspace}
       data-testid="protocol-workspace"
       data-inspector-open={inspectorOpen && currentPacket ? 'true' : undefined}
     >
-      <div className={styles.catalogArea}>
+      {isMobile && drawerOpen ? (
+        <div
+          className={styles.drawerBackdrop}
+          data-testid="drawer-backdrop"
+          aria-hidden="true"
+          onClick={closeDrawer}
+        />
+      ) : null}
+      <div
+        ref={catalogRef}
+        id={isMobile ? 'catalog-drawer' : undefined}
+        className={catalogClassName}
+        role={isMobile && drawerOpen ? 'dialog' : undefined}
+        aria-modal={isMobile && drawerOpen ? true : undefined}
+        aria-label={isMobile && drawerOpen ? t('catalog.title') : undefined}
+        data-testid={isMobile ? 'catalog-drawer' : undefined}
+      >
         <CatalogSidebar
           protocols={PROTOCOLS}
           activeProtocolId={protocol.id}
           currentStepId={currentStep?.id}
           seenSteps={seenSteps}
-          onStepClick={handleStepClick}
-          onProtocolSelect={showOverview}
+          onStepClick={handleCatalogStepClick}
+          onProtocolSelect={handleProtocolSelect}
+          onClose={isMobile ? closeDrawer : undefined}
         />
       </div>
 
       <section className={styles.canvasArea} data-testid="canvas-panel">
         <header className={styles.canvasHeader}>
-          <div className={styles.protocolIdentity}>
-            <p className={styles.protocolGroup}>{protocol.group.toUpperCase()}</p>
-            <h1 className={styles.protocolTitle} data-testid="protocol-title">
-              {t(protocol.nameKey)}
-            </h1>
+          <div className={styles.headerStart}>
+            {isMobile ? (
+              <button
+                type="button"
+                className={styles.catalogTrigger}
+                aria-label={t('catalog.open')}
+                aria-expanded={drawerOpen}
+                aria-controls="catalog-drawer"
+                data-testid="catalog-trigger"
+                onClick={openDrawer}
+              >
+                {t('catalog.open')}
+              </button>
+            ) : null}
+            <div className={styles.protocolIdentity}>
+              <p className={styles.protocolGroup}>{protocol.group.toUpperCase()}</p>
+              <h1 className={styles.protocolTitle} data-testid="protocol-title">
+                {t(protocol.nameKey)}
+              </h1>
+            </div>
           </div>
           <div className={styles.viewTabs} role="tablist" aria-label={t('workspace.views')}>
             <button
@@ -286,12 +364,13 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
           className={styles.canvasPanel}
         >
           {inspectorOpen && currentPacket ? (
-            <div className={styles.inspectorPanel} data-testid="inspector-panel">
+            <div ref={inspectorRef} className={styles.inspectorPanel} data-testid="inspector-panel">
               <PacketInspector
                 key={currentPacket.id}
                 packet={currentPacket}
                 canPrevious={currentPacketIndex > 0}
                 canNext={currentPacketIndex >= 0 && currentPacketIndex < revealedPackets.length - 1}
+                modal={isMobile}
                 onClose={closeInspector}
                 onPrevious={handleInspectorPrevious}
                 onNext={handleInspectorNext}
