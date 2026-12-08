@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { usePlaybackStore } from '../../app/store/playback';
 import { useProgressStore } from '../../app/store/progress';
 import { useUiStore } from '../../app/store/ui';
@@ -30,22 +31,42 @@ import styles from './ProtocolWorkspace.module.css';
 
 interface ProtocolWorkspaceProps {
   protocol: ProtocolDefinition;
+  initialStepNumber?: number;
+  initialView?: 'topology' | 'sequence';
 }
 
 const EMPTY_SEEN: number[] = [];
 
-export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
+export function ProtocolWorkspace({
+  protocol,
+  initialStepNumber,
+  initialView = 'topology',
+}: ProtocolWorkspaceProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { timeline } = protocol;
   const durationMs = timeline.durationMs;
-  const [view, setView] = useState<'topology' | 'sequence'>('topology');
+  const [view, setView] = useState<'topology' | 'sequence'>(initialView);
   const [detailView, setDetailView] = useState<{
     protocolId: string;
     mode: 'overview' | 'step';
   }>(() => ({ protocolId: protocol.id, mode: 'overview' }));
-  const detailMode = detailView.protocolId === protocol.id ? detailView.mode : 'overview';
+  const detailMode =
+    initialStepNumber !== undefined
+      ? 'step'
+      : detailView.protocolId === protocol.id
+        ? detailView.mode
+        : 'overview';
+  const buildUrl = (stepNumber: number | null, nextView: 'topology' | 'sequence' = view) => {
+    const search = nextView === 'sequence' ? '?view=sequence' : '';
+    return `/protocol/${protocol.id}${stepNumber === null ? '' : `/step/${stepNumber}`}${search}`;
+  };
   const showOverview = () => setDetailView({ protocolId: protocol.id, mode: 'overview' });
   const showStep = () => setDetailView({ protocolId: protocol.id, mode: 'step' });
+  const showOverviewAndNavigate = () => {
+    showOverview();
+    navigate(buildUrl(null), { replace: true });
+  };
   const isMobile = useMediaQuery('(max-width: 767px)');
   const drawerOpen = useUiStore((state) => state.drawerOpen);
   const openDrawer = useUiStore((state) => state.openDrawer);
@@ -91,14 +112,18 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
   const currentPacketIndex = currentPacket
     ? revealedPackets.findIndex((packet) => packet.id === currentPacket.id)
     : -1;
+  const deepLinkStep =
+    initialStepNumber !== undefined ? (timeline.steps[initialStepNumber - 1] ?? null) : null;
 
   const lastTimeRef = useRef(virtualTimeMs);
   const restoredRef = useRef<string | null>(null);
+  const markedDeepLinkRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (restoredRef.current === protocol.id) return;
     restoredRef.current = protocol.id;
     setLastProtocol(protocol.id);
+    if (deepLinkStep) return;
 
     const entry = useProgressStore.getState().protocols[protocol.id];
     const step = getStepByIndex(timeline, entry?.lastStepIndex);
@@ -107,7 +132,31 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
       setActiveStep(step.id);
       lastTimeRef.current = step.startMs;
     }
-  }, [protocol.id, timeline, durationMs, seek, setActiveStep, setLastProtocol]);
+  }, [protocol.id, deepLinkStep, timeline, durationMs, seek, setActiveStep, setLastProtocol]);
+
+  useEffect(() => {
+    if (!deepLinkStep) return;
+
+    seek(deepLinkStep.startMs, durationMs);
+    setActiveStep(deepLinkStep.id);
+    setLastProtocol(protocol.id);
+    setLastStep(protocol.id, deepLinkStep.index);
+    const marker = `${protocol.id}:${deepLinkStep.index}`;
+    if (markedDeepLinkRef.current !== marker) {
+      markedDeepLinkRef.current = marker;
+      markSeen(protocol.id, deepLinkStep.index);
+    }
+    lastTimeRef.current = deepLinkStep.startMs;
+  }, [
+    protocol.id,
+    deepLinkStep,
+    durationMs,
+    seek,
+    setActiveStep,
+    setLastProtocol,
+    setLastStep,
+    markSeen,
+  ]);
 
   useEffect(() => {
     const previous = lastTimeRef.current;
@@ -184,11 +233,14 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
     markSeen(protocol.id, step.index);
     setLastStep(protocol.id, step.index);
     showStep();
+    navigate(buildUrl(step.index + 1), { replace: true });
     if (inspectorOpen) closeInspector();
   };
 
   const selectView = (next: 'topology' | 'sequence') => {
     setView(next);
+    const stepNumber = detailMode === 'step' && currentStep ? currentStep.index + 1 : null;
+    navigate(buildUrl(stepNumber, next), { replace: true });
     if (inspectorOpen) closeInspector();
   };
 
@@ -403,7 +455,7 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
           totalSteps={timeline.steps.length}
           completed={completed}
           detailMode={detailMode}
-          onShowOverview={showOverview}
+          onShowOverview={showOverviewAndNavigate}
           onResetProgress={() => resetProtocol(protocol.id)}
         />
       </div>

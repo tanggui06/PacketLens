@@ -52,6 +52,21 @@ describe('ProtocolWorkspace', () => {
     expect(screen.getByTestId('topology-view')).toBeInTheDocument();
   });
 
+  it('restores a deep-linked step, view, and seen state', () => {
+    render(
+      <MemoryRouter initialEntries={['/protocol/dns/step/3?view=sequence']}>
+        <I18nextProvider i18n={i18n}>
+          <ProtocolWorkspace protocol={DNS_PROTOCOL} initialStepNumber={3} initialView="sequence" />
+        </I18nextProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId('timeline-time')).toHaveTextContent('22 ms');
+    expect(screen.getByTestId('step-detail')).toHaveTextContent('.com 顶级域服务器');
+    expect(screen.getByTestId('sequence-view')).toBeInTheDocument();
+    expect(useProgressStore.getState().protocols.dns?.seenSteps).toEqual([2]);
+  });
+
   it('shows the overview first, swaps to step detail on step click, and returns via overview', () => {
     renderWorkspace();
 
