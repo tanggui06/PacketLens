@@ -60,7 +60,7 @@ export function TimelineControls({
           <button type="button" onClick={onReplay}>
             {t('timeline.replay')}
           </button>
-          <button type="button" onClick={onReset}>
+          <button type="button" onClick={onReset} data-testid="timeline-reset">
             {t('timeline.reset')}
           </button>
         </div>

@@ -144,7 +144,8 @@
     "reset": "重置进度"
   },
   "common": {
-    "example": "示例"
+    "example": "示例",
+    "loading": "正在加载…"
   },
   "dns": {
     "name": "DNS",

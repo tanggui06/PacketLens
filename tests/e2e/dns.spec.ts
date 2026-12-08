@@ -19,6 +19,8 @@ test('DNS vertical slice: play, step jump, packet inspection, and progress resto
   await page.getByRole('button', { name: '概览' }).click();
   await expect(page.getByTestId('protocol-overview')).toBeVisible();
 
+  await page.getByTestId('timeline-reset').click();
+  await expect(page.getByTestId('timeline-time')).toContainText('0 ms');
   await page.getByTestId('timeline-play').click();
   await expect(page.getByTestId('timeline-time')).toContainText('100 ms', { timeout: 5000 });
   await expect(page.getByTestId('packet-row')).toHaveCount(8);

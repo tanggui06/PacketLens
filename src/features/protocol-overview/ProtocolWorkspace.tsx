@@ -215,16 +215,15 @@ export function ProtocolWorkspace({
     );
     if (crossed.length === 0) return;
 
-    const nextSeen = new Set(seenSteps);
     for (const step of crossed) {
-      nextSeen.add(step.index);
       markSeen(protocol.id, step.index);
     }
 
     const active = getCurrentStep(timeline, virtualTimeMs);
     if (active) setLastStep(protocol.id, active.index);
 
-    if (nextSeen.size === timeline.steps.length && virtualTimeMs >= durationMs) {
+    const currentSeen = useProgressStore.getState().protocols[protocol.id]?.seenSteps ?? [];
+    if (currentSeen.length === timeline.steps.length && virtualTimeMs >= durationMs) {
       markCompleted(protocol.id);
     }
   }, [
@@ -233,7 +232,6 @@ export function ProtocolWorkspace({
     timeline,
     durationMs,
     protocol.id,
-    seenSteps,
     markSeen,
     setLastStep,
     markCompleted,

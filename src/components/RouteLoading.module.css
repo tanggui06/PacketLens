@@ -1,0 +1,7 @@
+.loading {
+  min-height: 200px;
+  margin: 0;
+  padding: 24px 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}

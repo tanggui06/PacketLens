@@ -144,7 +144,8 @@
     "reset": "Reset progress"
   },
   "common": {
-    "example": "Example"
+    "example": "Example",
+    "loading": "Loading…"
   },
   "dns": {
     "name": "DNS",

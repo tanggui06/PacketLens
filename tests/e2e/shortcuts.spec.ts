@@ -38,6 +38,7 @@ test('keyboard shortcuts, help dialog, catalog collapse, and focus mode', async 
   await expect(page.getByTestId('protocol-workspace')).toHaveAttribute('data-sidebar', 'closed');
 
   await page.reload();
+  await expect(page.getByTestId('protocol-title')).toHaveText('DNS');
   await expect(page.getByTestId('catalog')).toBeHidden();
   await page.keyboard.press('l');
   await expect(page.getByTestId('catalog')).toBeVisible();

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RouteAnnouncer } from '../components/RouteAnnouncer';
 import { SkipLink } from '../components/SkipLink';
-import { CommandPalette } from '../features/search/CommandPalette';
+import { PaletteLoading } from '../features/search/PaletteLoading';
 import { ShortcutHelp } from '../features/shortcuts/ShortcutHelp';
 import { applyLanguage, applyTheme } from '../lib/preferences';
 import { usePreferencesStore } from './store/preferences';
@@ -12,6 +12,11 @@ import styles from './AppShell.module.css';
 interface AppShellProps {
   children: ReactNode;
 }
+
+const loadCommandPalette = () => import('../features/search/CommandPalette');
+const CommandPalette = lazy(() =>
+  loadCommandPalette().then((module) => ({ default: module.CommandPalette })),
+);
 
 export function AppShell({ children }: AppShellProps) {
   const { t, i18n } = useTranslation();
@@ -36,6 +41,13 @@ export function AppShell({ children }: AppShellProps) {
       void i18n.changeLanguage(lang);
     }
   }, [lang, i18n]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadCommandPalette();
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const sync = () => setOffline(!navigator.onLine);
@@ -83,6 +95,8 @@ export function AppShell({ children }: AppShellProps) {
             className={styles.searchTrigger}
             aria-label={`${t('search.open')} ${t('search.shortcut')}`}
             data-testid="search-trigger"
+            onPointerEnter={() => void loadCommandPalette()}
+            onFocus={() => void loadCommandPalette()}
             onClick={() => {
               setHelpOpen(false);
               setSearchOpen(true);
@@ -157,7 +171,11 @@ export function AppShell({ children }: AppShellProps) {
         {children}
       </main>
       <ShortcutHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
-      {searchOpen ? <CommandPalette onClose={() => setSearchOpen(false)} /> : null}
+      {searchOpen ? (
+        <Suspense fallback={<PaletteLoading />}>
+          <CommandPalette onClose={() => setSearchOpen(false)} />
+        </Suspense>
+      ) : null}
     </div>
   );
 }
