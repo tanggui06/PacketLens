@@ -39,14 +39,14 @@ describe('ProtocolWorkspace', () => {
     renderWorkspace();
 
     act(() => {
-      usePlaybackStore.getState().seek(22, DNS_PROTOCOL.timeline.durationMs);
+      usePlaybackStore.getState().seek(1100, DNS_PROTOCOL.timeline.durationMs);
     });
 
     fireEvent.click(screen.getByTestId('view-sequence'));
 
     expect(screen.getByTestId('sequence-view')).toBeInTheDocument();
     expect(screen.queryByTestId('topology-view')).not.toBeInTheDocument();
-    expect(screen.getByTestId('timeline-time')).toHaveTextContent('22 ms');
+    expect(screen.getByTestId('timeline-time')).toHaveTextContent('1.10 s');
 
     fireEvent.click(screen.getByTestId('view-topology'));
     expect(screen.getByTestId('topology-view')).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe('ProtocolWorkspace', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByTestId('timeline-time')).toHaveTextContent('22 ms');
+    expect(screen.getByTestId('timeline-time')).toHaveTextContent('1.10 s');
     expect(screen.getByTestId('step-detail')).toHaveTextContent('.com 顶级域服务器');
     expect(screen.getByTestId('sequence-view')).toBeInTheDocument();
     expect(useProgressStore.getState().protocols.dns?.seenSteps).toEqual([2]);
@@ -72,6 +72,9 @@ describe('ProtocolWorkspace', () => {
 
     expect(screen.getByTestId('protocol-overview')).toBeInTheDocument();
     expect(screen.queryByTestId('step-detail')).not.toBeInTheDocument();
+    expect(screen.getByText('流程一览')).toBeInTheDocument();
+    expect(screen.getByText('数据概览')).toBeInTheDocument();
+    expect(screen.getByText('协议层')).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByTestId('step-button')[1]!);
 
@@ -89,7 +92,7 @@ describe('ProtocolWorkspace', () => {
     renderWorkspace();
 
     act(() => {
-      usePlaybackStore.getState().seek(12, DNS_PROTOCOL.timeline.durationMs);
+      usePlaybackStore.getState().seek(600, DNS_PROTOCOL.timeline.durationMs);
     });
 
     const rows = screen.getAllByTestId('packet-row');
@@ -117,7 +120,7 @@ describe('ProtocolWorkspace', () => {
     renderWorkspace();
 
     act(() => {
-      usePlaybackStore.getState().seek(62, DNS_PROTOCOL.timeline.durationMs);
+      usePlaybackStore.getState().seek(3100, DNS_PROTOCOL.timeline.durationMs);
     });
 
     const activeStepRows = document.querySelectorAll(
@@ -131,7 +134,7 @@ describe('ProtocolWorkspace', () => {
   it('does not record progress when the timeline is scrubbed', () => {
     renderWorkspace();
 
-    fireEvent.change(screen.getByRole('slider'), { target: { value: '100' } });
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '5000' } });
 
     expect(useProgressStore.getState().protocols.dns?.seenSteps ?? []).toEqual([]);
     expect(useProgressStore.getState().protocols.dns?.completed ?? false).toBe(false);

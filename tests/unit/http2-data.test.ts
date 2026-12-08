@@ -17,7 +17,7 @@ describe('HTTP/2 data', () => {
   it('models preface, SETTINGS, two streams, and GOAWAY', () => {
     expect(HTTP2_PROTOCOL.timeline.steps).toHaveLength(6);
     expect(HTTP2_PROTOCOL.timeline.packets).toHaveLength(7);
-    expect(HTTP2_PROTOCOL.timeline.durationMs).toBe(120);
+    expect(HTTP2_PROTOCOL.timeline.durationMs).toBe(6000);
     expect(HTTP2_PROTOCOL.scene.nodes.map((node) => node.deviceType)).toEqual([
       'client',
       'router',

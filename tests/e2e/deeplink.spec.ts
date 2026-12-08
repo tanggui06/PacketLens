@@ -5,7 +5,7 @@ test('deep links restore step and view, update the URL, and fall back cleanly', 
 }) => {
   await page.goto('/protocol/dns/step/3?view=sequence');
 
-  await expect(page.getByTestId('timeline-time')).toContainText('22 ms / 100 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('1.10 s / 5.00 s');
   await expect(page.getByTestId('step-detail')).toBeVisible();
   await expect(page.getByTestId('step-detail')).toContainText('.com 顶级域服务器');
   await expect(page.getByTestId('sequence-view')).toBeVisible();
@@ -18,12 +18,12 @@ test('deep links restore step and view, update the URL, and fall back cleanly', 
 
   await page.getByTestId('step-button').nth(3).click();
   await expect(page).toHaveURL(/\/protocol\/dns\/step\/4\?view=sequence$/);
-  await expect(page.getByTestId('timeline-time')).toContainText('42 ms / 100 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('2.10 s / 5.00 s');
   await expect(page.getByTestId('step-detail')).toBeVisible();
 
   await page.reload();
   await expect(page).toHaveURL(/\/protocol\/dns\/step\/4\?view=sequence$/);
-  await expect(page.getByTestId('timeline-time')).toContainText('42 ms / 100 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('2.10 s / 5.00 s');
   await expect(page.getByTestId('step-detail')).toBeVisible();
 
   await page.goto('/protocol/dns/step/99');

@@ -19,7 +19,7 @@ describe('TCP data', () => {
   it('models the three-way handshake, data transfer, and four-way close', () => {
     expect(TCP_PROTOCOL.timeline.steps).toHaveLength(9);
     expect(TCP_PROTOCOL.timeline.packets).toHaveLength(9);
-    expect(TCP_PROTOCOL.timeline.durationMs).toBe(180);
+    expect(TCP_PROTOCOL.timeline.durationMs).toBe(9000);
     expect(TCP_PROTOCOL.scene.nodes.map((node) => node.deviceType)).toEqual([
       'client',
       'router',

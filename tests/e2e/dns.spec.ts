@@ -14,7 +14,7 @@ test('DNS vertical slice: play, step jump, packet inspection, and progress resto
   await expect(page.getByTestId('step-detail')).toBeVisible();
   await expect(page.getByTestId('step-detail')).toContainText('步骤 2 / 5');
   await expect(page.getByTestId('step-facts')).toContainText('时间窗口');
-  await expect(page.getByTestId('step-facts')).toContainText('12 ms – 22 ms');
+  await expect(page.getByTestId('step-facts')).toContainText('600 ms – 1.10 s');
   await expect(page.getByTestId('protocol-overview')).toHaveCount(0);
   await page.getByRole('button', { name: '概览' }).click();
   await expect(page.getByTestId('protocol-overview')).toBeVisible();
@@ -22,12 +22,12 @@ test('DNS vertical slice: play, step jump, packet inspection, and progress resto
   await page.getByTestId('timeline-reset').click();
   await expect(page.getByTestId('timeline-time')).toContainText('0 ms');
   await page.getByTestId('timeline-play').click();
-  await expect(page.getByTestId('timeline-time')).toContainText('100 ms', { timeout: 5000 });
+  await expect(page.getByTestId('timeline-time')).toContainText('5.00 s', { timeout: 12000 });
   await expect(page.getByTestId('packet-row')).toHaveCount(8);
   await expect(page.getByText('已完成')).toBeVisible();
 
   await page.getByTestId('step-button').nth(2).click();
-  await expect(page.getByTestId('timeline-time')).toContainText('22 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('1.10 s');
   await expect(page.getByTestId('packet-row')).toHaveCount(3);
 
   await page.getByTestId('packet-row').last().click();
@@ -39,6 +39,6 @@ test('DNS vertical slice: play, step jump, packet inspection, and progress resto
   await expect(page.getByTestId('field-detail')).toContainText('bitOffset');
 
   await page.reload();
-  await expect(page.getByTestId('timeline-time')).toContainText('22 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('1.10 s');
   await expect(page.getByTestId('step-button').nth(2)).toHaveAttribute('aria-current', 'step');
 });

@@ -57,7 +57,7 @@ npm run build         # 类型检查 + 生产构建（含 PWA manifest/SW）
 - 步骤切换驱动拓扑路径和节点状态；数据包表格标记当前步骤行，当前包自动滚入可视区。
 - 设备图形直接使用用户提供的矢量与位图素材（`public/devices/`）。
 - 暖纸 + 深海蓝令牌；链路/网格改为蓝色体系；深浅对比度测试。
-- 当前 97 个单元/组件测试、38 条 E2E + 1 条离线 E2E；六协议 golden fixtures 与 i18n key parity 通过。
+- 当前 99 个单元/组件测试、38 条 E2E + 1 条离线 E2E；六协议 golden fixtures 与 i18n key parity 通过。
 
 ## C2 进度
 
@@ -136,7 +136,7 @@ C2 六协议均已完成，五份复核记录已于 2026-12-08 通过人工签�
 - **可访问性**：axe（WCAG A/AA 标签）覆盖首页、协议工作台、步骤详情、检查器、命令面板、帮助、深色主题、移动端抽屉；当前无 serious/critical。
 - **屏幕阅读器**：暂停时通过 `aria-live` 宣告当前步骤与数据包；数据包滚动区可键盘聚焦。
 - **减少动效**：`prefers-reduced-motion` 下隐藏飞行包、保留静态位置，核心闭环可用。
-- **性能**：首屏 JS 约 171.08 KB gzip（目标 ≤250 KB）；LCP 512–568 ms、CLS 0、无长任务；详见 [docs/performance.md](docs/performance.md)。
+- **性能**：首屏 JS 约 172.06 KB gzip（目标 ≤250 KB）；LCP 约 728 ms、CLS 0、1 次约 55 ms 长任务；详见 [docs/performance.md](docs/performance.md)。
 - **浏览器矩阵**：Chrome/Edge/Firefox/WebKit 核心闭环全部通过；iOS Safari 真机手工冒烟通过。
 - **验收矩阵**：[docs/acceptance/p0-matrix.md](docs/acceptance/p0-matrix.md)，项目负责人已签字。
 
@@ -144,8 +144,9 @@ C2 六协议均已完成，五份复核记录已于 2026-12-08 通过人工签�
 
 - **WCAG 2.2 AA**：axe 扩展为 WCAG 2.2 A/AA 并启用 `target-size`，当前零违规；新增路由标题/焦点、快捷键开关、tab 键盘行为、对话框栈与 SVG 描述。人工读屏与 200% 缩放已签字，见 [docs/acceptance/p1-wcag-2.2-aa.md](docs/acceptance/p1-wcag-2.2-aa.md)。
 - **移动拓扑**：≤1023px 使用分层紧凑布局，四节点协议纵向排列，DNS 四角色 2×2；标签接近 1:1，桌面布局不变。
-- **拆包**：路由与命令面板按需加载，首页使用轻量协议清单；入口 471.89 KB minified / 146.55 KB gzip，`/protocol/dns` 首屏约 171.08 KB gzip，无 500 KB 告警。
-- **验证**：28 个单元测试文件 / 97 用例、38 条 E2E、离线搜索、四浏览器矩阵通过。
+- **拆包**：路由与命令面板按需加载，首页使用轻量协议清单；入口 461.30 KB minified / 142.10 KB gzip，`/protocol/dns` 首屏约 172.06 KB gzip，无 500 KB 告警。
+- **验证**：29 个单元测试文件 / 99 用例、38 条 E2E、离线搜索、四浏览器矩阵通过。
+- **体验优化**：时间轴按 50× 放慢（DNS 5.00 s、TCP 9.00 s）；数据包序号按 DNS/TCP/请求/响应着色并带图例；右栏新增流程、数据概览与协议层；拓扑飞行包改为带光晕与尾迹的彩色圆球，活动链路同步点亮。
 
 ## 部署
 

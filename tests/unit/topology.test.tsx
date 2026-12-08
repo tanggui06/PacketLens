@@ -66,7 +66,7 @@ describe('TopologyView', () => {
   });
 
   it('bounces the destination node when a packet arrives', () => {
-    const { rerender } = renderTopology({ timeMs: 0 });
+    const { rerender } = renderTopology({ timeMs: 599 });
 
     rerender(
       <I18nextProvider i18n={i18n}>
@@ -75,7 +75,7 @@ describe('TopologyView', () => {
           currentPacket={null}
           currentStep={DNS_PROTOCOL.timeline.steps[1]!}
           inFlight={[]}
-          timeMs={12}
+          timeMs={600}
         />
       </I18nextProvider>,
     );
@@ -119,7 +119,7 @@ describe('TopologyView', () => {
       currentPacket: DNS_PROTOCOL.timeline.packets[2]!,
       currentStep: DNS_PROTOCOL.timeline.steps[2]!,
       inspectorOpen: true,
-      timeMs: 22,
+      timeMs: 1100,
     });
 
     expect(document.querySelector('[data-node-id="root"]')).toHaveAttribute('data-state', 'source');
@@ -139,11 +139,12 @@ describe('TopologyView', () => {
     );
   });
 
-  it('labels in-flight packets', () => {
+  it('labels in-flight packets and colors the moving ball', () => {
     const packet = DNS_PROTOCOL.timeline.packets[0]!;
     renderTopology({ inFlight: [{ packet, progress: 0.5 }] });
 
     expect(screen.getByTestId('in-flight-label')).toHaveTextContent('DNS');
+    expect(screen.getByTestId('in-flight-ball')).toHaveAttribute('data-accent', 'dns');
   });
 
   it('uses the compact layout below the tablet breakpoint', () => {

@@ -88,7 +88,7 @@ for (const viewport of VIEWPORTS) {
     await page.getByTestId('timeline-play').click();
     await page.evaluate(() => window.scrollTo(0, 0));
     const pageScrollY = await page.evaluate(() => window.scrollY);
-    await expect(page.getByTestId('timeline-time')).toContainText('100 ms');
+    await expect(page.getByTestId('timeline-time')).toContainText('5.00 s', { timeout: 12000 });
     await expect(page.getByTestId('packet-row')).toHaveCount(8);
     expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollY);
 

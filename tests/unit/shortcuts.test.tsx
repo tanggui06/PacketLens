@@ -42,13 +42,13 @@ describe('workspace keyboard shortcuts', () => {
     renderWorkspace();
 
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(screen.getByTestId('timeline-time')).toHaveTextContent('12 ms');
+    expect(screen.getByTestId('timeline-time')).toHaveTextContent('600 ms');
 
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(screen.getByTestId('timeline-time')).toHaveTextContent('17 ms');
+    expect(screen.getByTestId('timeline-time')).toHaveTextContent('850 ms');
 
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
-    expect(screen.getByTestId('timeline-time')).toHaveTextContent('12 ms');
+    expect(screen.getByTestId('timeline-time')).toHaveTextContent('600 ms');
   });
 
   it('jumps to a numbered step and records it', () => {
@@ -56,7 +56,7 @@ describe('workspace keyboard shortcuts', () => {
 
     fireEvent.keyDown(window, { key: '3' });
 
-    expect(screen.getByTestId('timeline-time')).toHaveTextContent('22 ms');
+    expect(screen.getByTestId('timeline-time')).toHaveTextContent('1.10 s');
     expect(screen.getByTestId('step-detail')).toBeInTheDocument();
     expect(useProgressStore.getState().protocols.dns?.seenSteps).toEqual([2]);
   });

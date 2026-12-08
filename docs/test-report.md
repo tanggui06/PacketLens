@@ -10,12 +10,12 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 28 个测试文件，97 个测试通过 |
-| `npm run validate:data` | 6 个协议、568 个 zh key、568 个 en key；结构、golden fixtures、校验和通过 |
+| `npm run test` | 29 个测试文件，99 个测试通过 |
+| `npm run validate:data` | 6 个协议、580 个 zh key、580 个 en key；结构、golden fixtures、校验和通过 |
 | `npm run test:e2e` | 38 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、移动拓扑、reduced motion、布局（Chrome） |
 | `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
 | `npm run test:e2e:matrix` | Chrome / Edge / Firefox / WebKit 4 条全部通过 |
-| `npm run build` | 通过；入口 471.89 KB / 146.55 KB gzip；首屏 JS 171.08 KB；无 >500 KB chunk；PWA 预缓存 57 项 / 1107 KiB |
+| `npm run build` | 通过；入口 461.30 KB / 142.10 KB gzip；首屏 JS 172.06 KB；无 >500 KB chunk；PWA 预缓存 57 项 / 1107 KiB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -151,20 +151,30 @@
 - 加载态提供 `role="status"` 与隐藏 `h1`，避免懒加载期间出现无标题页面。
 - 离线 E2E 增加断网后打开命令面板并搜索 TLS。
 
+## 2.12 体验优化
+
+- **播放时间**：六协议时间轴统一放慢 50 倍，保留原有相对时序；DNS 5.00 s、HTTP/TLS 6.00 s、TCP 9.00 s。
+- **时间格式**：`formatMs` 在 ≥1000ms 时显示秒，步骤详情、时间轴与数据包表格一致。
+- **数据包颜色**：序号改为圆形徽标，DNS 轻蓝、TCP 轻绿、请求暖黄、响应灰紫；表格右上增加颜色图例。
+- **字体**：正文默认字重 500；拓扑节点名 700、地址 600；协议要点、流程时间与表格文本加粗。
+- **协议概览**：新增流程一览（步骤与时间窗口）、数据概览（步骤/数据包/总字节/时长）与协议层标签，填充右栏空白。
+- **拓扑数据流**：活动链路按包类型着色，飞行包改为带光晕、尾迹与脉冲的圆球；减少动效下仍回退为静态包。
+- 新增 `packet-accent.test.ts`，拓扑与概览单测同步扩展。
+
 ## 3. E2E 场景
 
 `tests/e2e/dns.spec.ts`：
 
 1. 打开 `/protocol/dns`，确认标题、5 个步骤、初始无数据包。
-2. 播放到 100 ms，确认 8 个数据包出现，进度标记为已完成。
-3. 跳转到第 3 步（22 ms），确认 3 个可见数据包。
+2. 播放到 5.00 s，确认 8 个数据包出现，进度标记为已完成。
+3. 跳转到第 3 步（1.10 s），确认 3 个可见数据包。
 4. 点击当前数据包行，打开检查器，切换到 DNS 层，点击字段，确认字段详情。
-5. 刷新页面，确认恢复到第 3 步和 22 ms。
+5. 刷新页面，确认恢复到第 3 步和 1.10 s。
 
 `tests/e2e/tcp.spec.ts`：
 
 1. 打开 `/protocol/tcp`，确认标题、9 个步骤、初始无数据包。
-2. 播放到 180 ms，确认 9 个数据包和“已完成”。
+2. 播放到 9.00 s，确认 9 个数据包和“已完成”。
 3. 跳到第 5 步（80 ms），确认 4 个可见包。
 4. 点击数据包，检查器默认 TCP 层；查看 Seq 字段详情。
 5. 刷新后按深链接步骤恢复（80 ms）。
@@ -172,7 +182,7 @@
 `tests/e2e/tls.spec.ts`：
 
 1. 打开 `/protocol/tls`，确认标题、6 个步骤、初始无数据包。
-2. 播放到 120 ms，确认 6 个数据包和“已完成”。
+2. 播放到 6.00 s，确认 6 个数据包和“已完成”。
 3. 跳到第 4 步（60 ms），确认 3 个可见包。
 4. 打开 ClientHello，确认默认 Handshake 层与 SNI 字段。
 5. 打开加密握手包，确认 TLS Record 层和 opaque Encrypted handshake 层无字段。
@@ -180,21 +190,21 @@
 `tests/e2e/http1.spec.ts`：
 
 1. 打开 `/protocol/http1`，确认标题、4 个步骤、初始无数据包。
-2. 播放到 100 ms，确认 7 个数据包和“已完成”。
+2. 播放到 5.00 s，确认 7 个数据包和“已完成”。
 3. 跳到 HTTP 响应步骤，打开请求包，确认 HTTP/1.1 层与请求行。
 4. 打开响应包，确认 Content-Length 字段与正文长度 42。
 
 `tests/e2e/http2.spec.ts`：
 
 1. 打开 `/protocol/http2`，确认标题、6 个步骤、初始无数据包。
-2. 播放到 120 ms，确认 7 个数据包和“已完成”。
+2. 播放到 6.00 s，确认 7 个数据包和“已完成”。
 3. 打开流 1 响应，确认 DATA 正文和 HTTP/2 HEADERS 的 Stream ID。
 4. 打开流 1 请求，确认 HEADERS 层与 HPACK opaque 层无字段。
 
 `tests/e2e/http3.spec.ts`：
 
 1. 打开 `/protocol/http3`，确认标题、6 个步骤、初始无数据包。
-2. 播放到 120 ms，确认 7 个数据包和“已完成”。
+2. 播放到 6.00 s，确认 7 个数据包和“已完成”。
 3. 打开 1-RTT 请求包，确认 QUIC Packet 层、Packet Number 2 和 QPACK 信息。
 4. 打开 Encrypted 1-RTT payload，确认 opaque 层无字段。
 
@@ -213,7 +223,7 @@
 `tests/e2e/progress.spec.ts`：
 
 1. 点击第 4 步，确认只标记 1 个 seen；刷新后保持；重置清空。
-2. 连续单步越过 4 个步骤，确认 92 ms 时为 4/5 且未完成；播放到 100 ms 后完成。
+2. 连续单步越过 4 个步骤，确认 4.60 s 时为 4/5 且未完成；播放到 5.00 s 后完成。
 
 `tests/e2e/a11y.spec.ts`：
 
@@ -271,7 +281,7 @@
 ## 4. 已知限制
 
 - E2E 主套件跑本机 Chrome；矩阵配置覆盖 Edge/Firefox/WebKit 且 4 个浏览器全部通过；iOS Safari 真机手工冒烟已于 2026-12-08 通过。
-- 入口 chunk 471.89 KB minified / 146.55 KB gzip；协议路由、协议数据与命令面板按需加载，无 500 KB 告警；`/protocol/dns` 首屏 JS 约 171.08 KB gzip。
+- 入口 chunk 461.30 KB minified / 142.10 KB gzip；协议路由、协议数据与命令面板按需加载，无 500 KB 告警；`/protocol/dns` 首屏 JS 约 172.06 KB gzip。
 - 1280×800 下画布内检查器仍可能内部滚动；移动端已改为全屏层。
 - 390px 与 768px 拓扑使用分层紧凑布局；1024px 及以上保持桌面布局。移动端画布纵向变长，页面可正常纵向滚动。
 - axe 已扩展为 WCAG 2.2 A/AA 全量标签并启用 `target-size`，当前零违规；NVDA/VoiceOver、真实 200% 缩放等人工审计已于 2026-12-08 签字通过，见 [docs/acceptance/p1-wcag-2.2-aa.md](../acceptance/p1-wcag-2.2-aa.md)。

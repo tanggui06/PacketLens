@@ -16,21 +16,21 @@ test('keyboard shortcuts, help dialog, catalog collapse, and focus mode', async 
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
   await page.keyboard.press('Space');
-  await expect(page.getByTestId('timeline-time')).toContainText('100 ms / 100 ms', {
-    timeout: 5000,
+  await expect(page.getByTestId('timeline-time')).toContainText('5.00 s / 5.00 s', {
+    timeout: 12000,
   });
 
   await page.getByRole('button', { name: '重置', exact: true }).click();
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('timeline-time')).toContainText('12 ms / 100 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('600 ms / 5.00 s');
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('timeline-time')).toContainText('17 ms / 100 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('850 ms / 5.00 s');
   await page.keyboard.press('ArrowLeft');
-  await expect(page.getByTestId('timeline-time')).toContainText('12 ms / 100 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('600 ms / 5.00 s');
 
   await page.keyboard.press('3');
-  await expect(page.getByTestId('timeline-time')).toContainText('22 ms / 100 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('1.10 s / 5.00 s');
   await expect(page.getByTestId('step-detail')).toBeVisible();
 
   await page.keyboard.press('l');

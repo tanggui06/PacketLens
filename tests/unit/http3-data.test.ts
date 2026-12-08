@@ -21,7 +21,7 @@ describe('HTTP/3 data', () => {
   it('models Initial, Handshake, 1-RTT, and close', () => {
     expect(HTTP3_PROTOCOL.timeline.steps).toHaveLength(6);
     expect(HTTP3_PROTOCOL.timeline.packets).toHaveLength(7);
-    expect(HTTP3_PROTOCOL.timeline.durationMs).toBe(120);
+    expect(HTTP3_PROTOCOL.timeline.durationMs).toBe(6000);
     expect(HTTP3_PROTOCOL.scene.nodes.map((node) => node.deviceType)).toEqual([
       'client',
       'router',

@@ -13,7 +13,7 @@ test('step jumps mark only the opened step, persist, and reset', async ({ page }
 
   await page.reload();
   await expect(page.getByTestId('protocol-overview')).toContainText('已看步骤: 1/5');
-  await expect(page.getByTestId('timeline-time')).toContainText('42 ms / 100 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('2.10 s / 5.00 s');
 
   await page.getByRole('button', { name: '重置进度' }).click();
   await expect(page.getByTestId('protocol-overview')).toContainText('已看步骤: 0/5');
@@ -28,13 +28,13 @@ test('single-step crossing marks steps and completion needs the final step', asy
     await page.getByTestId('timeline-single-step').click();
   }
 
-  await expect(page.getByTestId('timeline-time')).toContainText('92 ms / 100 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('4.60 s / 5.00 s');
   await expect(badge).toContainText('已看步骤: 4/5');
   await expect(page.getByText('已完成')).toHaveCount(0);
 
   await page.getByTestId('timeline-play').click();
-  await expect(page.getByTestId('timeline-time')).toContainText('100 ms / 100 ms', {
-    timeout: 5000,
+  await expect(page.getByTestId('timeline-time')).toContainText('5.00 s / 5.00 s', {
+    timeout: 12000,
   });
   await expect(badge).toContainText('已看步骤: 5/5');
   await expect(page.getByText('已完成')).toBeVisible();

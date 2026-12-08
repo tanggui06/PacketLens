@@ -17,7 +17,7 @@ describe('TLS data', () => {
   it('models ClientHello, ServerHello, encrypted handshake, and close', () => {
     expect(TLS_PROTOCOL.timeline.steps).toHaveLength(6);
     expect(TLS_PROTOCOL.timeline.packets).toHaveLength(6);
-    expect(TLS_PROTOCOL.timeline.durationMs).toBe(120);
+    expect(TLS_PROTOCOL.timeline.durationMs).toBe(6000);
     expect(TLS_PROTOCOL.scene.nodes.map((node) => node.deviceType)).toEqual([
       'client',
       'router',

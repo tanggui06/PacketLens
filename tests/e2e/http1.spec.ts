@@ -8,14 +8,14 @@ test('HTTP/1.1 vertical slice: request, response, and close', async ({ page }) =
   await expect(page.getByTestId('packet-row')).toHaveCount(0);
 
   await page.getByTestId('timeline-play').click();
-  await expect(page.getByTestId('timeline-time')).toContainText('100 ms / 100 ms', {
-    timeout: 5000,
+  await expect(page.getByTestId('timeline-time')).toContainText('5.00 s / 5.00 s', {
+    timeout: 12000,
   });
   await expect(page.getByTestId('packet-row')).toHaveCount(7);
   await expect(page.getByText('已完成')).toBeVisible();
 
   await page.getByTestId('step-button').nth(2).click();
-  await expect(page.getByTestId('timeline-time')).toContainText('50 ms / 100 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('2.50 s / 5.00 s');
   await expect(page.getByTestId('packet-row')).toHaveCount(4);
 
   await page.getByTestId('packet-row').last().click();

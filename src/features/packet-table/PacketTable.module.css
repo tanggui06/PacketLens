@@ -5,10 +5,85 @@
   min-height: 0;
 }
 
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .title {
   margin: 0;
   font-size: 14px;
   font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.accentDns {
+  --accent: var(--data-blue);
+  border-color: color-mix(in srgb, var(--data-blue) 45%, var(--surface));
+  background: color-mix(in srgb, var(--data-blue) 16%, var(--surface));
+  color: var(--data-blue);
+}
+
+.accentTcp {
+  --accent: var(--data-green);
+  border-color: color-mix(in srgb, var(--data-green) 45%, var(--surface));
+  background: color-mix(in srgb, var(--data-green) 16%, var(--surface));
+  color: var(--data-green);
+}
+
+.accentRequest {
+  --accent: var(--data-amber);
+  border-color: color-mix(in srgb, var(--data-amber) 45%, var(--surface));
+  background: color-mix(in srgb, var(--data-amber) 16%, var(--surface));
+  color: var(--data-amber);
+}
+
+.accentResponse {
+  --accent: var(--data-violet);
+  border-color: color-mix(in srgb, var(--data-violet) 45%, var(--surface));
+  background: color-mix(in srgb, var(--data-violet) 16%, var(--surface));
+  color: var(--data-violet);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.numberBadge {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  place-items: center;
+  border: 1px solid;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .scroll {
@@ -32,6 +107,7 @@
   border-collapse: separate;
   border-spacing: 0;
   font-size: 12px;
+  font-weight: 500;
   line-height: 1.2;
 }
 
@@ -120,6 +196,7 @@
 .cellName {
   display: block;
   overflow: hidden;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -130,6 +207,7 @@
   color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 10px;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

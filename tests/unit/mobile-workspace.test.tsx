@@ -77,7 +77,7 @@ describe('mobile workspace', () => {
     renderWorkspace();
 
     act(() => {
-      usePlaybackStore.getState().seek(12, DNS_PROTOCOL.timeline.durationMs);
+      usePlaybackStore.getState().seek(600, DNS_PROTOCOL.timeline.durationMs);
     });
 
     const row = screen.getAllByTestId('packet-row')[0]!;

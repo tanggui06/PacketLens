@@ -1,8 +1,9 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DeviceType, Packet, ProtocolDefinition, SceneNode, Step } from '../../domain/types';
 import { deriveTopologyLayout } from '../../engines/topology/layout';
 import { deviceAssetSrc } from '../../lib/deviceAssets';
+import { PACKET_ACCENT_COLOR, packetAccent, type PacketAccent } from '../../lib/packetAccent';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import styles from './TopologyView.module.css';
 
@@ -26,6 +27,7 @@ interface LinkArrowsProps {
   kind: 'wired' | 'wireless' | 'logical';
   forwardActive: boolean;
   backwardActive: boolean;
+  accent?: PacketAccent;
 }
 
 function nodeBounds(node: SceneNode) {
@@ -49,7 +51,7 @@ function arrowPoints(x: number, y: number, ux: number, uy: number) {
   return `${x},${y} ${x - ux * size + px},${y - uy * size + py} ${x - ux * size - px},${y - uy * size - py}`;
 }
 
-function LinkArrows({ from, to, kind, forwardActive, backwardActive }: LinkArrowsProps) {
+function LinkArrows({ from, to, kind, forwardActive, backwardActive, accent }: LinkArrowsProps) {
   const dx = to.position.x - from.position.x;
   const dy = to.position.y - from.position.y;
   const length = Math.hypot(dx, dy);
@@ -87,6 +89,9 @@ function LinkArrows({ from, to, kind, forwardActive, backwardActive }: LinkArrow
         ? styles.wirelessLink
         : styles.logicalLink;
   const baseArrowClass = styles[`${kind}Arrow`];
+  const flowStyle = accent
+    ? ({ '--flow-color': PACKET_ACCENT_COLOR[accent] } as CSSProperties)
+    : undefined;
 
   return (
     <>
@@ -98,12 +103,14 @@ function LinkArrows({ from, to, kind, forwardActive, backwardActive }: LinkArrow
         className={forwardActive ? styles.activeLink : baseLineClass}
         data-arrow="forward"
         data-active={forwardActive || undefined}
+        style={forwardActive ? flowStyle : undefined}
       />
       <polygon
         points={arrowPoints(forwardEnd.x, forwardEnd.y, ux, uy)}
         className={forwardActive ? styles.activeArrow : baseArrowClass}
         data-arrow="forward"
         data-active={forwardActive || undefined}
+        style={forwardActive ? flowStyle : undefined}
       />
       <line
         x1={backwardStart.x}
@@ -113,12 +120,14 @@ function LinkArrows({ from, to, kind, forwardActive, backwardActive }: LinkArrow
         className={backwardActive ? styles.activeLink : baseLineClass}
         data-arrow="backward"
         data-active={backwardActive || undefined}
+        style={backwardActive ? flowStyle : undefined}
       />
       <polygon
         points={arrowPoints(backwardEnd.x, backwardEnd.y, -ux, -uy)}
         className={backwardActive ? styles.activeArrow : baseArrowClass}
         data-arrow="backward"
         data-active={backwardActive || undefined}
+        style={backwardActive ? flowStyle : undefined}
       />
     </>
   );
@@ -253,6 +262,7 @@ export function TopologyView({
   const focusPacket = focusPackets[0] ?? null;
   const activeNodeIds = new Set<string>();
   const directions = new Map<string, DirectionState>();
+  const linkAccents = new Map<string, PacketAccent>();
   const linksByPair = new Map(
     protocol.scene.links.map((link) => [pairKey(link.fromNodeId, link.toNodeId), link]),
   );
@@ -268,6 +278,7 @@ export function TopologyView({
       const link = linksByPair.get(key);
       if (!link) continue;
 
+      linkAccents.set(key, packetAccent(packet, protocol));
       const state = directions.get(key) ?? { forward: false, backward: false };
       if (link.fromNodeId === fromId && link.toNodeId === toId) {
         state.forward = true;
@@ -365,6 +376,7 @@ export function TopologyView({
                 kind={link.kind}
                 forwardActive={forwardActive}
                 backwardActive={backwardActive}
+                accent={linkAccents.get(pairKey(link.fromNodeId, link.toNodeId))}
               />
             </g>
           );
@@ -441,21 +453,41 @@ export function TopologyView({
           );
         })}
         {inFlight.map(({ packet, progress }) => {
-          const position = pointOnRoute(routePoints(packet, nodes), progress);
+          const points = routePoints(packet, nodes);
+          const position = pointOnRoute(points, progress);
           if (!position) return null;
+
+          const tail = pointOnRoute(points, Math.max(0, progress - 0.07));
+          const accent = packetAccent(packet, protocol);
+          const color = PACKET_ACCENT_COLOR[accent];
+
           return (
             <g
               key={packet.id}
               className={styles.inFlight}
               transform={`translate(${position.x} ${position.y})`}
+              data-testid="in-flight-ball"
+              data-accent={accent}
+              style={{ filter: `drop-shadow(0 0 5px ${color})` }}
             >
-              <circle r="10" className={styles.packetHalo} />
-              <g transform="scale(1.25)">
-                <path d="M0 -5 L4.5 -2.5 L0 0 L-4.5 -2.5 Z" className={styles.packetTop} />
-                <path d="M-4.5 -2.5 L0 0 L0 5 L-4.5 2.5 Z" className={styles.packetLeft} />
-                <path d="M0 0 L4.5 -2.5 L4.5 2.5 L0 5 Z" className={styles.packetRight} />
-              </g>
-              <text y="-14" className={styles.packetLabel} data-testid="in-flight-label">
+              {tail && (tail.x !== position.x || tail.y !== position.y) ? (
+                <circle
+                  cx={tail.x - position.x}
+                  cy={tail.y - position.y}
+                  r="5.5"
+                  className={styles.flowTail}
+                  fill={color}
+                />
+              ) : null}
+              <circle r="18" className={styles.flowHalo} fill={color} />
+              <circle r="9" className={styles.flowCore} fill={color} />
+              <circle r="3" className={styles.flowSpark} />
+              <text
+                y="-24"
+                className={styles.packetLabel}
+                style={{ fill: color }}
+                data-testid="in-flight-label"
+              >
                 {packet.protocolLabel}
               </text>
             </g>
@@ -466,6 +498,8 @@ export function TopologyView({
           const points = routePoints(packet, nodes);
           const middle = pointOnRoute(points, 0.5);
           if (!middle) return null;
+          const color = PACKET_ACCENT_COLOR[packetAccent(packet, protocol)];
+
           return (
             <g
               key={`static-${packet.id}`}
@@ -473,8 +507,10 @@ export function TopologyView({
               data-testid="static-packet"
               transform={`translate(${middle.x} ${middle.y})`}
             >
-              <rect x="-12" y="-7" width="24" height="14" rx="3" />
-              <text y="3">{packet.protocolLabel}</text>
+              <rect x="-12" y="-7" width="24" height="14" rx="3" style={{ stroke: color }} />
+              <text y="3" style={{ fill: color }}>
+                {packet.protocolLabel}
+              </text>
             </g>
           );
         })}

@@ -17,7 +17,7 @@ describe('HTTP/1.1 data', () => {
   it('models TCP setup, request, response, and close', () => {
     expect(HTTP1_PROTOCOL.timeline.steps).toHaveLength(4);
     expect(HTTP1_PROTOCOL.timeline.packets).toHaveLength(7);
-    expect(HTTP1_PROTOCOL.timeline.durationMs).toBe(100);
+    expect(HTTP1_PROTOCOL.timeline.durationMs).toBe(5000);
     expect(HTTP1_PROTOCOL.scene.nodes.map((node) => node.deviceType)).toEqual([
       'client',
       'router',

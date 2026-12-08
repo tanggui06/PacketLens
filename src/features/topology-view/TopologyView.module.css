@@ -39,8 +39,8 @@
 }
 
 .activeLink {
-  stroke: var(--link-active);
-  stroke-width: 2.2;
+  stroke: var(--flow-color, var(--link-active));
+  stroke-width: 2.6;
 }
 
 .wiredArrow {
@@ -56,13 +56,13 @@
 }
 
 .activeArrow {
-  fill: var(--link-active);
+  fill: var(--flow-color, var(--link-active));
 }
 
 .nodeLabel {
   fill: var(--text);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   text-anchor: middle;
 }
 
@@ -70,6 +70,7 @@
   fill: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 10px;
+  font-weight: 600;
   text-anchor: middle;
 }
 
@@ -84,13 +85,14 @@
   fill: var(--accent);
   font-family: var(--font-mono);
   font-size: 10px;
+  font-weight: 600;
   text-anchor: middle;
 }
 
 .nodeLabelRight {
   fill: var(--text);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   text-anchor: start;
 }
 
@@ -98,6 +100,7 @@
   fill: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 10px;
+  font-weight: 600;
   text-anchor: start;
 }
 
@@ -112,6 +115,7 @@
   fill: var(--accent);
   font-family: var(--font-mono);
   font-size: 10px;
+  font-weight: 600;
   text-anchor: start;
 }
 
@@ -123,7 +127,7 @@
 .idleLabelRight {
   fill: var(--text-muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .idleLabel {
@@ -138,36 +142,29 @@
   pointer-events: none;
 }
 
-.packetHalo {
+.flowTail {
+  opacity: 0.35;
+}
+
+.flowHalo {
+  opacity: 0.18;
+  animation: flow-pulse 1.2s ease-in-out infinite;
+}
+
+.flowCore {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.flowSpark {
   fill: var(--surface);
-  stroke: var(--data-blue);
-  stroke-width: 1.2;
-  opacity: 0.95;
-  vector-effect: non-scaling-stroke;
-}
-
-.packetTop,
-.packetLeft,
-.packetRight {
-  stroke: var(--data-blue);
-  stroke-width: 0.8;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.packetTop {
-  fill: var(--data-blue);
-  opacity: 0.55;
-}
-
-.packetLeft {
-  fill: var(--data-blue);
   opacity: 0.85;
 }
 
-.packetRight {
-  fill: var(--data-blue);
-  opacity: 0.7;
+@keyframes flow-pulse {
+  50% {
+    opacity: 0.42;
+  }
 }
 
 .packetLabel {
@@ -254,7 +251,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bouncing {
+  .bouncing,
+  .flowHalo {
     animation: none;
   }
 

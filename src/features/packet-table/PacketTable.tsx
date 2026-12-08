@@ -1,8 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Packet, ProtocolDefinition } from '../../domain/types';
+import { packetAccent, type PacketAccent } from '../../lib/packetAccent';
 import { formatMs } from '../../lib/time';
 import styles from './PacketTable.module.css';
+
+const ACCENT_CLASS: Record<PacketAccent, string> = {
+  dns: styles.accentDns,
+  tcp: styles.accentTcp,
+  request: styles.accentRequest,
+  response: styles.accentResponse,
+};
 
 interface PacketTableProps {
   protocol: ProtocolDefinition;
@@ -46,9 +54,29 @@ export function PacketTable({
 
   return (
     <section className={styles.tableSection} aria-labelledby="packet-table-title">
-      <h2 id="packet-table-title" className={styles.title}>
-        {t('packetTable.title')}
-      </h2>
+      <div className={styles.header}>
+        <h2 id="packet-table-title" className={styles.title}>
+          {t('packetTable.title')}
+        </h2>
+        <ul className={styles.legend} aria-label={t('packetTable.legend')}>
+          <li>
+            <span className={`${styles.dot} ${styles.accentDns}`} aria-hidden="true" />
+            {t('packetTable.legendDns')}
+          </li>
+          <li>
+            <span className={`${styles.dot} ${styles.accentTcp}`} aria-hidden="true" />
+            {t('packetTable.legendTcp')}
+          </li>
+          <li>
+            <span className={`${styles.dot} ${styles.accentRequest}`} aria-hidden="true" />
+            {t('packetTable.legendRequest')}
+          </li>
+          <li>
+            <span className={`${styles.dot} ${styles.accentResponse}`} aria-hidden="true" />
+            {t('packetTable.legendResponse')}
+          </li>
+        </ul>
+      </div>
       <div
         ref={scrollRef}
         className={styles.scroll}
@@ -107,7 +135,13 @@ export function PacketTable({
                     }
                   }}
                 >
-                  <td>{index + 1}</td>
+                  <td>
+                    <span
+                      className={`${styles.numberBadge} ${ACCENT_CLASS[packetAccent(packet, protocol)]}`}
+                    >
+                      {index + 1}
+                    </span>
+                  </td>
                   <td className={styles.mono}>{formatMs(packet.arriveMs)}</td>
                   <td title={source?.address ?? sourceName}>
                     <span className={styles.cellName}>{sourceName}</span>

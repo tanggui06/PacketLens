@@ -16,6 +16,6 @@ test('home progress summary and continue learning', async ({ page }) => {
   await expect(page.getByTestId('home-continue')).toHaveAttribute('href', '/protocol/dns/step/3');
 
   await page.getByTestId('home-continue').click();
-  await expect(page.getByTestId('timeline-time')).toContainText('22 ms / 100 ms');
+  await expect(page.getByTestId('timeline-time')).toContainText('1.10 s / 5.00 s');
   await expect(page.getByTestId('step-detail')).toBeVisible();
 });
