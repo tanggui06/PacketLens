@@ -1,6 +1,6 @@
 # PacketLens 测试记录
 
-> 当前阶段：P1 三项实现完成；待人工无障碍审计签字
+> 当前阶段：P1 三项完成并验收，发布 v1.1.0；待部署
 > 日期：2026-12-08
 > 环境：Node.js 24.12.0 / npm / Chrome + Edge + Firefox + WebKit（Playwright）/ iOS Safari 真机
 
@@ -274,7 +274,7 @@
 - 入口 chunk 471.89 KB minified / 146.55 KB gzip；协议路由、协议数据与命令面板按需加载，无 500 KB 告警；`/protocol/dns` 首屏 JS 约 171.08 KB gzip。
 - 1280×800 下画布内检查器仍可能内部滚动；移动端已改为全屏层。
 - 390px 与 768px 拓扑使用分层紧凑布局；1024px 及以上保持桌面布局。移动端画布纵向变长，页面可正常纵向滚动。
-- axe 已扩展为 WCAG 2.2 A/AA 全量标签并启用 `target-size`，当前零违规；NVDA/VoiceOver、真实 200% 缩放等人工审计仍待签字，见 [docs/acceptance/p1-wcag-2.2-aa.md](../acceptance/p1-wcag-2.2-aa.md)。
+- axe 已扩展为 WCAG 2.2 A/AA 全量标签并启用 `target-size`，当前零违规；NVDA/VoiceOver、真实 200% 缩放等人工审计已于 2026-12-08 签字通过，见 [docs/acceptance/p1-wcag-2.2-aa.md](../acceptance/p1-wcag-2.2-aa.md)。
 - 性能数据来自本地 headless Chrome；FPS 53–58，目标设备有头浏览器仍需人工复测。
 - 搜索字段结果按“协议 + 字段名”去重，同一字段出现在多个包时只保留首个位置；需要逐包定位时仍使用数据包表格。
 - `vite-plugin-pwa` 带入的开发依赖有 4 个 moderate 级 glob/minimatch 告警；生产依赖 `npm audit --omit=dev` 为 0。

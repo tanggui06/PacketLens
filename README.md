@@ -2,7 +2,7 @@
 
 PacketLens 是一个交互式网络协议可视化实验室，用拓扑、时序、时间轴和数据包检查器展示协议的工作过程。
 
-当前处于 **首期与 P1 实现完成、待人工无障碍签字与部署**：C0–C5 已完成，P0 验收矩阵已签字；Chrome/Edge/Firefox/WebKit 矩阵与 iOS Safari 真机冒烟通过。部署目标为阿里云 ECS + Nginx，见 [docs/deployment.md](docs/deployment.md)。
+当前处于 **P1 已验收、待部署**：C0–C5 与 P1 三项已完成，P0 验收矩阵与 WCAG 2.2 AA 人工审计均已签字；Chrome/Edge/Firefox/WebKit 矩阵与 iOS Safari 真机冒烟通过。部署目标为阿里云 ECS + Nginx，见 [docs/deployment.md](docs/deployment.md)。
 
 ## 环境
 
@@ -142,7 +142,7 @@ C2 六协议均已完成，五份复核记录已于 2026-12-08 通过人工签�
 
 ## P1 优化与扩展
 
-- **WCAG 2.2 AA**：axe 扩展为 WCAG 2.2 A/AA 并启用 `target-size`，当前零违规；新增路由标题/焦点、快捷键开关、tab 键盘行为、对话框栈与 SVG 描述。人工读屏与 200% 缩放待签字，见 [docs/acceptance/p1-wcag-2.2-aa.md](docs/acceptance/p1-wcag-2.2-aa.md)。
+- **WCAG 2.2 AA**：axe 扩展为 WCAG 2.2 A/AA 并启用 `target-size`，当前零违规；新增路由标题/焦点、快捷键开关、tab 键盘行为、对话框栈与 SVG 描述。人工读屏与 200% 缩放已签字，见 [docs/acceptance/p1-wcag-2.2-aa.md](docs/acceptance/p1-wcag-2.2-aa.md)。
 - **移动拓扑**：≤1023px 使用分层紧凑布局，四节点协议纵向排列，DNS 四角色 2×2；标签接近 1:1，桌面布局不变。
 - **拆包**：路由与命令面板按需加载，首页使用轻量协议清单；入口 471.89 KB minified / 146.55 KB gzip，`/protocol/dns` 首屏约 171.08 KB gzip，无 500 KB 告警。
 - **验证**：28 个单元测试文件 / 97 用例、38 条 E2E、离线搜索、四浏览器矩阵通过。
