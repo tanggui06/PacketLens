@@ -4,6 +4,8 @@ import { DNS_PROTOCOL } from '../src/data/dns/index';
 import { validateDnsGolden } from '../src/data/dns/golden';
 import { TCP_PROTOCOL } from '../src/data/tcp/index';
 import { validateTcpGolden } from '../src/data/tcp/golden';
+import { TLS_PROTOCOL } from '../src/data/tls/index';
+import { validateTlsGolden } from '../src/data/tls/golden';
 import { PROTOCOLS } from '../src/data/registry';
 import { ProtocolDefinitionSchema } from '../src/domain/schemas/protocol';
 import { collectTranslationKeys, validateProtocol } from '../src/domain/validate';
@@ -57,6 +59,10 @@ if (PROTOCOLS.includes(DNS_PROTOCOL)) {
 
 if (PROTOCOLS.includes(TCP_PROTOCOL)) {
   issues.push(...validateTcpGolden(TCP_PROTOCOL));
+}
+
+if (PROTOCOLS.includes(TLS_PROTOCOL)) {
+  issues.push(...validateTlsGolden(TLS_PROTOCOL));
 }
 
 if (issues.length > 0) {

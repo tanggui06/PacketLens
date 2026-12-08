@@ -1,7 +1,7 @@
 # PacketLens 测试记录
 
-> 当前阶段：C2 协议内容开发（TCP 完成）
-> 日期：2026-12-07
+> 当前阶段：C2 协议内容开发（TCP、TLS 完成）
+> 日期：2026-12-08
 > 环境：Node.js 24.12.0 / npm / Chrome（Playwright `channel: "chrome"`）
 
 ## 1. 自动化结果
@@ -10,10 +10,10 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 11 个测试文件，42 个测试通过 |
-| `npm run validate:data` | 2 个协议、274 个 zh key、274 个 en key；结构、golden fixtures、校验和通过 |
-| `npm run test:e2e` | 7 条通过：DNS/TCP 闭环 + 1920/1280/768/390/360 布局（Chrome） |
-| `npm run build` | 通过；JS gzip 148.36 KB |
+| `npm run test` | 12 个测试文件，46 个测试通过 |
+| `npm run validate:data` | 3 个协议、351 个 zh key、351 个 en key；结构、golden fixtures、校验和通过 |
+| `npm run test:e2e` | 8 条通过：DNS/TCP/TLS 闭环 + 1920/1280/768/390/360 布局（Chrome） |
+| `npm run build` | 通过；JS gzip 152.62 KB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -47,6 +47,17 @@
 - 检查器默认打开最后一个含字段的层（TCP），不会一打开就停在 opaque 应用负载。
 - 步骤联动、拓扑方向、表格当前行自动定位沿用 C1.5 行为。
 
+## 2.2 C2 TLS 覆盖
+
+- `/protocol/tls` 场景：客户端 → 路由器 → 互联网 → HTTPS 服务器。
+- 6 个步骤、6 个数据包：ClientHello、ServerHello、加密握手、客户端 Finished、加密应用数据、close_notify。
+- 层结构：Ethernet II / IPv4 / TCP / TLS Record / Handshake 或 Encrypted payload。
+- ClientHello：random、session ID、TLS_AES_128_GCM_SHA256、SNI、supported_versions、signature_algorithms、x25519 key share、ALPN h2。
+- ServerHello：TLS 1.3、cipher suite、x25519 key share、session ID echo。
+- 加密记录：外层 content type 23，负载 `opaque: true` 且无字段；不伪造 Certificate/Finished 明文。
+- 3 组 golden fixtures：ClientHello、ServerHello、加密握手记录；断言 record/handshake 长度与 TCP checksum。
+- 检查器默认打开 Handshake/TLS Record 含字段层，加密 payload 单独作为 opaque 层展示。
+
 ## 3. E2E 场景
 
 `tests/e2e/dns.spec.ts`：
@@ -64,6 +75,14 @@
 3. 跳到第 5 步（80 ms），确认 4 个可见包。
 4. 点击数据包，检查器默认 TCP 层；查看 Seq 字段详情。
 5. 刷新后恢复到上一记录步骤（60 ms）。
+
+`tests/e2e/tls.spec.ts`：
+
+1. 打开 `/protocol/tls`，确认标题、6 个步骤、初始无数据包。
+2. 播放到 120 ms，确认 6 个数据包和“已完成”。
+3. 跳到第 4 步（60 ms），确认 3 个可见包。
+4. 打开 ClientHello，确认默认 Handshake 层与 SNI 字段。
+5. 打开加密握手包，确认 TLS Record 层和 opaque Encrypted handshake 层无字段。
 
 `tests/e2e/layout.spec.ts`：
 

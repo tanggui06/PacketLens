@@ -5,7 +5,9 @@ import { validateProtocol } from '../../src/domain/validate';
 
 describe('TCP data', () => {
   it('is registered and passes structural invariants', () => {
-    expect(PROTOCOLS.map((protocol) => protocol.id)).toEqual(['dns', 'tcp']);
+    expect(PROTOCOLS.map((protocol) => protocol.id)).toEqual(
+      expect.arrayContaining(['dns', 'tcp']),
+    );
     expect(validateProtocol(TCP_PROTOCOL)).toEqual([]);
   });
 

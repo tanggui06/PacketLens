@@ -39,6 +39,7 @@ export interface TcpPacketInput {
   urgentPointer?: number;
   mss?: number;
   payload?: number[];
+  protocolLabel?: string;
 }
 
 function u16(value: number): number[] {
@@ -629,7 +630,7 @@ export function buildTcpPacket(input: TcpPacketInput): Packet {
     routeNodeIds: input.routeNodeIds,
     sendMs: input.sendMs,
     arriveMs: input.arriveMs,
-    protocolLabel: 'TCP',
+    protocolLabel: input.protocolLabel ?? 'TCP',
     infoKey: input.infoKey,
     bytes,
     layers,

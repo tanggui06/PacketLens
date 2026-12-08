@@ -440,6 +440,92 @@
         "name": "MSS",
         "description": "Maximum segment size; 1460 bytes in this example."
       }
+    },
+    "tls": {
+      "contentType": {
+        "name": "Content type",
+        "description": "TLS record content type; 22 is handshake, 23 is application_data."
+      },
+      "recordVersion": {
+        "name": "Record version",
+        "description": "TLS record legacy_version; TLS 1.3 uses 0x0303."
+      },
+      "recordLength": {
+        "name": "Record length",
+        "description": "Length of the TLS record payload."
+      },
+      "handshakeType": {
+        "name": "Handshake type",
+        "description": "Handshake message type; 1 is ClientHello, 2 is ServerHello."
+      },
+      "handshakeLength": {
+        "name": "Handshake length",
+        "description": "Handshake body length in bytes."
+      },
+      "legacyVersion": {
+        "name": "legacy_version",
+        "description": "Compatibility version; TLS 1.3 uses 0x0303."
+      },
+      "random": {
+        "name": "Random",
+        "description": "32-byte random value used in key derivation."
+      },
+      "sessionIdLength": {
+        "name": "Session ID length",
+        "description": "Compatibility session ID length for TLS 1.3 middleboxes."
+      },
+      "sessionId": {
+        "name": "Session ID",
+        "description": "Compatibility session ID for TLS 1.3 middleboxes."
+      },
+      "cipherSuitesLength": {
+        "name": "Cipher suites length",
+        "description": "Byte length of the cipher suite list."
+      },
+      "cipherSuites": {
+        "name": "Cipher suites",
+        "description": "Cipher suites supported by the client."
+      },
+      "compressionLength": {
+        "name": "Compression length",
+        "description": "Compression method list length; TLS 1.3 uses null only."
+      },
+      "compressionMethods": {
+        "name": "Compression methods",
+        "description": "Compression methods; 0 means null."
+      },
+      "extensionsLength": {
+        "name": "Extensions length",
+        "description": "Total length of the extension block."
+      },
+      "serverName": {
+        "name": "Server name",
+        "description": "Server name carried in the SNI extension."
+      },
+      "supportedVersions": {
+        "name": "Supported versions",
+        "description": "Supported TLS versions."
+      },
+      "signatureAlgorithms": {
+        "name": "Signature algorithms",
+        "description": "Signature algorithms supported by the client."
+      },
+      "keyShare": {
+        "name": "Key share",
+        "description": "TLS 1.3 key_share extension; x25519 in this example."
+      },
+      "alpn": {
+        "name": "ALPN",
+        "description": "Application-Layer Protocol Negotiation; h2 in this example."
+      },
+      "cipherSuite": {
+        "name": "Cipher suite",
+        "description": "Cipher suite selected by the server."
+      },
+      "compressionMethod": {
+        "name": "Compression method",
+        "description": "Compression method selected by the server; null in TLS 1.3."
+      }
     }
   },
   "tcp": {
@@ -540,6 +626,83 @@
       },
       "9": {
         "info": "ACK: client acknowledges server FIN"
+      }
+    }
+  },
+  "tls": {
+    "name": "TLS",
+    "summary": "Transport Layer Security: an encrypted channel over TCP; TLS 1.3 uses a 1-RTT handshake.",
+    "fact": {
+      "rfc": {
+        "label": "Spec"
+      },
+      "transport": {
+        "label": "Transport"
+      },
+      "cipher": {
+        "label": "Cipher"
+      },
+      "scenario": {
+        "label": "Scenario",
+        "value": "TLS 1.3 handshake, encrypted application data, close_notify"
+      }
+    },
+    "node": {
+      "client": "Client",
+      "router": "Router",
+      "internet": "Internet",
+      "server": "HTTPS server"
+    },
+    "step": {
+      "clientHello": {
+        "title": "ClientHello",
+        "subtitle": "Client → server",
+        "description": "The client sends a ClientHello with random, session ID, cipher suites, SNI, supported TLS versions, signature algorithms, an x25519 key share, and ALPN h2."
+      },
+      "serverHello": {
+        "title": "ServerHello",
+        "subtitle": "Server → client",
+        "description": "The server selects TLS 1.3 and TLS_AES_128_GCM_SHA256 and returns its random, session ID, and x25519 key share."
+      },
+      "encrypted": {
+        "title": "Encrypted handshake",
+        "subtitle": "Server → client",
+        "description": "EncryptedExtensions, Certificate, CertificateVerify, and Finished travel in encrypted records. This page shows ciphertext only and does not fabricate certificate plaintext."
+      },
+      "finished": {
+        "title": "Client Finished",
+        "subtitle": "Client → server",
+        "description": "The client verifies the server handshake and sends its Finished. The handshake completes and application data can flow."
+      },
+      "application": {
+        "title": "Application data",
+        "subtitle": "Server → client",
+        "description": "The outer TLS record type is application_data and the inner plaintext is AEAD-encrypted. This example marks the payload opaque."
+      },
+      "close": {
+        "title": "close_notify",
+        "subtitle": "Client → server",
+        "description": "In TLS 1.3 close_notify is an encrypted alert and still uses the application_data outer type. The payload remains opaque."
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "ClientHello: TLS 1.3, SNI, key share, ALPN"
+      },
+      "2": {
+        "info": "ServerHello: TLS 1.3 and AES-128-GCM selected"
+      },
+      "3": {
+        "info": "Encrypted handshake record (opaque)"
+      },
+      "4": {
+        "info": "Client Finished (opaque)"
+      },
+      "5": {
+        "info": "Encrypted application data (opaque)"
+      },
+      "6": {
+        "info": "close_notify encrypted alert (opaque)"
       }
     }
   }
