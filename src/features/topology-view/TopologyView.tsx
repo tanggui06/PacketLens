@@ -1,7 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DeviceType, Packet, ProtocolDefinition, SceneNode, Step } from '../../domain/types';
+import { deriveTopologyLayout } from '../../engines/topology/layout';
 import { deviceAssetSrc } from '../../lib/deviceAssets';
+import { useMediaQuery } from '../../lib/useMediaQuery';
 import styles from './TopologyView.module.css';
 
 interface InFlightPacket {
@@ -26,6 +28,20 @@ interface LinkArrowsProps {
   backwardActive: boolean;
 }
 
+function nodeBounds(node: SceneNode) {
+  if (node.deviceType === 'client') {
+    return { left: -40, right: 40, top: -64, bottom: 16 };
+  }
+  return { left: -36, right: 36, top: -66, bottom: 6 };
+}
+
+function exitDistance(node: SceneNode, ux: number, uy: number): number {
+  const bounds = nodeBounds(node);
+  const horizontal = ux === 0 ? Infinity : (ux > 0 ? bounds.right : -bounds.left) / Math.abs(ux);
+  const vertical = uy === 0 ? Infinity : (uy > 0 ? bounds.bottom : -bounds.top) / Math.abs(uy);
+  return Math.min(horizontal, vertical);
+}
+
 function arrowPoints(x: number, y: number, ux: number, uy: number) {
   const size = 5;
   const px = -uy * size * 0.65;
@@ -44,23 +60,24 @@ function LinkArrows({ from, to, kind, forwardActive, backwardActive }: LinkArrow
   const offsetX = -uy * 7;
   const offsetY = ux * 7;
   const trim = 5;
-  const nodeGap = 34;
+  const startGap = exitDistance(from, ux, uy) + 4;
+  const endGap = exitDistance(to, -ux, -uy) + 4;
 
   const forwardStart = {
-    x: from.position.x + ux * nodeGap + offsetX,
-    y: from.position.y + uy * nodeGap + offsetY,
+    x: from.position.x + ux * startGap + offsetX,
+    y: from.position.y + uy * startGap + offsetY,
   };
   const forwardEnd = {
-    x: to.position.x - ux * nodeGap + offsetX,
-    y: to.position.y - uy * nodeGap + offsetY,
+    x: to.position.x - ux * endGap + offsetX,
+    y: to.position.y - uy * endGap + offsetY,
   };
   const backwardStart = {
-    x: to.position.x - ux * nodeGap - offsetX,
-    y: to.position.y - uy * nodeGap - offsetY,
+    x: to.position.x - ux * endGap - offsetX,
+    y: to.position.y - uy * endGap - offsetY,
   };
   const backwardEnd = {
-    x: from.position.x + ux * nodeGap - offsetX,
-    y: from.position.y + uy * nodeGap - offsetY,
+    x: from.position.x + ux * startGap - offsetX,
+    y: from.position.y + uy * startGap - offsetY,
   };
 
   const baseLineClass =
@@ -189,7 +206,12 @@ export function TopologyView({
   timeMs,
 }: TopologyViewProps) {
   const { t } = useTranslation();
-  const nodes = new Map(protocol.scene.nodes.map((node) => [node.id, node]));
+  const compact = useMediaQuery('(max-width: 1023px)');
+  const layout = useMemo(
+    () => deriveTopologyLayout(protocol.scene, compact ? 'compact' : 'desktop'),
+    [protocol.scene, compact],
+  );
+  const nodes = useMemo(() => new Map(layout.nodes.map((node) => [node.id, node])), [layout.nodes]);
   const rawId = useId();
   const id = rawId.replace(/:/g, '');
   const gridId = `grid-${id}`;
@@ -268,11 +290,13 @@ export function TopologyView({
       data-testid="topology-view"
     >
       <svg
-        className={styles.canvas}
-        viewBox="0 0 660 400"
+        className={compact ? `${styles.canvas} ${styles.compactCanvas}` : styles.canvas}
+        viewBox={`0 0 ${layout.viewBox.width} ${layout.viewBox.height}`}
         role="img"
         aria-label={t('topology.title')}
         aria-describedby={descriptionId}
+        data-layout={layout.mode}
+        data-testid="topology-svg"
       >
         <title>{t('topology.title')}</title>
         <desc id={descriptionId}>
@@ -298,8 +322,17 @@ export function TopologyView({
           </radialGradient>
         </defs>
 
-        <rect width="660" height="400" fill={`url(#${gridId})`} />
-        <rect width="660" height="400" fill={`url(#${fadeId})`} pointerEvents="none" />
+        <rect
+          width={layout.viewBox.width}
+          height={layout.viewBox.height}
+          fill={`url(#${gridId})`}
+        />
+        <rect
+          width={layout.viewBox.width}
+          height={layout.viewBox.height}
+          fill={`url(#${fadeId})`}
+          pointerEvents="none"
+        />
 
         {protocol.scene.links.map((link) => {
           const from = nodes.get(link.fromNodeId);
@@ -337,7 +370,7 @@ export function TopologyView({
           );
         })}
 
-        {protocol.scene.nodes.map((node) => {
+        {layout.nodes.map((node) => {
           const state: NodeVisualState | undefined = !hasFocus
             ? undefined
             : node.id === badgeSourceId
