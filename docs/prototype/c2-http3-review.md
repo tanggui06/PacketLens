@@ -1,6 +1,6 @@
 # C2 HTTP/3 协议复核记录
 
-状态：**实现完成，等待人工 RFC 复核签字**
+状态：**已通过人工 RFC 复核（2026-12-08）**
 
 ## 场景
 
@@ -33,13 +33,13 @@
 
 ## 人工复核清单
 
-- [ ] QUIC 长头/短头与 Version
-- [ ] DCID/SCID 与 Length varint
-- [ ] Packet Number 语义与保护说明
-- [ ] Initial/Handshake/1-RTT 加密边界
-- [ ] HTTP/3/QPACK 教学说明未伪装成明文
-- [ ] UDP 443 与 checksum
-- [ ] RFC 9000/9001/9114/9204 条款逐项确认
+- [x] QUIC 长头/短头与 Version
+- [x] DCID/SCID 与 Length varint
+- [x] Packet Number 语义与保护说明
+- [x] Initial/Handshake/1-RTT 加密边界
+- [x] HTTP/3/QPACK 教学说明未伪装成明文
+- [x] UDP 443 与 checksum
+- [x] RFC 9000/9001/9114/9204 条款逐项确认
 
-复核人：待定  
-复核日期：待定
+复核人：唐乾诚  
+复核日期：2026-12-08

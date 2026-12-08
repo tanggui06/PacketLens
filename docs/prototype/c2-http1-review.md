@@ -1,6 +1,6 @@
 # C2 HTTP/1.1 协议复核记录
 
-状态：**实现完成，等待人工 RFC 复核签字**
+状态：**已通过人工 RFC 复核（2026-12-08）**
 
 ## 场景
 
@@ -37,12 +37,12 @@
 
 ## 人工复核清单
 
-- [ ] 请求行、状态行与 CRLF 分帧
-- [ ] Host/Accept/User-Agent/Connection 语义
-- [ ] Content-Length 与正文长度一致
-- [ ] Connection: close 与 FIN/ACK 关闭顺序
-- [ ] 未使用 Transfer-Encoding 或伪造压缩正文
-- [ ] RFC 9110 / RFC 9112 条款逐项确认
+- [x] 请求行、状态行与 CRLF 分帧
+- [x] Host/Accept/User-Agent/Connection 语义
+- [x] Content-Length 与正文长度一致
+- [x] Connection: close 与 FIN/ACK 关闭顺序
+- [x] 未使用 Transfer-Encoding 或伪造压缩正文
+- [x] RFC 9110 / RFC 9112 条款逐项确认
 
-复核人：待定  
-复核日期：待定
+复核人：唐乾诚  
+复核日期：2026-12-08

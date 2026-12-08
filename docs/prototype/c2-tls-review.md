@@ -1,6 +1,6 @@
 # C2 TLS 协议复核记录
 
-状态：**实现完成，等待人工 RFC 复核签字**
+状态：**已通过人工 RFC 复核（2026-12-08）**
 
 ## 场景
 
@@ -35,12 +35,12 @@
 
 ## 人工复核清单
 
-- [ ] TLS 1.3 1-RTT 握手顺序
-- [ ] ClientHello / ServerHello 字段与长度
-- [ ] SNI、supported_versions、key_share、ALPN
-- [ ] 加密边界与 opaque 负载
-- [ ] close_notify 加密告警语义
-- [ ] RFC 8446 条款逐项确认
+- [x] TLS 1.3 1-RTT 握手顺序
+- [x] ClientHello / ServerHello 字段与长度
+- [x] SNI、supported_versions、key_share、ALPN
+- [x] 加密边界与 opaque 负载
+- [x] close_notify 加密告警语义
+- [x] RFC 8446 条款逐项确认
 
-复核人：待定  
-复核日期：待定
+复核人：唐乾诚  
+复核日期：2026-12-08

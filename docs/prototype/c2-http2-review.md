@@ -1,6 +1,6 @@
 # C2 HTTP/2 协议复核记录
 
-状态：**实现完成，等待人工 RFC 复核签字**
+状态：**已通过人工 RFC 复核（2026-12-08）**
 
 ## 场景
 
@@ -29,13 +29,13 @@
 
 ## 人工复核清单
 
-- [ ] 连接前言与 SETTINGS 交换
-- [ ] 帧头 Length/Type/Flags/Stream ID
-- [ ] 流 1 与流 3 的并发/交错顺序
-- [ ] HEADERS/DATA flags 与 END_STREAM 语义
-- [ ] HPACK opaque 边界，未伪造解码明文
-- [ ] WINDOW_UPDATE/GOAWAY 语义
-- [ ] RFC 9113 / RFC 7541 条款逐项确认
+- [x] 连接前言与 SETTINGS 交换
+- [x] 帧头 Length/Type/Flags/Stream ID
+- [x] 流 1 与流 3 的并发/交错顺序
+- [x] HEADERS/DATA flags 与 END_STREAM 语义
+- [x] HPACK opaque 边界，未伪造解码明文
+- [x] WINDOW_UPDATE/GOAWAY 语义
+- [x] RFC 9113 / RFC 7541 条款逐项确认
 
-复核人：待定  
-复核日期：待定
+复核人：唐乾诚  
+复核日期：2026-12-08
