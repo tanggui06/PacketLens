@@ -10,7 +10,11 @@
   "home": {
     "heading": "看见协议如何工作",
     "summary": "选择一个协议，观察数据包、时序和封装结构。",
-    "start": "打开 DNS 示例"
+    "start": "打开 DNS 示例",
+    "progressTitle": "学习进度",
+    "completedSummary": "已完成 {{completed}} / {{total}} 个协议",
+    "inProgress": "{{count}} 个进行中",
+    "continue": "继续学习"
   },
   "protocol": {
     "heading": "协议工作台",
@@ -24,7 +28,8 @@
   "catalog": {
     "title": "互联网协议",
     "open": "目录",
-    "close": "关闭目录"
+    "close": "关闭目录",
+    "toggle": "显示或隐藏目录"
   },
   "workspace": {
     "steps": "步骤",
@@ -45,6 +50,34 @@
       "directionBoth": "{{from}} ↔ {{to}}",
       "directionOneWay": "{{from}} → {{to}}"
     }
+  },
+  "shortcuts": {
+    "open": "键盘快捷键",
+    "title": "键盘快捷键",
+    "close": "关闭快捷键帮助",
+    "playPause": "播放 / 暂停",
+    "packet": "上一包 / 下一包",
+    "singleStep": "单步前进",
+    "step": "跳到第 1–9 步",
+    "catalog": "折叠 / 展开目录",
+    "focus": "进入 / 退出专注模式",
+    "search": "打开搜索",
+    "help": "打开快捷键帮助",
+    "hint": "在输入框中输入时快捷键不会触发。"
+  },
+  "focus": {
+    "enter": "专注",
+    "exit": "退出专注"
+  },
+  "search": {
+    "open": "搜索",
+    "placeholder": "搜索协议、步骤或字段…",
+    "protocols": "协议",
+    "steps": "步骤",
+    "fields": "字段",
+    "empty": "没有匹配结果",
+    "hint": "↑↓ 选择 · Enter 打开 · Esc 关闭",
+    "shortcut": "Ctrl K"
   },
   "preferences": {
     "language": "语言",

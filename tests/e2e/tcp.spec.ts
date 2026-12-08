@@ -28,6 +28,6 @@ test('TCP vertical slice: handshake, data, teardown, and inspection', async ({ p
   await expect(page.getByTestId('field-detail')).toContainText('bitOffset');
 
   await page.reload();
-  await expect(page.getByTestId('timeline-time')).toContainText('60 ms / 180 ms');
-  await expect(page.getByTestId('step-button').nth(3)).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByTestId('timeline-time')).toContainText('80 ms / 180 ms');
+  await expect(page.getByTestId('step-button').nth(4)).toHaveAttribute('aria-current', 'step');
 });

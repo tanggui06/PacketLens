@@ -1,6 +1,6 @@
 # PacketLens 测试记录
 
-> 当前阶段：C3 主题、双语、响应式与 PWA 离线完成
+> 当前阶段：C4 深链接、快捷键、搜索、专注模式与进度汇总完成
 > 日期：2026-12-08
 > 环境：Node.js 24.12.0 / npm / Chrome（Playwright `channel: "chrome"`）
 
@@ -10,11 +10,11 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 17 个测试文件，67 个测试通过 |
-| `npm run validate:data` | 6 个协议、525 个 zh key、525 个 en key；结构、golden fixtures、校验和通过 |
-| `npm run test:e2e` | 16 条通过：六协议闭环、主题/语言、进度、移动端抽屉/全屏检查器、1920/1280/768/390/360 布局（Chrome） |
+| `npm run test` | 20 个测试文件，80 个测试通过 |
+| `npm run validate:data` | 6 个协议、559 个 zh key、559 个 en key；结构、golden fixtures、校验和通过 |
+| `npm run test:e2e` | 20 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、1920/1280/768/390/360 布局（Chrome） |
 | `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
-| `npm run build` | 通过；JS gzip 165.45 KB；PWA 预缓存 47 项 / 1067 KiB |
+| `npm run build` | 通过；JS gzip 170.16 KB；CSS gzip 6.53 KB；PWA 预缓存 47 项 / 1089 KiB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -103,6 +103,17 @@
 
 截图：[浅色 1280](prototype/screenshots/c3-light-1280.png)、[深色 1280](prototype/screenshots/c3-dark-1280.png)、[英文深色 1280](prototype/screenshots/c3-en-dark-1280.png)、[移动端抽屉 390](prototype/screenshots/c3-mobile-drawer-390.png)、[移动端全屏检查器 390](prototype/screenshots/c3-mobile-inspector-390.png)。
 
+## 2.7 C4 覆盖
+
+- 深链接：`/protocol/:id/step/:index` + 可选 `?view=sequence`；步骤、概览、视图切换同步 URL；无效步骤回退概览；深链接只标记目标步骤。
+- 快捷键：Space、←/→、S、1–9、L、F、Ctrl/Cmd+K、?；输入框、按钮和链接聚焦时忽略；帮助面板列出全部快捷键。
+- 命令面板：协议、步骤、字段三类结果；中英文关键词；上下键选择、Enter 打开、Esc 关闭；字段结果携带 `packet` 与 `field` 参数，直接打开检查器并选中字段。
+- 专注模式：隐藏目录与右栏，保留画布、时间轴和数据包表格；`F` 或顶栏按钮切换。
+- 目录折叠：`sidebarOpen` 持久化；桌面/平板隐藏目录列，移动端 `L` 切换抽屉。
+- 进度汇总：首页显示已完成/进行中协议数，继续学习链接指向上次协议的步骤深链接。
+
+截图：[命令面板 1280](prototype/screenshots/c4-search-1280.png)、[快捷键帮助 1280](prototype/screenshots/c4-shortcuts-1280.png)、[专注模式 1280](prototype/screenshots/c4-focus-1280.png)、[目录折叠 1280](prototype/screenshots/c4-sidebar-collapsed-1280.png)、[首页进度 1280](prototype/screenshots/c4-home-progress-1280.png)、[移动端搜索 390](prototype/screenshots/c4-mobile-search-390.png)。
+
 ## 3. E2E 场景
 
 `tests/e2e/dns.spec.ts`：
@@ -119,7 +130,7 @@
 2. 播放到 180 ms，确认 9 个数据包和“已完成”。
 3. 跳到第 5 步（80 ms），确认 4 个可见包。
 4. 点击数据包，检查器默认 TCP 层；查看 Seq 字段详情。
-5. 刷新后恢复到上一记录步骤（60 ms）。
+5. 刷新后按深链接步骤恢复（80 ms）。
 
 `tests/e2e/tls.spec.ts`：
 
@@ -167,6 +178,30 @@
 1. 点击第 4 步，确认只标记 1 个 seen；刷新后保持；重置清空。
 2. 连续单步越过 4 个步骤，确认 92 ms 时为 4/5 且未完成；播放到 100 ms 后完成。
 
+`tests/e2e/deeplink.spec.ts`：
+
+1. 直接打开 `/protocol/dns/step/3?view=sequence`，确认步骤、时序视图和时间。
+2. 返回概览、点击步骤，确认 URL 同步；刷新保持深链接。
+3. 无效步骤回退到协议概览。
+
+`tests/e2e/search.spec.ts`：
+
+1. Ctrl+K 打开命令面板，搜索 `tls` 并跳转。
+2. 搜索步骤 `根服务器`，跳转到 `/protocol/dns/step/2`。
+3. 搜索字段 `事务 ID`，确认检查器打开并选中该字段。
+4. Esc 关闭面板。
+
+`tests/e2e/shortcuts.spec.ts`：
+
+1. `?` 与顶栏按钮打开/关闭快捷键帮助。
+2. Space 播放、←/→ 切换数据包、数字键跳步骤。
+3. `L` 折叠目录并在刷新后保持；`F` 进入/退出专注模式。
+
+`tests/e2e/home.spec.ts`：
+
+1. 无进度时显示 DNS 入口。
+2. 打开步骤后返回首页，显示已完成/进行中数量与继续学习链接；点击后回到对应步骤。
+
 `tests/e2e/layout.spec.ts`：
 
 - 1920/1280/768/390/360 下断言 `scrollWidth <= clientWidth`。
@@ -183,9 +218,10 @@
 ## 4. 已知限制
 
 - E2E 主套件只跑本机 Chrome；Chromium/Firefox/WebKit 矩阵属于 C5。
-- 主 JS chunk 约 558 KB / gzip 165 KB，构建仍有 500 KB 提示；C5 做路由/协议数据拆包。
+- 主 JS chunk 约 574 KB / gzip 170 KB，构建仍有 500 KB 提示；C5 做路由/协议数据拆包。
 - 1280×800 下画布内检查器仍可能内部滚动；移动端已改为全屏层。
 - 390px 拓扑仍为整体缩放，节点标签偏小；移动端重排与视觉细化归 C5。
-- 完整 WCAG/axe、性能实测、目标浏览器矩阵属于 C5；C3 已覆盖基础焦点陷阱、Esc、滚动锁。
+- 完整 WCAG/axe、性能实测、目标浏览器矩阵属于 C5；C3/C4 已覆盖基础焦点陷阱、Esc、滚动锁、快捷键与搜索。
+- 搜索字段结果按“协议 + 字段名”去重，同一字段出现在多个包时只保留首个位置；需要逐包定位时仍使用数据包表格。
 - `vite-plugin-pwa` 带入的开发依赖有 4 个 moderate 级 glob/minimatch 告警；生产依赖 `npm audit --omit=dev` 为 0。
 - 设备素材来自用户提供的参考图；PWA 图标为本项目自绘。来源与授权记录见 `CREDITS.md`。

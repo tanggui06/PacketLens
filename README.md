@@ -2,7 +2,7 @@
 
 PacketLens 是一个交互式网络协议可视化实验室，用拓扑、时序、时间轴和数据包检查器展示协议的工作过程。
 
-当前处于 **C3 完成**：六协议内容已通过 RFC 复核并合入 `main`；主题、zh/en、移动端抽屉/全屏检查器、进度持久化与 PWA 离线均已接入。下一步是 C4/C5。
+当前处于 **C4 完成**：六协议内容、主题/双语、响应式、PWA 离线已完成；深链接、快捷键、命令面板搜索、专注模式、目录折叠与进度汇总均已接入。下一步是 C5 质量收口。
 
 ## 环境
 
@@ -19,7 +19,7 @@ npm run typecheck     # tsc --noEmit
 npm run lint          # ESLint
 npm run test          # Vitest 单元/组件测试
 npm run validate:data # 六协议数据、golden fixtures 与 i18n key 校验
-npm run test:e2e      # Playwright 六协议、偏好、移动端、进度与布局
+npm run test:e2e      # Playwright 六协议、偏好、进度、深链接、搜索、快捷键、移动端与布局
 npm run test:e2e:offline # 生产预览 + Service Worker 断网重载
 npm run build         # 类型检查 + 生产构建（含 PWA manifest/SW）
 ```
@@ -55,7 +55,7 @@ npm run build         # 类型检查 + 生产构建（含 PWA manifest/SW）
 - 步骤切换驱动拓扑路径和节点状态；数据包表格标记当前步骤行，当前包自动滚入可视区。
 - 设备图形直接使用用户提供的矢量与位图素材（`public/devices/`）。
 - 暖纸 + 深海蓝令牌；链路/网格改为蓝色体系；深浅对比度测试。
-- 当前 67 个单元/组件测试、16 条 E2E + 1 条离线 E2E；六协议 golden fixtures 与 i18n key parity 通过。
+- 当前 80 个单元/组件测试、20 条 E2E + 1 条离线 E2E；六协议 golden fixtures 与 i18n key parity 通过。
 
 ## C2 进度
 
@@ -117,6 +117,17 @@ C2 六协议均已完成，五份复核记录已于 2026-12-08 通过人工签�
 - **PWA 离线**：`vite-plugin-pwa` + Workbox；manifest、自有图标、预缓存 47 项；断网重载后 6 协议仍可打开并完成 DNS 闭环；顶栏显示离线状态。
 
 验证：`npm run test:e2e:offline` 使用生产构建 + preview，等待 Service Worker 接管后断网重载。
+
+## C4 进度
+
+- **深链接**：`/protocol/:id/step/:index` 可还原协议、步骤和网络/时序视图；步骤点击、概览返回与视图切换同步 URL；无效步骤回退概览。
+- **快捷键**：Space、←/→、S、1–9、L、F、Ctrl/Cmd+K、?；输入框聚焦时忽略；`?` 或顶栏按钮打开快捷键帮助面板。
+- **命令面板搜索**：Ctrl/Cmd+K 打开；搜索协议、步骤和字段，支持中英文与键盘上下选择；字段结果可直接打开对应数据包并选中字段。
+- **专注模式**：隐藏目录与右栏，保留时间轴和数据包表格；`F` 或顶栏按钮进入/退出。
+- **目录折叠**：桌面/平板折叠目录并持久化到 `packetlens:preferences:v1`；移动端 `L` 切换抽屉。
+- **进度汇总**：首页显示已完成/进行中协议数，并可直接继续上次步骤。
+
+当前验证：`npm run test:e2e` 20 条，覆盖六协议、偏好、进度、深链接、搜索、快捷键、移动端和 5 个布局断点。
 
 ## 许可与第三方资产
 
