@@ -9,6 +9,7 @@ interface CatalogSidebarProps {
   currentStepId?: string;
   seenSteps: number[];
   onStepClick: (step: Step) => void;
+  onProtocolSelect?: () => void;
 }
 
 export function CatalogSidebar({
@@ -17,6 +18,7 @@ export function CatalogSidebar({
   currentStepId,
   seenSteps,
   onStepClick,
+  onProtocolSelect,
 }: CatalogSidebarProps) {
   const { t } = useTranslation();
 
@@ -32,6 +34,7 @@ export function CatalogSidebar({
                 to={`/protocol/${protocol.id}`}
                 className={active ? styles.activeProtocol : styles.protocol}
                 aria-current={active ? 'page' : undefined}
+                onClick={onProtocolSelect}
               >
                 <span className={styles.protocolName}>{t(protocol.nameKey)}</span>
                 <span className={styles.protocolGroup}>{protocol.group}</span>

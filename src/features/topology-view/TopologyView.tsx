@@ -261,10 +261,11 @@ export function TopologyView({
   const hasFocus = focusPackets.length > 0;
 
   return (
-    <section className={styles.section} aria-labelledby="topology-title">
-      <h2 id="topology-title" className={styles.title}>
-        {t('topology.title')}
-      </h2>
+    <section
+      className={styles.section}
+      aria-label={t('topology.title')}
+      data-testid="topology-view"
+    >
       <svg
         className={styles.canvas}
         viewBox="0 0 660 400"

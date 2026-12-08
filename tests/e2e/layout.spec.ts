@@ -101,7 +101,7 @@ for (const viewport of VIEWPORTS) {
     }
 
     await page.getByTestId('view-sequence').click();
-    await expect(page.getByText('时序图')).toBeVisible();
+    await expect(page.getByTestId('sequence-view')).toBeVisible();
     expect(await hasPageOverflow(page)).toBe(false);
     if (viewport.width >= 1280) {
       expect(await hasPageVerticalOverflow(page)).toBe(false);
@@ -109,7 +109,8 @@ for (const viewport of VIEWPORTS) {
 
     await page.getByTestId('step-button').nth(2).click();
     await page.getByTestId('packet-row').last().click();
-    await expect(page.getByTestId('inspector')).toBeVisible();
+    await expect(page.getByTestId('canvas-panel').getByTestId('inspector')).toBeVisible();
+    await expect(page.getByTestId('context-rail').getByTestId('inspector')).toHaveCount(0);
     expect(await hasPageOverflow(page)).toBe(false);
     if (viewport.width >= 1280) {
       expect(await hasPageVerticalOverflow(page)).toBe(false);

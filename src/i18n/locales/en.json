@@ -27,6 +27,7 @@
     "steps": "Steps",
     "stepDetail": "Step detail",
     "overview": "Protocol overview",
+    "backToOverview": "Overview",
     "contextRail": "Overview and steps",
     "packetFlow": "Packet flow",
     "views": "Views",

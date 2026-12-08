@@ -27,6 +27,7 @@
     "steps": "步骤",
     "stepDetail": "步骤详情",
     "overview": "协议概览",
+    "backToOverview": "概览",
     "contextRail": "协议概览与步骤",
     "packetFlow": "数据包流",
     "views": "视图",

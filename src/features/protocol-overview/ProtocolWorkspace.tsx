@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlaybackStore } from '../../app/store/playback';
 import { useProgressStore } from '../../app/store/progress';
@@ -16,6 +16,7 @@ import {
 } from '../../engines/playback/selectors';
 import { CatalogSidebar } from '../catalog/CatalogSidebar';
 import { EncapsulationBar } from '../encapsulation/EncapsulationBar';
+import { PacketInspector } from '../inspector/PacketInspector';
 import { PacketTable } from '../packet-table/PacketTable';
 import { SequenceView } from '../sequence-view/SequenceView';
 import { TimelineControls } from '../timeline/TimelineControls';
@@ -35,6 +36,13 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
   const { timeline } = protocol;
   const durationMs = timeline.durationMs;
   const [view, setView] = useState<'topology' | 'sequence'>('topology');
+  const [detailView, setDetailView] = useState<{
+    protocolId: string;
+    mode: 'overview' | 'step';
+  }>(() => ({ protocolId: protocol.id, mode: 'overview' }));
+  const detailMode = detailView.protocolId === protocol.id ? detailView.mode : 'overview';
+  const showOverview = () => setDetailView({ protocolId: protocol.id, mode: 'overview' });
+  const showStep = () => setDetailView({ protocolId: protocol.id, mode: 'step' });
 
   const virtualTimeMs = usePlaybackStore((state) => state.virtualTimeMs);
   const status = usePlaybackStore((state) => state.status);
@@ -65,16 +73,15 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
   const currentStep = getCurrentStep(timeline, virtualTimeMs);
   const revealedPackets = getRevealedPackets(timeline, virtualTimeMs);
   const currentPacket = getCurrentPacket(timeline, virtualTimeMs);
-  const inFlight = useMemo(
-    () =>
-      getInFlightPackets(timeline, virtualTimeMs).map((packet) => ({
-        packet,
-        progress: getPacketTravelProgress(packet, virtualTimeMs),
-      })),
-    [timeline, virtualTimeMs],
-  );
+  const inFlight = getInFlightPackets(timeline, virtualTimeMs).map((packet) => ({
+    packet,
+    progress: getPacketTravelProgress(packet, virtualTimeMs),
+  }));
   const previousArrival = getPreviousPacketArrival(timeline, virtualTimeMs);
   const nextArrival = getNextPacketArrival(timeline, virtualTimeMs);
+  const currentPacketIndex = currentPacket
+    ? revealedPackets.findIndex((packet) => packet.id === currentPacket.id)
+    : -1;
 
   const lastTimeRef = useRef(virtualTimeMs);
   const restoredRef = useRef<string | null>(null);
@@ -143,6 +150,13 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
     setActiveStep(step.id);
     markSeen(protocol.id, step.index);
     setLastStep(protocol.id, step.index);
+    showStep();
+    if (inspectorOpen) closeInspector();
+  };
+
+  const selectView = (next: 'topology' | 'sequence') => {
+    setView(next);
+    if (inspectorOpen) closeInspector();
   };
 
   const handlePacketClick = (packet: Packet) => {
@@ -211,7 +225,11 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
   };
 
   return (
-    <article className={styles.workspace} data-testid="protocol-workspace">
+    <article
+      className={styles.workspace}
+      data-testid="protocol-workspace"
+      data-inspector-open={inspectorOpen && currentPacket ? 'true' : undefined}
+    >
       <div className={styles.catalogArea}>
         <CatalogSidebar
           protocols={PROTOCOLS}
@@ -219,36 +237,45 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
           currentStepId={currentStep?.id}
           seenSteps={seenSteps}
           onStepClick={handleStepClick}
+          onProtocolSelect={showOverview}
         />
       </div>
 
       <section className={styles.canvasArea} data-testid="canvas-panel">
-        <div className={styles.viewTabs} role="tablist" aria-label={t('workspace.views')}>
-          <button
-            type="button"
-            role="tab"
-            id="workspace-view-network"
-            aria-selected={view === 'topology'}
-            aria-controls="workspace-view-panel"
-            className={view === 'topology' ? styles.activeViewTab : styles.viewTab}
-            data-testid="view-topology"
-            onClick={() => setView('topology')}
-          >
-            {t('topology.viewNetwork')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="workspace-view-sequence"
-            aria-selected={view === 'sequence'}
-            aria-controls="workspace-view-panel"
-            className={view === 'sequence' ? styles.activeViewTab : styles.viewTab}
-            data-testid="view-sequence"
-            onClick={() => setView('sequence')}
-          >
-            {t('topology.viewSequence')}
-          </button>
-        </div>
+        <header className={styles.canvasHeader}>
+          <div className={styles.protocolIdentity}>
+            <p className={styles.protocolGroup}>{protocol.group.toUpperCase()}</p>
+            <h1 className={styles.protocolTitle} data-testid="protocol-title">
+              {t(protocol.nameKey)}
+            </h1>
+          </div>
+          <div className={styles.viewTabs} role="tablist" aria-label={t('workspace.views')}>
+            <button
+              type="button"
+              role="tab"
+              id="workspace-view-network"
+              aria-selected={view === 'topology'}
+              aria-controls="workspace-view-panel"
+              className={view === 'topology' ? styles.activeViewTab : styles.viewTab}
+              data-testid="view-topology"
+              onClick={() => selectView('topology')}
+            >
+              {t('topology.viewNetwork')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="workspace-view-sequence"
+              aria-selected={view === 'sequence'}
+              aria-controls="workspace-view-panel"
+              className={view === 'sequence' ? styles.activeViewTab : styles.viewTab}
+              data-testid="view-sequence"
+              onClick={() => selectView('sequence')}
+            >
+              {t('topology.viewSequence')}
+            </button>
+          </div>
+        </header>
 
         <div
           id="workspace-view-panel"
@@ -258,7 +285,19 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
           }
           className={styles.canvasPanel}
         >
-          {view === 'topology' ? (
+          {inspectorOpen && currentPacket ? (
+            <div className={styles.inspectorPanel} data-testid="inspector-panel">
+              <PacketInspector
+                key={currentPacket.id}
+                packet={currentPacket}
+                canPrevious={currentPacketIndex > 0}
+                canNext={currentPacketIndex >= 0 && currentPacketIndex < revealedPackets.length - 1}
+                onClose={closeInspector}
+                onPrevious={handleInspectorPrevious}
+                onNext={handleInspectorNext}
+              />
+            </div>
+          ) : view === 'topology' ? (
             <TopologyView
               protocol={protocol}
               inFlight={inFlight}
@@ -284,12 +323,8 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
           seenSteps={seenSteps.length}
           totalSteps={timeline.steps.length}
           completed={completed}
-          inspectorOpen={inspectorOpen}
-          currentPacket={currentPacket}
-          revealedPackets={revealedPackets}
-          onCloseInspector={closeInspector}
-          onPreviousPacket={handleInspectorPrevious}
-          onNextPacket={handleInspectorNext}
+          detailMode={detailMode}
+          onShowOverview={showOverview}
           onResetProgress={() => resetProtocol(protocol.id)}
         />
       </div>

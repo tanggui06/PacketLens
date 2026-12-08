@@ -9,6 +9,13 @@ test('DNS vertical slice: play, step jump, packet inspection, and progress resto
   await expect(page.getByTestId('step-button')).toHaveCount(5);
   await expect(page.getByTestId('packet-row')).toHaveCount(0);
 
+  await expect(page.getByTestId('protocol-overview')).toBeVisible();
+  await page.getByTestId('step-button').nth(1).click();
+  await expect(page.getByTestId('step-detail')).toBeVisible();
+  await expect(page.getByTestId('protocol-overview')).toHaveCount(0);
+  await page.getByRole('button', { name: '概览' }).click();
+  await expect(page.getByTestId('protocol-overview')).toBeVisible();
+
   await page.getByTestId('timeline-play').click();
   await expect(page.getByTestId('timeline-time')).toContainText('100 ms', { timeout: 5000 });
   await expect(page.getByTestId('packet-row')).toHaveCount(8);
@@ -19,7 +26,8 @@ test('DNS vertical slice: play, step jump, packet inspection, and progress resto
   await expect(page.getByTestId('packet-row')).toHaveCount(3);
 
   await page.getByTestId('packet-row').last().click();
-  await expect(page.getByTestId('inspector')).toBeVisible();
+  await expect(page.getByTestId('canvas-panel').getByTestId('inspector')).toBeVisible();
+  await expect(page.getByTestId('context-rail').getByTestId('inspector')).toHaveCount(0);
   await page.getByRole('tab', { name: /DNS/ }).click();
   await page.getByText('事务 ID').click();
   await expect(page.getByTestId('field-detail')).toBeVisible();

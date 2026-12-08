@@ -19,10 +19,11 @@ export function SequenceView({ protocol, revealedPackets, currentPacket }: Seque
   const xFor = (nodeId: string) => left + (nodeIndex.get(nodeId) ?? 0) * gap;
 
   return (
-    <section className={styles.section} aria-labelledby="sequence-title">
-      <h2 id="sequence-title" className={styles.title}>
-        {t('sequence.title')}
-      </h2>
+    <section
+      className={styles.section}
+      aria-label={t('sequence.title')}
+      data-testid="sequence-view"
+    >
       <svg
         className={styles.canvas}
         viewBox="0 0 720 460"
