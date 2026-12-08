@@ -1,6 +1,6 @@
 # PacketLens 测试记录
 
-> 当前阶段：C2 协议内容开发（TCP、TLS、HTTP/1.1 完成）
+> 当前阶段：C2 协议内容开发（TCP、TLS、HTTP/1.1、HTTP/2 完成）
 > 日期：2026-12-08
 > 环境：Node.js 24.12.0 / npm / Chrome（Playwright `channel: "chrome"`）
 
@@ -10,10 +10,10 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 13 个测试文件，50 个测试通过 |
-| `npm run validate:data` | 4 个协议、402 个 zh key、402 个 en key；结构、golden fixtures、校验和通过 |
-| `npm run test:e2e` | 9 条通过：DNS/TCP/TLS/HTTP1 闭环 + 1920/1280/768/390/360 布局（Chrome） |
-| `npm run build` | 通过；JS gzip 154.97 KB |
+| `npm run test` | 14 个测试文件，54 个测试通过 |
+| `npm run validate:data` | 5 个协议、461 个 zh key、461 个 en key；结构、golden fixtures、校验和通过 |
+| `npm run test:e2e` | 10 条通过：DNS/TCP/TLS/HTTP1/HTTP2 闭环 + 1920/1280/768/390/360 布局（Chrome） |
+| `npm run build` | 通过；JS gzip 158.44 KB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -68,6 +68,17 @@
 - 3 组 golden fixtures：请求行与头部、响应状态行与头部、关闭；断言 Content-Length 与正文长度一致。
 - `/protocol/http1` E2E 覆盖请求行、Content-Length 字段和检查器。
 
+## 2.4 C2 HTTP/2 覆盖
+
+- `/protocol/http2` 场景：客户端 → 路由器 → 互联网 → HTTP/2 服务器。
+- 6 个步骤、7 个数据包：前言/SETTINGS、流 1/3 HEADERS、流 1/3 HEADERS+DATA、WINDOW_UPDATE+GOAWAY。
+- 帧头：Length(24)、Type、Flags、R、Stream ID(31)。
+- SETTINGS：MAX_CONCURRENT_STREAMS、INITIAL_WINDOW_SIZE、MAX_FRAME_SIZE。
+- 流 1/3 并发，HPACK block 为 opaque；DATA 正文为明文教学值。
+- WINDOW_UPDATE 增加 1024；GOAWAY last stream 3 / NO_ERROR。
+- 3 组 golden fixtures：前言/SETTINGS、双流 HEADERS/DATA、流控/关闭。
+- `/protocol/http2` E2E 覆盖双流 DATA、HTTP/2 HEADERS 与 HPACK opaque。
+
 ## 3. E2E 场景
 
 `tests/e2e/dns.spec.ts`：
@@ -101,6 +112,13 @@
 3. 跳到 HTTP 响应步骤，打开请求包，确认 HTTP/1.1 层与请求行。
 4. 打开响应包，确认 Content-Length 字段与正文长度 42。
 
+`tests/e2e/http2.spec.ts`：
+
+1. 打开 `/protocol/http2`，确认标题、6 个步骤、初始无数据包。
+2. 播放到 120 ms，确认 7 个数据包和“已完成”。
+3. 打开流 1 响应，确认 DATA 正文和 HTTP/2 HEADERS 的 Stream ID。
+4. 打开流 1 请求，确认 HEADERS 层与 HPACK opaque 层无字段。
+
 `tests/e2e/layout.spec.ts`：
 
 - 1920/1280/768/390/360 下断言 `scrollWidth <= clientWidth`。
@@ -111,7 +129,7 @@
 ## 4. 已知限制
 
 - E2E 只跑本机 Chrome；Chromium/Firefox/WebKit 矩阵属于 C5。
-- 主 JS chunk 已超过 500 KB（约 515 KB），构建有提示；C5 做路由/协议数据拆包。
+- 主 JS chunk 已超过 500 KB（约 530 KB），构建有提示；C5 做路由/协议数据拆包。
 - 1280×800 下右栏概览 + 步骤详情接近占满上区，检查器内部需要滚动才能看到完整 hex；属于短视口限制，C3 再优化抽屉/全屏检查器。
 - 深色主题切换尚未接入；素材自带的浅色投影在深色预览中偏亮，C3 处理。
 - 390px 拓扑为整体缩放，标签偏小；C3 做移动端重排。

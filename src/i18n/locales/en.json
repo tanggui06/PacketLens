@@ -568,6 +568,52 @@
         "name": "Body",
         "description": "HTTP message body; HTML in this example."
       }
+    },
+    "http2": {
+      "preface": {
+        "name": "Connection preface",
+        "description": "HTTP/2 h2c connection preface; 24 bytes."
+      },
+      "frameLength": {
+        "name": "Frame length",
+        "description": "Frame payload length, 24 bits."
+      },
+      "frameType": {
+        "name": "Frame type",
+        "description": "HTTP/2 frame type; 0 DATA, 1 HEADERS, 4 SETTINGS, 7 GOAWAY, 8 WINDOW_UPDATE."
+      },
+      "frameFlags": {
+        "name": "Frame flags",
+        "description": "Frame flags such as END_STREAM and END_HEADERS."
+      },
+      "frameReserved": {
+        "name": "Reserved bit",
+        "description": "Reserved bit; must be zero."
+      },
+      "streamId": {
+        "name": "Stream ID",
+        "description": "Stream ID for this frame; 0 means connection-level."
+      },
+      "setting": {
+        "name": "SETTINGS entry",
+        "description": "SETTINGS parameter ID and value."
+      },
+      "windowIncrement": {
+        "name": "Window increment",
+        "description": "Bytes added to the flow-control window by WINDOW_UPDATE."
+      },
+      "lastStreamId": {
+        "name": "Last stream ID",
+        "description": "Last processed stream ID in GOAWAY."
+      },
+      "errorCode": {
+        "name": "Error code",
+        "description": "GOAWAY error code; 0 means NO_ERROR."
+      },
+      "data": {
+        "name": "DATA body",
+        "description": "Application data carried by an HTTP/2 DATA frame."
+      }
     }
   },
   "tcp": {
@@ -816,6 +862,87 @@
       },
       "7": {
         "info": "ACK: server acknowledges close"
+      }
+    }
+  },
+  "http2": {
+    "name": "HTTP/2",
+    "summary": "HTTP/2 uses binary framing and multiplexing to run multiple streams over one TCP connection.",
+    "fact": {
+      "rfc": {
+        "label": "Spec"
+      },
+      "transport": {
+        "label": "Transport"
+      },
+      "streams": {
+        "label": "Streams",
+        "value": "stream 1 and stream 3"
+      },
+      "scenario": {
+        "label": "Scenario",
+        "value": "Preface/SETTINGS → two streams HEADERS/DATA → GOAWAY"
+      }
+    },
+    "node": {
+      "client": "Client",
+      "router": "Router",
+      "internet": "Internet",
+      "server": "HTTP/2 server"
+    },
+    "step": {
+      "preface": {
+        "title": "Connection preface and SETTINGS",
+        "subtitle": "Client → server; server → client",
+        "description": "An h2c connection starts with the 24-byte connection preface and a SETTINGS exchange. This is cleartext h2c with prior knowledge; production usually runs HTTP/2 over TLS."
+      },
+      "stream1": {
+        "title": "Stream 1 request headers",
+        "subtitle": "Client → server",
+        "description": "The client sends HEADERS on stream 1. The HPACK block is shown opaque; its decoded logical headers are :method GET, :path /, and :authority www.example.com."
+      },
+      "stream3": {
+        "title": "Stream 3 request headers",
+        "subtitle": "Client → server",
+        "description": "The client sends a second HEADERS frame on stream 3 concurrently with stream 1. Both streams share one TCP connection."
+      },
+      "response1": {
+        "title": "Stream 1 response",
+        "subtitle": "Server → client",
+        "description": "The server returns HEADERS and DATA on stream 1. The HPACK block stays opaque; the DATA body is a cleartext teaching value."
+      },
+      "response3": {
+        "title": "Stream 3 response",
+        "subtitle": "Server → client",
+        "description": "The server returns HEADERS and DATA on stream 3, interleaved with stream 1. The Stream ID in each frame identifies the stream."
+      },
+      "flowControl": {
+        "title": "Flow control and close",
+        "subtitle": "Server → client",
+        "description": "WINDOW_UPDATE increases stream 1 by 1024 bytes; GOAWAY reports stream 3 as the last processed stream so the connection can close safely."
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "Connection preface + SETTINGS (MAX_CONCURRENT_STREAMS, WINDOW)"
+      },
+      "2": {
+        "info": "Server SETTINGS (MAX_FRAME_SIZE)"
+      },
+      "3": {
+        "info": "HEADERS: stream 1 request headers, HPACK opaque"
+      },
+      "4": {
+        "info": "HEADERS: stream 3 request headers, HPACK opaque"
+      },
+      "5": {
+        "info": "Stream 1 response: HEADERS + DATA"
+      },
+      "6": {
+        "info": "Stream 3 response: HEADERS + DATA"
+      },
+      "7": {
+        "info": "WINDOW_UPDATE + GOAWAY"
       }
     }
   }

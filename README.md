@@ -2,7 +2,7 @@
 
 PacketLens 是一个交互式网络协议可视化实验室，用拓扑、时序、时间轴和数据包检查器展示协议的工作过程。
 
-当前处于 **C2 协议内容开发（TCP、TLS、HTTP/1.1 完成）**：DNS 纵向切片、C1.5 工作台、TCP 握手/数据/挥手、TLS 1.3、HTTP/1.1 请求/响应已贯通；HTTP/2、HTTP/3 待继续。
+当前处于 **C2 协议内容开发（TCP、TLS、HTTP/1.1、HTTP/2 完成）**：DNS 纵向切片、C1.5 工作台、TCP、TLS 1.3、HTTP/1.1、HTTP/2 双流已贯通；HTTP/3 待继续。
 
 ## 环境
 
@@ -35,6 +35,7 @@ npm run build         # 类型检查 + 生产构建
 - C2 TCP 复核：[docs/prototype/c2-tcp-review.md](docs/prototype/c2-tcp-review.md)
 - C2 TLS 复核：[docs/prototype/c2-tls-review.md](docs/prototype/c2-tls-review.md)
 - C2 HTTP/1.1 复核：[docs/prototype/c2-http1-review.md](docs/prototype/c2-http1-review.md)
+- C2 HTTP/2 复核：[docs/prototype/c2-http2-review.md](docs/prototype/c2-http2-review.md)
 - 技能治理：[docs/governance/skills-policy.md](docs/governance/skills-policy.md)
 - 参考站研究：[docs/research/01-reference-overview.md](docs/research/01-reference-overview.md)
 
@@ -50,7 +51,7 @@ npm run build         # 类型检查 + 生产构建
 - 步骤切换驱动拓扑路径和节点状态；数据包表格标记当前步骤行，当前包自动滚入可视区。
 - 设备图形直接使用用户提供的矢量与位图素材（`public/devices/`）。
 - 暖纸 + 深海蓝令牌；链路/网格改为蓝色体系；深浅对比度测试。
-- 50 个单元/组件测试、9 条 E2E；DNS/TCP/TLS/HTTP1 golden fixtures 与 i18n key parity 通过。
+- 54 个单元/组件测试、10 条 E2E；DNS/TCP/TLS/HTTP1/HTTP2 golden fixtures 与 i18n key parity 通过。
 
 ## C2 进度
 
@@ -80,7 +81,17 @@ npm run build         # 类型检查 + 生产构建
 - 3 组 golden fixtures：请求行与头部、响应状态行与头部、关闭。
 - `/protocol/http1` E2E 覆盖请求/响应检查器和 Content-Length。
 
-待实现：HTTP/2、HTTP/3、主题/语言切换 UI、PWA/离线、完整响应式与 WCAG 审计、CI、PCAP 导入。
+已完成 **HTTP/2**：
+
+- 6 个步骤、7 个数据包：前言/SETTINGS、流 1 HEADERS、流 3 HEADERS、流 1 HEADERS+DATA、流 3 HEADERS+DATA、WINDOW_UPDATE+GOAWAY。
+- h2c prior knowledge；说明生产环境通常 over TLS。
+- 帧头字段：Length(24)、Type、Flags、R、Stream ID(31)。
+- SETTINGS、HEADERS、DATA、WINDOW_UPDATE、GOAWAY。
+- HPACK 编码块作为 opaque 层展示，不伪装成明文。
+- 两条并发流（1 和 3）在同一条 TCP 连接上交错。
+- 3 组 golden fixtures；`/protocol/http2` E2E 覆盖双流、DATA 和 HPACK opaque。
+
+待实现：HTTP/3、主题/语言切换 UI、PWA/离线、完整响应式与 WCAG 审计、CI、PCAP 导入。
 
 ## 许可与第三方资产
 
