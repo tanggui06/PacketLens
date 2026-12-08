@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RouteAnnouncer } from '../components/RouteAnnouncer';
 import { SkipLink } from '../components/SkipLink';
 import { CommandPalette } from '../features/search/CommandPalette';
 import { ShortcutHelp } from '../features/shortcuts/ShortcutHelp';
@@ -18,10 +19,12 @@ export function AppShell({ children }: AppShellProps) {
   const lang = usePreferencesStore((state) => state.lang);
   const setTheme = usePreferencesStore((state) => state.setTheme);
   const setLang = usePreferencesStore((state) => state.setLang);
+  const shortcutsEnabled = usePreferencesStore((state) => state.shortcutsEnabled);
   const offline = useUiStore((state) => state.offline);
   const setOffline = useUiStore((state) => state.setOffline);
   const [helpOpen, setHelpOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const mainRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     applyTheme(theme);
@@ -56,7 +59,7 @@ export function AppShell({ children }: AppShellProps) {
         return;
       }
 
-      if (event.key !== '?') return;
+      if (!shortcutsEnabled || event.key !== '?') return;
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
       event.preventDefault();
@@ -66,11 +69,12 @@ export function AppShell({ children }: AppShellProps) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [shortcutsEnabled]);
 
   return (
     <div className={styles.shell}>
       <SkipLink />
+      <RouteAnnouncer mainRef={mainRef} />
       <header className={styles.header}>
         <span className={styles.brand}>{t('app.title')}</span>
         <div className={styles.controls}>
@@ -149,7 +153,7 @@ export function AppShell({ children }: AppShellProps) {
           </button>
         </div>
       </header>
-      <main id="main-content" className={styles.main}>
+      <main ref={mainRef} id="main-content" className={styles.main} tabIndex={-1}>
         {children}
       </main>
       <ShortcutHelp open={helpOpen} onClose={() => setHelpOpen(false)} />

@@ -7,6 +7,7 @@ export interface PreferencesStore extends PreferencesV1 {
   setTheme: (theme: Theme) => void;
   setLang: (lang: Language) => void;
   setSidebarOpen: (open: boolean) => void;
+  setShortcutsEnabled: (enabled: boolean) => void;
 }
 
 function toPreferences(state: PreferencesStore): PreferencesV1 {
@@ -17,6 +18,7 @@ function toPreferences(state: PreferencesStore): PreferencesV1 {
     view: state.view,
     sidebarOpen: state.sidebarOpen,
     speed: state.speed,
+    shortcutsEnabled: state.shortcutsEnabled,
   };
 }
 
@@ -35,5 +37,9 @@ export const usePreferencesStore = create<PreferencesStore>((set, get) => ({
   setSidebarOpen: (sidebarOpen) => {
     writePreferences({ ...toPreferences(get()), sidebarOpen });
     set({ sidebarOpen });
+  },
+  setShortcutsEnabled: (shortcutsEnabled) => {
+    writePreferences({ ...toPreferences(get()), shortcutsEnabled });
+    set({ shortcutsEnabled });
   },
 }));

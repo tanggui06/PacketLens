@@ -2,10 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useProgressStore } from '../app/store/progress';
 import { PROTOCOLS } from '../data/registry';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import styles from './HomeRoute.module.css';
 
 export function HomeRoute() {
   const { t } = useTranslation();
+  useDocumentTitle(`${t('app.title')} · ${t('app.kicker')}`);
   const protocolProgress = useProgressStore((state) => state.protocols);
   const lastProtocolId = useProgressStore((state) => state.lastProtocolId);
 

@@ -55,7 +55,7 @@
 .catalogTrigger {
   flex: none;
   padding: 4px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-panel);
   background: var(--surface-2);
   color: var(--text);
@@ -78,7 +78,7 @@
 .focusToggle,
 .activeFocusToggle {
   padding: 4px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-panel);
   background: var(--surface-2);
   color: var(--text-muted);
@@ -126,7 +126,7 @@
   flex: none;
   gap: 2px;
   padding: 2px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-panel);
   background: var(--surface-2);
 }

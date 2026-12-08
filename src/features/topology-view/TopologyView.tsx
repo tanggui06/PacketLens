@@ -194,6 +194,7 @@ export function TopologyView({
   const id = rawId.replace(/:/g, '');
   const gridId = `grid-${id}`;
   const fadeId = `fade-${id}`;
+  const descriptionId = `topology-description-${id}`;
   const [bounceNodeId, setBounceNodeId] = useState<string | null>(null);
   const previousTimeRef = useRef(timeMs);
   const bounceTimerRef = useRef<number | null>(null);
@@ -271,7 +272,17 @@ export function TopologyView({
         viewBox="0 0 660 400"
         role="img"
         aria-label={t('topology.title')}
+        aria-describedby={descriptionId}
       >
+        <title>{t('topology.title')}</title>
+        <desc id={descriptionId}>
+          {t('topology.description', {
+            protocol: t(protocol.nameKey),
+            nodes: protocol.scene.nodes.length,
+            links: protocol.scene.links.length,
+            step: currentStep ? t(currentStep.titleKey) : t('topology.overview'),
+          })}
+        </desc>
         <defs>
           <pattern id={gridId} width="62" height="36" patternUnits="userSpaceOnUse">
             <path
@@ -337,6 +348,7 @@ export function TopologyView({
                   ? 'active'
                   : 'idle';
           const endpoint = state === 'source' || state === 'destination';
+          const idle = state === 'idle';
           const labelRight = node.labelPosition === 'right';
           const labelAbove = node.labelPosition === 'above';
           const nameClass = endpoint
@@ -344,8 +356,12 @@ export function TopologyView({
               ? styles.currentNameRight
               : styles.currentName
             : labelRight
-              ? styles.nodeLabelRight
-              : styles.nodeLabel;
+              ? idle
+                ? styles.idleLabelRight
+                : styles.nodeLabelRight
+              : idle
+                ? styles.idleLabel
+                : styles.nodeLabel;
           const addressClass = endpoint
             ? labelRight
               ? styles.currentAddressRight
@@ -360,11 +376,14 @@ export function TopologyView({
               data-testid="topology-node"
               data-node-id={node.id}
               data-state={state}
-              className={state === 'idle' ? styles.idleNode : undefined}
               transform={`translate(${node.position.x} ${node.position.y})`}
             >
               <g
-                className={bounceNodeId === node.id ? styles.bouncing : undefined}
+                className={
+                  [bounceNodeId === node.id ? styles.bouncing : '', idle ? styles.idleIcon : '']
+                    .filter(Boolean)
+                    .join(' ') || undefined
+                }
                 data-bounce={bounceNodeId === node.id ? node.id : undefined}
               >
                 <DeviceImage type={node.deviceType} />

@@ -51,4 +51,15 @@ describe('preferences', () => {
       sidebarOpen: false,
     });
   });
+
+  it('defaults missing shortcut settings to enabled and persists changes', () => {
+    const stored: Record<string, unknown> = { ...DEFAULT_PREFERENCES };
+    delete stored.shortcutsEnabled;
+    window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify(stored));
+
+    expect(readPreferences().shortcutsEnabled).toBe(true);
+
+    usePreferencesStore.getState().setShortcutsEnabled(false);
+    expect(readPreferences().shortcutsEnabled).toBe(false);
+  });
 });

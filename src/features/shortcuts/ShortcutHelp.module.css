@@ -13,7 +13,7 @@
   max-height: min(560px, 90vh);
   overflow: auto;
   padding: 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-modal);
   background: var(--surface);
   box-shadow: 0 20px 60px rgb(0 0 0 / 28%);
@@ -38,7 +38,7 @@
   width: 30px;
   height: 30px;
   place-items: center;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-panel);
   background: var(--surface-2);
   color: var(--text-muted);
@@ -49,6 +49,60 @@
 
 .close:hover {
   color: var(--text);
+}
+
+.toggleRow {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.toggleLabel {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.toggleHint {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  content: '';
+  transition: transform 120ms ease-out;
+}
+
+.switch[aria-checked='true'] {
+  background: var(--accent);
+}
+
+.switch[aria-checked='true']::after {
+  background: var(--surface);
+  transform: translateX(16px);
 }
 
 .list {
@@ -93,4 +147,10 @@
   margin: 10px 0 0;
   color: var(--text-muted);
   font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch::after {
+    transition: none;
+  }
 }
