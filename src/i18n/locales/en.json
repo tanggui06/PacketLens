@@ -234,7 +234,7 @@
       },
       "dstPort": {
         "name": "Destination port",
-        "description": "Destination UDP port; DNS uses 53."
+        "description": "Destination UDP port; DNS uses 53 and HTTP/3 uses 443."
       },
       "length": {
         "name": "Length",
@@ -614,6 +614,44 @@
         "name": "DATA body",
         "description": "Application data carried by an HTTP/2 DATA frame."
       }
+    },
+    "quic": {
+      "firstByte": {
+        "name": "First byte",
+        "description": "QUIC header form, packet type, and packet number length."
+      },
+      "version": {
+        "name": "Version",
+        "description": "QUIC version; 1 means QUIC v1."
+      },
+      "dcidLength": {
+        "name": "DCID length",
+        "description": "Destination connection ID length."
+      },
+      "dcid": {
+        "name": "DCID",
+        "description": "Destination connection ID."
+      },
+      "scidLength": {
+        "name": "SCID length",
+        "description": "Source connection ID length."
+      },
+      "scid": {
+        "name": "SCID",
+        "description": "Source connection ID."
+      },
+      "tokenLength": {
+        "name": "Token length",
+        "description": "Initial packet token length; zero in this example."
+      },
+      "length": {
+        "name": "Length",
+        "description": "Packet number plus encrypted payload length, encoded as a QUIC varint."
+      },
+      "packetNumber": {
+        "name": "Packet number",
+        "description": "QUIC packet number; the example value is shown for teaching and is header-protected on the wire."
+      }
     }
   },
   "tcp": {
@@ -943,6 +981,87 @@
       },
       "7": {
         "info": "WINDOW_UPDATE + GOAWAY"
+      }
+    }
+  },
+  "http3": {
+    "name": "HTTP/3",
+    "summary": "HTTP/3 runs over QUIC with UDP, encryption, multiplexing, and QPACK.",
+    "fact": {
+      "rfc": {
+        "label": "Spec"
+      },
+      "transport": {
+        "label": "Transport"
+      },
+      "frames": {
+        "label": "Frames",
+        "value": "CRYPTO / STREAM / ACK + HEADERS/DATA"
+      },
+      "scenario": {
+        "label": "Scenario",
+        "value": "Initial → Handshake → 1-RTT request/response → close"
+      }
+    },
+    "node": {
+      "client": "Client",
+      "router": "Router",
+      "internet": "Internet",
+      "server": "HTTP/3 server"
+    },
+    "step": {
+      "initial": {
+        "title": "QUIC Initial",
+        "subtitle": "Client → server",
+        "description": "The client sends a QUIC Initial long-header packet; DCID/SCID and version are visible. The CRYPTO frame carrying ClientHello is encrypted, so this page shows opaque ciphertext only."
+      },
+      "serverHandshake": {
+        "title": "Server Initial / Handshake",
+        "subtitle": "Server → client",
+        "description": "The server returns Initial and Handshake packets. QUIC frame types and packet numbers are described for teaching, but payloads stay opaque and no TLS plaintext is fabricated."
+      },
+      "complete": {
+        "title": "Handshake complete",
+        "subtitle": "Client → server",
+        "description": "The client sends a Handshake packet to complete the QUIC/TLS handshake. HTTP/3 can now use 1-RTT short-header packets."
+      },
+      "request": {
+        "title": "1-RTT request headers",
+        "subtitle": "Client → server",
+        "description": "The client sends a STREAM frame in a short-header 1-RTT packet carrying HTTP/3 HEADERS and a QPACK block; both remain opaque."
+      },
+      "response": {
+        "title": "Response DATA",
+        "subtitle": "Server → client",
+        "description": "The server returns HTTP/3 HEADERS/DATA in 1-RTT packets. HTTP/3 frame headers, stream IDs, and QPACK are teaching notes and are not fabricated as plaintext fields."
+      },
+      "close": {
+        "title": "Connection close",
+        "subtitle": "Client → server",
+        "description": "The client sends a CONNECTION_CLOSE-style frame to end the QUIC connection; the close frame is inside 1-RTT ciphertext, so its payload remains opaque."
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "QUIC Initial: ClientHello (encrypted)"
+      },
+      "2": {
+        "info": "Server Initial (encrypted)"
+      },
+      "3": {
+        "info": "Server Handshake (encrypted)"
+      },
+      "4": {
+        "info": "Client Handshake (encrypted)"
+      },
+      "5": {
+        "info": "1-RTT STREAM: HTTP/3 HEADERS + QPACK (opaque)"
+      },
+      "6": {
+        "info": "1-RTT STREAM: HTTP/3 DATA (opaque)"
+      },
+      "7": {
+        "info": "1-RTT CONNECTION_CLOSE (opaque)"
       }
     }
   }

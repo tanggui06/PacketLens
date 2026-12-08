@@ -234,7 +234,7 @@
       },
       "dstPort": {
         "name": "目的端口",
-        "description": "目的 UDP 端口；DNS 使用 53。"
+        "description": "目的 UDP 端口；DNS 使用 53，HTTP/3 使用 443。"
       },
       "length": {
         "name": "长度",
@@ -614,6 +614,44 @@
         "name": "DATA 正文",
         "description": "HTTP/2 DATA 帧携带的应用数据。"
       }
+    },
+    "quic": {
+      "firstByte": {
+        "name": "首字节",
+        "description": "QUIC 头形式、包类型和 Packet Number 长度。"
+      },
+      "version": {
+        "name": "版本",
+        "description": "QUIC 版本；1 表示 QUIC v1。"
+      },
+      "dcidLength": {
+        "name": "DCID 长度",
+        "description": "目的连接 ID 长度。"
+      },
+      "dcid": {
+        "name": "DCID",
+        "description": "目的连接 ID。"
+      },
+      "scidLength": {
+        "name": "SCID 长度",
+        "description": "源连接 ID 长度。"
+      },
+      "scid": {
+        "name": "SCID",
+        "description": "源连接 ID。"
+      },
+      "tokenLength": {
+        "name": "Token 长度",
+        "description": "Initial 包中的 token 长度；本示例为 0。"
+      },
+      "length": {
+        "name": "长度",
+        "description": "Packet Number 与加密 payload 的长度，使用 QUIC varint。"
+      },
+      "packetNumber": {
+        "name": "Packet Number",
+        "description": "QUIC 包号；示例值在教学中展示，实际受头部保护。"
+      }
     }
   },
   "tcp": {
@@ -943,6 +981,87 @@
       },
       "7": {
         "info": "WINDOW_UPDATE + GOAWAY"
+      }
+    }
+  },
+  "http3": {
+    "name": "HTTP/3",
+    "summary": "HTTP/3 运行在 QUIC 之上，使用 UDP、加密传输、多路复用和 QPACK。",
+    "fact": {
+      "rfc": {
+        "label": "规范"
+      },
+      "transport": {
+        "label": "传输"
+      },
+      "frames": {
+        "label": "帧",
+        "value": "CRYPTO / STREAM / ACK + HEADERS/DATA"
+      },
+      "scenario": {
+        "label": "场景",
+        "value": "Initial → Handshake → 1-RTT 请求/响应 → close"
+      }
+    },
+    "node": {
+      "client": "客户端",
+      "router": "路由器",
+      "internet": "互联网",
+      "server": "HTTP/3 服务器"
+    },
+    "step": {
+      "initial": {
+        "title": "QUIC Initial",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 QUIC Initial 长头包，DCID/SCID 和版本可见；CRYPTO 帧中的 ClientHello 载荷已被加密，本页只展示 opaque 密文。"
+      },
+      "serverHandshake": {
+        "title": "服务器 Initial / Handshake",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器返回 Initial 和 Handshake 包。QUIC 帧类型和包号在教学说明中标注，但包负载保持 opaque，不伪造 TLS 明文。"
+      },
+      "complete": {
+        "title": "握手完成",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 Handshake 包完成 QUIC/TLS 握手。此后可以使用 1-RTT 短头包发送 HTTP/3 请求。"
+      },
+      "request": {
+        "title": "1-RTT 请求头",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端在短头 1-RTT 包中发送 STREAM 帧，携带 HTTP/3 HEADERS 和 QPACK 编码块；QPACK 与密文均保持 opaque。"
+      },
+      "response": {
+        "title": "响应 DATA",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器在 1-RTT 包中返回 HTTP/3 HEADERS/DATA。HTTP/3 帧头、stream ID 和 QPACK 只作为教学说明，不对密文伪造明文字段。"
+      },
+      "close": {
+        "title": "连接关闭",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 CONNECTION_CLOSE 类帧结束 QUIC 连接；关闭帧在 1-RTT 密文中，payload 仍为 opaque。"
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "QUIC Initial：ClientHello（加密）"
+      },
+      "2": {
+        "info": "服务器 Initial（加密）"
+      },
+      "3": {
+        "info": "服务器 Handshake（加密）"
+      },
+      "4": {
+        "info": "客户端 Handshake（加密）"
+      },
+      "5": {
+        "info": "1-RTT STREAM：HTTP/3 HEADERS + QPACK（opaque）"
+      },
+      "6": {
+        "info": "1-RTT STREAM：HTTP/3 DATA（opaque）"
+      },
+      "7": {
+        "info": "1-RTT CONNECTION_CLOSE（opaque）"
       }
     }
   }
