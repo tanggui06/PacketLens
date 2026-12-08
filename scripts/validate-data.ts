@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DNS_PROTOCOL } from '../src/data/dns/index';
 import { validateDnsGolden } from '../src/data/dns/golden';
+import { HTTP1_PROTOCOL } from '../src/data/http1/index';
+import { validateHttp1Golden } from '../src/data/http1/golden';
 import { TCP_PROTOCOL } from '../src/data/tcp/index';
 import { validateTcpGolden } from '../src/data/tcp/golden';
 import { TLS_PROTOCOL } from '../src/data/tls/index';
@@ -63,6 +65,10 @@ if (PROTOCOLS.includes(TCP_PROTOCOL)) {
 
 if (PROTOCOLS.includes(TLS_PROTOCOL)) {
   issues.push(...validateTlsGolden(TLS_PROTOCOL));
+}
+
+if (PROTOCOLS.includes(HTTP1_PROTOCOL)) {
+  issues.push(...validateHttp1Golden(HTTP1_PROTOCOL));
 }
 
 if (issues.length > 0) {

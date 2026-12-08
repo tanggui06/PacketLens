@@ -526,6 +526,48 @@
         "name": "Compression method",
         "description": "Compression method selected by the server; null in TLS 1.3."
       }
+    },
+    "http": {
+      "requestLine": {
+        "name": "Request line",
+        "description": "Method, request target, and HTTP version."
+      },
+      "host": {
+        "name": "Host",
+        "description": "Target host and port."
+      },
+      "userAgent": {
+        "name": "User-Agent",
+        "description": "Client software identifier."
+      },
+      "accept": {
+        "name": "Accept",
+        "description": "Media types accepted by the client."
+      },
+      "connection": {
+        "name": "Connection",
+        "description": "Connection management directive; close ends the connection after the response."
+      },
+      "statusLine": {
+        "name": "Status line",
+        "description": "HTTP version, status code, and reason phrase."
+      },
+      "date": {
+        "name": "Date",
+        "description": "Date and time the response was generated."
+      },
+      "contentType": {
+        "name": "Content-Type",
+        "description": "Media type and charset of the response body."
+      },
+      "contentLength": {
+        "name": "Content-Length",
+        "description": "Response body length in bytes."
+      },
+      "body": {
+        "name": "Body",
+        "description": "HTTP message body; HTML in this example."
+      }
     }
   },
   "tcp": {
@@ -703,6 +745,77 @@
       },
       "6": {
         "info": "close_notify encrypted alert (opaque)"
+      }
+    }
+  },
+  "http1": {
+    "name": "HTTP/1.1",
+    "summary": "Hypertext Transfer Protocol: textual request and response messages over TCP; HTTP/1.1 supports persistent connections.",
+    "fact": {
+      "rfc": {
+        "label": "Spec"
+      },
+      "transport": {
+        "label": "Transport"
+      },
+      "body": {
+        "label": "Body",
+        "value": "Content-Length = 42"
+      },
+      "scenario": {
+        "label": "Scenario",
+        "value": "GET / → 200 OK → Connection: close"
+      }
+    },
+    "node": {
+      "client": "Client",
+      "router": "Router",
+      "internet": "Internet",
+      "server": "Web server"
+    },
+    "step": {
+      "connect": {
+        "title": "Establish TCP connection",
+        "subtitle": "Client ↔ server",
+        "description": "HTTP/1.1 first establishes a TCP connection: SYN, SYN-ACK, ACK. This step reuses the TCP three-way handshake."
+      },
+      "request": {
+        "title": "HTTP request",
+        "subtitle": "Client → server",
+        "description": "The client sends GET / HTTP/1.1 with Host, User-Agent, Accept, and Connection: close."
+      },
+      "response": {
+        "title": "HTTP response",
+        "subtitle": "Server → client",
+        "description": "The server returns 200 OK, Date, Content-Type, Content-Length, and an HTML body. Content-Length matches the body size."
+      },
+      "close": {
+        "title": "Close connection",
+        "subtitle": "Client → server",
+        "description": "The response uses Connection: close; the client sends FIN + ACK and the server ACKs, closing the connection."
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "SYN: establish TCP connection"
+      },
+      "2": {
+        "info": "SYN-ACK: server accepts"
+      },
+      "3": {
+        "info": "ACK: TCP connection established"
+      },
+      "4": {
+        "info": "GET / HTTP/1.1 request"
+      },
+      "5": {
+        "info": "200 OK with HTML body"
+      },
+      "6": {
+        "info": "FIN + ACK: client closes connection"
+      },
+      "7": {
+        "info": "ACK: server acknowledges close"
       }
     }
   }
