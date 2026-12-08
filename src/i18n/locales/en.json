@@ -35,7 +35,16 @@
     "packetFlow": "Packet flow",
     "views": "Views",
     "noStep": "Choose a step or play the timeline.",
-    "facts": "Protocol facts"
+    "facts": "Protocol facts",
+    "stepProgress": "Step {{current}} / {{total}}",
+    "stepFact": {
+      "time": "Time window",
+      "direction": "Direction",
+      "packets": "Packets",
+      "protocol": "Protocol",
+      "directionBoth": "{{from}} ↔ {{to}}",
+      "directionOneWay": "{{from}} → {{to}}"
+    }
   },
   "preferences": {
     "language": "Language",

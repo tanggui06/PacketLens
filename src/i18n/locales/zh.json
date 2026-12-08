@@ -35,7 +35,16 @@
     "packetFlow": "数据包流",
     "views": "视图",
     "noStep": "选择一个步骤，或播放时间轴。",
-    "facts": "协议要点"
+    "facts": "协议要点",
+    "stepProgress": "步骤 {{current}} / {{total}}",
+    "stepFact": {
+      "time": "时间窗口",
+      "direction": "方向",
+      "packets": "数据包",
+      "protocol": "协议",
+      "directionBoth": "{{from}} ↔ {{to}}",
+      "directionOneWay": "{{from}} → {{to}}"
+    }
   },
   "preferences": {
     "language": "语言",

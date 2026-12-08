@@ -67,6 +67,7 @@ for (const viewport of VIEWPORTS) {
       expect(catalog!.width).toBeLessThanOrEqual(320);
       expect(rail.width).toBeGreaterThanOrEqual(320);
       expect(rail.width).toBeLessThanOrEqual(360);
+      expect(Math.abs(rail.height - canvas.height)).toBeLessThanOrEqual(2);
       expect(packets.height).toBeGreaterThanOrEqual(300);
       expect(packets.height).toBeLessThanOrEqual(400);
       expect(Math.abs(packets.x - canvas.x)).toBeLessThanOrEqual(2);
