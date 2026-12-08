@@ -66,6 +66,7 @@
 }
 
 .scrubber {
+  min-height: 24px;
   flex: 1;
   accent-color: var(--accent);
 }

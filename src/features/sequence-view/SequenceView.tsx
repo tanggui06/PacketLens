@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Packet, ProtocolDefinition } from '../../domain/types';
 import styles from './SequenceView.module.css';
@@ -10,6 +11,7 @@ interface SequenceViewProps {
 
 export function SequenceView({ protocol, revealedPackets, currentPacket }: SequenceViewProps) {
   const { t } = useTranslation();
+  const descriptionId = `sequence-description-${useId().replace(/:/g, '')}`;
   const nodes = protocol.scene.nodes;
   const nodeIndex = new Map(nodes.map((node, index) => [node.id, index]));
   const packetIndex = new Map(protocol.timeline.packets.map((packet, index) => [packet.id, index]));
@@ -29,7 +31,16 @@ export function SequenceView({ protocol, revealedPackets, currentPacket }: Seque
         viewBox="0 0 720 460"
         role="img"
         aria-label={t('sequence.title')}
+        aria-describedby={descriptionId}
       >
+        <title>{t('sequence.title')}</title>
+        <desc id={descriptionId}>
+          {t('sequence.description', {
+            protocol: t(protocol.nameKey),
+            participants: nodes.length,
+            messages: revealedPackets.length,
+          })}
+        </desc>
         {nodes.map((node) => {
           const x = xFor(node.id);
           return (

@@ -38,6 +38,10 @@ const TEXT_PAIRS = [
   ['text', 'surface'],
   ['text-muted', 'bg'],
   ['text-muted', 'surface'],
+  ['text', 'surface-2'],
+  ['text-muted', 'surface-2'],
+  ['text', 'selected-bg'],
+  ['text-muted', 'selected-bg'],
   ['accent', 'bg'],
   ['accent', 'surface'],
   ['success', 'surface'],
@@ -53,6 +57,8 @@ const NON_TEXT_PAIRS = [
   ['link-logical', 'surface'],
   ['link-active', 'surface'],
   ['border-strong', 'surface'],
+  ['border-strong', 'surface-2'],
+  ['border-strong', 'selected-bg'],
 ] as const;
 
 for (const theme of ['light', 'dark'] as const) {

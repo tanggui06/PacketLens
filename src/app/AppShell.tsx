@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RouteAnnouncer } from '../components/RouteAnnouncer';
 import { SkipLink } from '../components/SkipLink';
-import { CommandPalette } from '../features/search/CommandPalette';
+import { PaletteLoading } from '../features/search/PaletteLoading';
 import { ShortcutHelp } from '../features/shortcuts/ShortcutHelp';
 import { applyLanguage, applyTheme } from '../lib/preferences';
 import { usePreferencesStore } from './store/preferences';
@@ -12,16 +13,23 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+const loadCommandPalette = () => import('../features/search/CommandPalette');
+const CommandPalette = lazy(() =>
+  loadCommandPalette().then((module) => ({ default: module.CommandPalette })),
+);
+
 export function AppShell({ children }: AppShellProps) {
   const { t, i18n } = useTranslation();
   const theme = usePreferencesStore((state) => state.theme);
   const lang = usePreferencesStore((state) => state.lang);
   const setTheme = usePreferencesStore((state) => state.setTheme);
   const setLang = usePreferencesStore((state) => state.setLang);
+  const shortcutsEnabled = usePreferencesStore((state) => state.shortcutsEnabled);
   const offline = useUiStore((state) => state.offline);
   const setOffline = useUiStore((state) => state.setOffline);
   const [helpOpen, setHelpOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const mainRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     applyTheme(theme);
@@ -33,6 +41,13 @@ export function AppShell({ children }: AppShellProps) {
       void i18n.changeLanguage(lang);
     }
   }, [lang, i18n]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadCommandPalette();
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const sync = () => setOffline(!navigator.onLine);
@@ -56,7 +71,7 @@ export function AppShell({ children }: AppShellProps) {
         return;
       }
 
-      if (event.key !== '?') return;
+      if (!shortcutsEnabled || event.key !== '?') return;
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
       event.preventDefault();
@@ -66,11 +81,12 @@ export function AppShell({ children }: AppShellProps) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [shortcutsEnabled]);
 
   return (
     <div className={styles.shell}>
       <SkipLink />
+      <RouteAnnouncer mainRef={mainRef} />
       <header className={styles.header}>
         <span className={styles.brand}>{t('app.title')}</span>
         <div className={styles.controls}>
@@ -79,6 +95,8 @@ export function AppShell({ children }: AppShellProps) {
             className={styles.searchTrigger}
             aria-label={`${t('search.open')} ${t('search.shortcut')}`}
             data-testid="search-trigger"
+            onPointerEnter={() => void loadCommandPalette()}
+            onFocus={() => void loadCommandPalette()}
             onClick={() => {
               setHelpOpen(false);
               setSearchOpen(true);
@@ -149,11 +167,15 @@ export function AppShell({ children }: AppShellProps) {
           </button>
         </div>
       </header>
-      <main id="main-content" className={styles.main}>
+      <main ref={mainRef} id="main-content" className={styles.main} tabIndex={-1}>
         {children}
       </main>
       <ShortcutHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
-      {searchOpen ? <CommandPalette onClose={() => setSearchOpen(false)} /> : null}
+      {searchOpen ? (
+        <Suspense fallback={<PaletteLoading />}>
+          <CommandPalette onClose={() => setSearchOpen(false)} />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

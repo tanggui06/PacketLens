@@ -65,7 +65,9 @@
     "focus": "Enter / exit focus mode",
     "search": "Open search",
     "help": "Open shortcut help",
-    "hint": "Shortcuts are ignored while typing in an input."
+    "hint": "Shortcuts are ignored while typing in an input.",
+    "enable": "Single-key shortcuts",
+    "enableHint": "Ctrl/Cmd+K and the header buttons remain available when off."
   },
   "focus": {
     "enter": "Focus",
@@ -102,6 +104,7 @@
   },
   "packetTable": {
     "title": "Packets",
+    "scrollRegion": "Packet list, scrollable",
     "number": "#",
     "time": "Time",
     "source": "Source",
@@ -114,10 +117,13 @@
   "topology": {
     "title": "Network topology",
     "viewNetwork": "Network",
-    "viewSequence": "Sequence"
+    "viewSequence": "Sequence",
+    "overview": "Protocol overview",
+    "description": "{{protocol}} network topology with {{nodes}} nodes and {{links}} links. Current step: {{step}}."
   },
   "sequence": {
-    "title": "Sequence diagram"
+    "title": "Sequence diagram",
+    "description": "{{protocol}} sequence diagram with {{participants}} participants and {{messages}} messages."
   },
   "inspector": {
     "title": "Packet inspector",
@@ -138,7 +144,8 @@
     "reset": "Reset progress"
   },
   "common": {
-    "example": "Example"
+    "example": "Example",
+    "loading": "Loading…"
   },
   "dns": {
     "name": "DNS",

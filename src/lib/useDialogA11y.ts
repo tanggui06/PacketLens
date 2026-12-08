@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react';
+import { isTopDialog, registerDialog } from './dialogStack';
 
 interface DialogA11yOptions {
   open: boolean;
@@ -39,6 +40,7 @@ export function useDialogA11y({
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
+    const unregister = registerDialog(container);
 
     if (lockScroll) {
       document.body.style.overflow = 'hidden';
@@ -47,6 +49,8 @@ export function useDialogA11y({
     focusableElements(container)[0]?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (!isTopDialog(container)) return;
+
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
@@ -75,6 +79,7 @@ export function useDialogA11y({
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      unregister();
       if (lockScroll) {
         document.body.style.overflow = previousOverflow;
       }

@@ -54,7 +54,7 @@ export function PacketTable({
         className={styles.scroll}
         tabIndex={0}
         role="region"
-        aria-labelledby="packet-table-title"
+        aria-label={t('packetTable.scrollRegion')}
         data-testid="packet-table-scroll"
       >
         <table className={styles.table}>
