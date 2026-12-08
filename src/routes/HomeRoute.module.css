@@ -12,3 +12,27 @@
 .startLink:hover {
   background: var(--accent-strong);
 }
+
+.progress {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  max-width: 420px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.progressTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.progressText {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}

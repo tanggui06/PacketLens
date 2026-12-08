@@ -40,10 +40,15 @@ describe('preferences', () => {
     expect(resolveInitialLanguage()).toBe('en');
   });
 
-  it('persists theme and language changes', () => {
+  it('persists theme, language, and sidebar changes', () => {
     usePreferencesStore.getState().setTheme('dark');
     usePreferencesStore.getState().setLang('en');
+    usePreferencesStore.getState().setSidebarOpen(false);
 
-    expect(readPreferences()).toMatchObject({ theme: 'dark', lang: 'en' });
+    expect(readPreferences()).toMatchObject({
+      theme: 'dark',
+      lang: 'en',
+      sidebarOpen: false,
+    });
   });
 });

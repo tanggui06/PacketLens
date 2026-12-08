@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { usePlaybackStore } from '../../app/store/playback';
+import { usePreferencesStore } from '../../app/store/preferences';
 import { useProgressStore } from '../../app/store/progress';
 import { useUiStore } from '../../app/store/ui';
 import { PROTOCOLS } from '../../data/registry';
@@ -33,6 +34,8 @@ interface ProtocolWorkspaceProps {
   protocol: ProtocolDefinition;
   initialStepNumber?: number;
   initialView?: 'topology' | 'sequence';
+  initialPacketId?: string;
+  initialFieldId?: string;
 }
 
 const EMPTY_SEEN: number[] = [];
@@ -41,6 +44,8 @@ export function ProtocolWorkspace({
   protocol,
   initialStepNumber,
   initialView = 'topology',
+  initialPacketId,
+  initialFieldId,
 }: ProtocolWorkspaceProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -71,6 +76,9 @@ export function ProtocolWorkspace({
   const drawerOpen = useUiStore((state) => state.drawerOpen);
   const openDrawer = useUiStore((state) => state.openDrawer);
   const closeDrawer = useUiStore((state) => state.closeDrawer);
+  const sidebarOpen = usePreferencesStore((state) => state.sidebarOpen);
+  const setSidebarOpen = usePreferencesStore((state) => state.setSidebarOpen);
+  const [focusMode, setFocusMode] = useState(false);
   const catalogRef = useRef<HTMLDivElement | null>(null);
   const inspectorRef = useRef<HTMLDivElement | null>(null);
 
@@ -157,6 +165,19 @@ export function ProtocolWorkspace({
     setLastStep,
     markSeen,
   ]);
+
+  useEffect(() => {
+    if (!initialPacketId) return;
+    const packet = timeline.packets.find((item) => item.id === initialPacketId);
+    if (!packet) return;
+
+    pause();
+    seek(packet.arriveMs, durationMs);
+    const step = timeline.steps.find((item) => item.id === packet.stepId);
+    if (step) setLastStep(protocol.id, step.index);
+    openInspector();
+    lastTimeRef.current = packet.arriveMs;
+  }, [protocol.id, initialPacketId, timeline, durationMs, pause, seek, setLastStep, openInspector]);
 
   useEffect(() => {
     const previous = lastTimeRef.current;
@@ -319,6 +340,79 @@ export function ProtocolWorkspace({
     if (packet) handlePacketClick(packet);
   };
 
+  const toggleCatalog = () => {
+    if (isMobile) {
+      if (drawerOpen) {
+        closeDrawer();
+      } else {
+        openDrawer();
+      }
+      return;
+    }
+    setSidebarOpen(!sidebarOpen);
+  };
+
+  const toggleFocus = () => {
+    if (isMobile) return;
+    setFocusMode((value) => !value);
+    if (drawerOpen) closeDrawer();
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest('input, textarea, select, button, a, [contenteditable="true"]')) {
+        return;
+      }
+
+      switch (event.key) {
+        case ' ':
+          event.preventDefault();
+          handlePlayPause();
+          break;
+        case 'ArrowLeft':
+          event.preventDefault();
+          handlePrevious();
+          break;
+        case 'ArrowRight':
+          event.preventDefault();
+          handleNext(true);
+          break;
+        case 's':
+        case 'S':
+          event.preventDefault();
+          handleNext(true);
+          break;
+        case 'l':
+        case 'L':
+          event.preventDefault();
+          toggleCatalog();
+          break;
+        case 'f':
+        case 'F':
+          if (!isMobile) {
+            event.preventDefault();
+            toggleFocus();
+          }
+          break;
+        default:
+          if (/^[1-9]$/.test(event.key)) {
+            const step = timeline.steps[Number(event.key) - 1];
+            if (step) {
+              event.preventDefault();
+              handleStepClick(step);
+            }
+          }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  });
+
   const catalogClassName =
     isMobile && drawerOpen ? `${styles.catalogArea} ${styles.drawerOpen}` : styles.catalogArea;
 
@@ -327,6 +421,8 @@ export function ProtocolWorkspace({
       className={styles.workspace}
       data-testid="protocol-workspace"
       data-inspector-open={inspectorOpen && currentPacket ? 'true' : undefined}
+      data-sidebar={isMobile ? undefined : sidebarOpen ? 'open' : 'closed'}
+      data-focus={focusMode ? 'true' : undefined}
     >
       {isMobile && drawerOpen ? (
         <div
@@ -338,7 +434,7 @@ export function ProtocolWorkspace({
       ) : null}
       <div
         ref={catalogRef}
-        id={isMobile ? 'catalog-drawer' : undefined}
+        id="catalog-panel"
         className={catalogClassName}
         role={isMobile && drawerOpen ? 'dialog' : undefined}
         aria-modal={isMobile && drawerOpen ? true : undefined}
@@ -359,19 +455,17 @@ export function ProtocolWorkspace({
       <section className={styles.canvasArea} data-testid="canvas-panel">
         <header className={styles.canvasHeader}>
           <div className={styles.headerStart}>
-            {isMobile ? (
-              <button
-                type="button"
-                className={styles.catalogTrigger}
-                aria-label={t('catalog.open')}
-                aria-expanded={drawerOpen}
-                aria-controls="catalog-drawer"
-                data-testid="catalog-trigger"
-                onClick={openDrawer}
-              >
-                {t('catalog.open')}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              className={styles.catalogTrigger}
+              aria-label={t('catalog.toggle')}
+              aria-expanded={isMobile ? drawerOpen : sidebarOpen}
+              aria-controls="catalog-panel"
+              data-testid="catalog-trigger"
+              onClick={toggleCatalog}
+            >
+              {t('catalog.open')}
+            </button>
             <div className={styles.protocolIdentity}>
               <p className={styles.protocolGroup}>{protocol.group.toUpperCase()}</p>
               <h1 className={styles.protocolTitle} data-testid="protocol-title">
@@ -379,31 +473,44 @@ export function ProtocolWorkspace({
               </h1>
             </div>
           </div>
-          <div className={styles.viewTabs} role="tablist" aria-label={t('workspace.views')}>
-            <button
-              type="button"
-              role="tab"
-              id="workspace-view-network"
-              aria-selected={view === 'topology'}
-              aria-controls="workspace-view-panel"
-              className={view === 'topology' ? styles.activeViewTab : styles.viewTab}
-              data-testid="view-topology"
-              onClick={() => selectView('topology')}
-            >
-              {t('topology.viewNetwork')}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="workspace-view-sequence"
-              aria-selected={view === 'sequence'}
-              aria-controls="workspace-view-panel"
-              className={view === 'sequence' ? styles.activeViewTab : styles.viewTab}
-              data-testid="view-sequence"
-              onClick={() => selectView('sequence')}
-            >
-              {t('topology.viewSequence')}
-            </button>
+          <div className={styles.headerActions}>
+            <div className={styles.viewTabs} role="tablist" aria-label={t('workspace.views')}>
+              <button
+                type="button"
+                role="tab"
+                id="workspace-view-network"
+                aria-selected={view === 'topology'}
+                aria-controls="workspace-view-panel"
+                className={view === 'topology' ? styles.activeViewTab : styles.viewTab}
+                data-testid="view-topology"
+                onClick={() => selectView('topology')}
+              >
+                {t('topology.viewNetwork')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="workspace-view-sequence"
+                aria-selected={view === 'sequence'}
+                aria-controls="workspace-view-panel"
+                className={view === 'sequence' ? styles.activeViewTab : styles.viewTab}
+                data-testid="view-sequence"
+                onClick={() => selectView('sequence')}
+              >
+                {t('topology.viewSequence')}
+              </button>
+            </div>
+            {!isMobile ? (
+              <button
+                type="button"
+                className={focusMode ? styles.activeFocusToggle : styles.focusToggle}
+                aria-pressed={focusMode}
+                data-testid="focus-toggle"
+                onClick={toggleFocus}
+              >
+                {focusMode ? t('focus.exit') : t('focus.enter')}
+              </button>
+            ) : null}
           </div>
         </header>
 
@@ -418,11 +525,12 @@ export function ProtocolWorkspace({
           {inspectorOpen && currentPacket ? (
             <div ref={inspectorRef} className={styles.inspectorPanel} data-testid="inspector-panel">
               <PacketInspector
-                key={currentPacket.id}
+                key={`${currentPacket.id}:${initialFieldId ?? ''}`}
                 packet={currentPacket}
                 canPrevious={currentPacketIndex > 0}
                 canNext={currentPacketIndex >= 0 && currentPacketIndex < revealedPackets.length - 1}
                 modal={isMobile}
+                initialFieldId={initialFieldId}
                 onClose={closeInspector}
                 onPrevious={handleInspectorPrevious}
                 onNext={handleInspectorNext}

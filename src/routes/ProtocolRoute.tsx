@@ -18,12 +18,16 @@ export function ProtocolRoute() {
       ? parsedIndex
       : undefined;
   const initialView = searchParams.get('view') === 'sequence' ? 'sequence' : 'topology';
+  const initialPacketId = searchParams.get('packet') ?? undefined;
+  const initialFieldId = searchParams.get('field') ?? undefined;
 
   return (
     <ProtocolWorkspace
       protocol={protocol}
       initialStepNumber={initialStepNumber}
       initialView={initialView}
+      initialPacketId={initialPacketId}
+      initialFieldId={initialFieldId}
     />
   );
 }

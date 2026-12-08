@@ -6,6 +6,7 @@ import type { Language, Theme } from '../../lib/preferences';
 export interface PreferencesStore extends PreferencesV1 {
   setTheme: (theme: Theme) => void;
   setLang: (lang: Language) => void;
+  setSidebarOpen: (open: boolean) => void;
 }
 
 function toPreferences(state: PreferencesStore): PreferencesV1 {
@@ -30,5 +31,9 @@ export const usePreferencesStore = create<PreferencesStore>((set, get) => ({
   setLang: (lang) => {
     writePreferences({ ...toPreferences(get()), lang });
     set({ lang });
+  },
+  setSidebarOpen: (sidebarOpen) => {
+    writePreferences({ ...toPreferences(get()), sidebarOpen });
+    set({ sidebarOpen });
   },
 }));
