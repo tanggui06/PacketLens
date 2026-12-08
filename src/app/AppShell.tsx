@@ -1,6 +1,8 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SkipLink } from '../components/SkipLink';
+import { CommandPalette } from '../features/search/CommandPalette';
+import { ShortcutHelp } from '../features/shortcuts/ShortcutHelp';
 import { applyLanguage, applyTheme } from '../lib/preferences';
 import { usePreferencesStore } from './store/preferences';
 import { useUiStore } from './store/ui';
@@ -18,6 +20,8 @@ export function AppShell({ children }: AppShellProps) {
   const setLang = usePreferencesStore((state) => state.setLang);
   const offline = useUiStore((state) => state.offline);
   const setOffline = useUiStore((state) => state.setOffline);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     applyTheme(theme);
@@ -41,12 +45,59 @@ export function AppShell({ children }: AppShellProps) {
     };
   }, [setOffline]);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setHelpOpen(false);
+        setSearchOpen(true);
+        return;
+      }
+
+      if (event.key !== '?') return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      event.preventDefault();
+      setSearchOpen(false);
+      setHelpOpen(true);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   return (
     <div className={styles.shell}>
       <SkipLink />
       <header className={styles.header}>
         <span className={styles.brand}>{t('app.title')}</span>
         <div className={styles.controls}>
+          <button
+            type="button"
+            className={styles.searchTrigger}
+            aria-label={`${t('search.open')} ${t('search.shortcut')}`}
+            data-testid="search-trigger"
+            onClick={() => {
+              setHelpOpen(false);
+              setSearchOpen(true);
+            }}
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <path
+                d="M10.5 10.5 14 14"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className={styles.searchLabel}>{t('search.open')}</span>
+            <kbd className={styles.searchKbd} aria-hidden="true">
+              {t('search.shortcut')}
+            </kbd>
+          </button>
           {offline ? (
             <span className={styles.offline} role="status" data-testid="offline-badge">
               {t('app.offline')}
@@ -74,6 +125,18 @@ export function AppShell({ children }: AppShellProps) {
           </div>
           <button
             type="button"
+            className={styles.helpButton}
+            aria-label={t('shortcuts.open')}
+            data-testid="shortcuts-trigger"
+            onClick={() => {
+              setSearchOpen(false);
+              setHelpOpen(true);
+            }}
+          >
+            ?
+          </button>
+          <button
+            type="button"
             className={styles.themeToggle}
             aria-pressed={theme === 'dark'}
             aria-label={
@@ -89,6 +152,8 @@ export function AppShell({ children }: AppShellProps) {
       <main id="main-content" className={styles.main}>
         {children}
       </main>
+      <ShortcutHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
+      {searchOpen ? <CommandPalette onClose={() => setSearchOpen(false)} /> : null}
     </div>
   );
 }

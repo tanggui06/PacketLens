@@ -418,6 +418,7 @@ export function TopologyView({
             <g
               key={`static-${packet.id}`}
               className={styles.staticPacket}
+              data-testid="static-packet"
               transform={`translate(${middle.x} ${middle.y})`}
             >
               <rect x="-12" y="-7" width="24" height="14" rx="3" />

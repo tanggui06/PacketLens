@@ -30,6 +30,8 @@
 | @testing-library/jest-dom   | 8.0.0   | DOM 断言                       | MIT        | 未单独统计 |
 | @testing-library/user-event | 14.6.14 | 用户交互模拟                   | MIT        | 未单独统计 |
 | @playwright/test            | 1.65.2  | E2E 配置；C0 不下载浏览器      | Apache-2.0 | 40 KB      |
+| @axe-core/playwright        | 4.14.1  | C5 可访问性审计                | MPL-2.0    | 未单独统计 |
+| axe-core                    | 4.14.1  | axe 规则引擎                   | MPL-2.0    | 未单独统计 |
 | vite-plugin-pwa             | 2.0.0   | PWA manifest 与 Service Worker | MIT        | 未单独统计 |
 | eslint                      | 10.16.0 | Lint                           | MIT        | 3.8 MB     |
 | @eslint/js                  | 10.0.1  | ESLint 基础规则                | MIT        | 未单独统计 |
@@ -43,8 +45,12 @@
 
 ## 未纳入 C0 的依赖
 
-- `axe-core` / `@axe-core/playwright`：C5/P1 可访问性审计。
 - `tsx`：仅当 Node 原生 TypeScript 执行不可用时评估。
+
+## 浏览器
+
+- Chrome 与 Edge 使用系统安装版本（Playwright `channel: "chrome"` / `"msedge"`）。
+- Firefox/WebKit 由 Playwright 按需下载；本机 C5 验证时下载未完成，矩阵配置已保留，待环境允许时补跑。
 
 ## 资产
 

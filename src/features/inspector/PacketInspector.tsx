@@ -12,6 +12,7 @@ interface PacketInspectorProps {
   onPrevious: () => void;
   onNext: () => void;
   modal?: boolean;
+  initialFieldId?: string;
 }
 
 interface FlatField {
@@ -34,14 +35,22 @@ export function PacketInspector({
   onPrevious,
   onNext,
   modal = false,
+  initialFieldId,
 }: PacketInspectorProps) {
   const { t } = useTranslation();
   const defaultLayer =
     [...packet.layers].reverse().find((layer) => layer.fields.length > 0) ?? packet.layers.at(-1);
+  const initialFieldLayer = initialFieldId
+    ? packet.layers.find((layer) =>
+        flattenFields(layer.fields).some(({ field }) => field.id === initialFieldId),
+      )
+    : undefined;
   const [selectedLayerId, setSelectedLayerId] = useState(
-    defaultLayer?.id ?? packet.layers[0]?.id ?? '',
+    initialFieldLayer?.id ?? defaultLayer?.id ?? packet.layers[0]?.id ?? '',
   );
-  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(
+    initialFieldLayer && initialFieldId ? initialFieldId : null,
+  );
 
   const selectedLayer =
     packet.layers.find((layer) => layer.id === selectedLayerId) ?? packet.layers[0];

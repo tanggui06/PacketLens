@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { usePlaybackStore } from '../../app/store/playback';
+import { usePreferencesStore } from '../../app/store/preferences';
 import { useProgressStore } from '../../app/store/progress';
 import { useUiStore } from '../../app/store/ui';
 import { PROTOCOLS } from '../../data/registry';
@@ -30,26 +32,53 @@ import styles from './ProtocolWorkspace.module.css';
 
 interface ProtocolWorkspaceProps {
   protocol: ProtocolDefinition;
+  initialStepNumber?: number;
+  initialView?: 'topology' | 'sequence';
+  initialPacketId?: string;
+  initialFieldId?: string;
 }
 
 const EMPTY_SEEN: number[] = [];
 
-export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
+export function ProtocolWorkspace({
+  protocol,
+  initialStepNumber,
+  initialView = 'topology',
+  initialPacketId,
+  initialFieldId,
+}: ProtocolWorkspaceProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { timeline } = protocol;
   const durationMs = timeline.durationMs;
-  const [view, setView] = useState<'topology' | 'sequence'>('topology');
+  const [view, setView] = useState<'topology' | 'sequence'>(initialView);
   const [detailView, setDetailView] = useState<{
     protocolId: string;
     mode: 'overview' | 'step';
   }>(() => ({ protocolId: protocol.id, mode: 'overview' }));
-  const detailMode = detailView.protocolId === protocol.id ? detailView.mode : 'overview';
+  const detailMode =
+    initialStepNumber !== undefined
+      ? 'step'
+      : detailView.protocolId === protocol.id
+        ? detailView.mode
+        : 'overview';
+  const buildUrl = (stepNumber: number | null, nextView: 'topology' | 'sequence' = view) => {
+    const search = nextView === 'sequence' ? '?view=sequence' : '';
+    return `/protocol/${protocol.id}${stepNumber === null ? '' : `/step/${stepNumber}`}${search}`;
+  };
   const showOverview = () => setDetailView({ protocolId: protocol.id, mode: 'overview' });
   const showStep = () => setDetailView({ protocolId: protocol.id, mode: 'step' });
+  const showOverviewAndNavigate = () => {
+    showOverview();
+    navigate(buildUrl(null), { replace: true });
+  };
   const isMobile = useMediaQuery('(max-width: 767px)');
   const drawerOpen = useUiStore((state) => state.drawerOpen);
   const openDrawer = useUiStore((state) => state.openDrawer);
   const closeDrawer = useUiStore((state) => state.closeDrawer);
+  const sidebarOpen = usePreferencesStore((state) => state.sidebarOpen);
+  const setSidebarOpen = usePreferencesStore((state) => state.setSidebarOpen);
+  const [focusMode, setFocusMode] = useState(false);
   const catalogRef = useRef<HTMLDivElement | null>(null);
   const inspectorRef = useRef<HTMLDivElement | null>(null);
 
@@ -91,14 +120,26 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
   const currentPacketIndex = currentPacket
     ? revealedPackets.findIndex((packet) => packet.id === currentPacket.id)
     : -1;
+  const deepLinkStep =
+    initialStepNumber !== undefined ? (timeline.steps[initialStepNumber - 1] ?? null) : null;
+  const liveMessage = currentPacket
+    ? t('workspace.liveMessage', {
+        step: currentStep ? t(currentStep.titleKey) : '—',
+        packet: `${currentPacket.protocolLabel} · ${t(currentPacket.infoKey)}`,
+      })
+    : currentStep
+      ? t('workspace.liveStep', { step: t(currentStep.titleKey) })
+      : '';
 
   const lastTimeRef = useRef(virtualTimeMs);
   const restoredRef = useRef<string | null>(null);
+  const markedDeepLinkRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (restoredRef.current === protocol.id) return;
     restoredRef.current = protocol.id;
     setLastProtocol(protocol.id);
+    if (deepLinkStep) return;
 
     const entry = useProgressStore.getState().protocols[protocol.id];
     const step = getStepByIndex(timeline, entry?.lastStepIndex);
@@ -107,7 +148,44 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
       setActiveStep(step.id);
       lastTimeRef.current = step.startMs;
     }
-  }, [protocol.id, timeline, durationMs, seek, setActiveStep, setLastProtocol]);
+  }, [protocol.id, deepLinkStep, timeline, durationMs, seek, setActiveStep, setLastProtocol]);
+
+  useEffect(() => {
+    if (!deepLinkStep) return;
+
+    seek(deepLinkStep.startMs, durationMs);
+    setActiveStep(deepLinkStep.id);
+    setLastProtocol(protocol.id);
+    setLastStep(protocol.id, deepLinkStep.index);
+    const marker = `${protocol.id}:${deepLinkStep.index}`;
+    if (markedDeepLinkRef.current !== marker) {
+      markedDeepLinkRef.current = marker;
+      markSeen(protocol.id, deepLinkStep.index);
+    }
+    lastTimeRef.current = deepLinkStep.startMs;
+  }, [
+    protocol.id,
+    deepLinkStep,
+    durationMs,
+    seek,
+    setActiveStep,
+    setLastProtocol,
+    setLastStep,
+    markSeen,
+  ]);
+
+  useEffect(() => {
+    if (!initialPacketId) return;
+    const packet = timeline.packets.find((item) => item.id === initialPacketId);
+    if (!packet) return;
+
+    pause();
+    seek(packet.arriveMs, durationMs);
+    const step = timeline.steps.find((item) => item.id === packet.stepId);
+    if (step) setLastStep(protocol.id, step.index);
+    openInspector();
+    lastTimeRef.current = packet.arriveMs;
+  }, [protocol.id, initialPacketId, timeline, durationMs, pause, seek, setLastStep, openInspector]);
 
   useEffect(() => {
     const previous = lastTimeRef.current;
@@ -184,11 +262,14 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
     markSeen(protocol.id, step.index);
     setLastStep(protocol.id, step.index);
     showStep();
+    navigate(buildUrl(step.index + 1), { replace: true });
     if (inspectorOpen) closeInspector();
   };
 
   const selectView = (next: 'topology' | 'sequence') => {
     setView(next);
+    const stepNumber = detailMode === 'step' && currentStep ? currentStep.index + 1 : null;
+    navigate(buildUrl(stepNumber, next), { replace: true });
     if (inspectorOpen) closeInspector();
   };
 
@@ -267,6 +348,79 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
     if (packet) handlePacketClick(packet);
   };
 
+  const toggleCatalog = () => {
+    if (isMobile) {
+      if (drawerOpen) {
+        closeDrawer();
+      } else {
+        openDrawer();
+      }
+      return;
+    }
+    setSidebarOpen(!sidebarOpen);
+  };
+
+  const toggleFocus = () => {
+    if (isMobile) return;
+    setFocusMode((value) => !value);
+    if (drawerOpen) closeDrawer();
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest('input, textarea, select, button, a, [contenteditable="true"]')) {
+        return;
+      }
+
+      switch (event.key) {
+        case ' ':
+          event.preventDefault();
+          handlePlayPause();
+          break;
+        case 'ArrowLeft':
+          event.preventDefault();
+          handlePrevious();
+          break;
+        case 'ArrowRight':
+          event.preventDefault();
+          handleNext(true);
+          break;
+        case 's':
+        case 'S':
+          event.preventDefault();
+          handleNext(true);
+          break;
+        case 'l':
+        case 'L':
+          event.preventDefault();
+          toggleCatalog();
+          break;
+        case 'f':
+        case 'F':
+          if (!isMobile) {
+            event.preventDefault();
+            toggleFocus();
+          }
+          break;
+        default:
+          if (/^[1-9]$/.test(event.key)) {
+            const step = timeline.steps[Number(event.key) - 1];
+            if (step) {
+              event.preventDefault();
+              handleStepClick(step);
+            }
+          }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  });
+
   const catalogClassName =
     isMobile && drawerOpen ? `${styles.catalogArea} ${styles.drawerOpen}` : styles.catalogArea;
 
@@ -275,7 +429,17 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
       className={styles.workspace}
       data-testid="protocol-workspace"
       data-inspector-open={inspectorOpen && currentPacket ? 'true' : undefined}
+      data-sidebar={isMobile ? undefined : sidebarOpen ? 'open' : 'closed'}
+      data-focus={focusMode ? 'true' : undefined}
     >
+      <p
+        className="visually-hidden"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="live-status"
+      >
+        {status === 'playing' ? '' : liveMessage}
+      </p>
       {isMobile && drawerOpen ? (
         <div
           className={styles.drawerBackdrop}
@@ -286,7 +450,7 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
       ) : null}
       <div
         ref={catalogRef}
-        id={isMobile ? 'catalog-drawer' : undefined}
+        id="catalog-panel"
         className={catalogClassName}
         role={isMobile && drawerOpen ? 'dialog' : undefined}
         aria-modal={isMobile && drawerOpen ? true : undefined}
@@ -307,19 +471,17 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
       <section className={styles.canvasArea} data-testid="canvas-panel">
         <header className={styles.canvasHeader}>
           <div className={styles.headerStart}>
-            {isMobile ? (
-              <button
-                type="button"
-                className={styles.catalogTrigger}
-                aria-label={t('catalog.open')}
-                aria-expanded={drawerOpen}
-                aria-controls="catalog-drawer"
-                data-testid="catalog-trigger"
-                onClick={openDrawer}
-              >
-                {t('catalog.open')}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              className={styles.catalogTrigger}
+              aria-label={t('catalog.toggle')}
+              aria-expanded={isMobile ? drawerOpen : sidebarOpen}
+              aria-controls="catalog-panel"
+              data-testid="catalog-trigger"
+              onClick={toggleCatalog}
+            >
+              {t('catalog.open')}
+            </button>
             <div className={styles.protocolIdentity}>
               <p className={styles.protocolGroup}>{protocol.group.toUpperCase()}</p>
               <h1 className={styles.protocolTitle} data-testid="protocol-title">
@@ -327,31 +489,44 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
               </h1>
             </div>
           </div>
-          <div className={styles.viewTabs} role="tablist" aria-label={t('workspace.views')}>
-            <button
-              type="button"
-              role="tab"
-              id="workspace-view-network"
-              aria-selected={view === 'topology'}
-              aria-controls="workspace-view-panel"
-              className={view === 'topology' ? styles.activeViewTab : styles.viewTab}
-              data-testid="view-topology"
-              onClick={() => selectView('topology')}
-            >
-              {t('topology.viewNetwork')}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="workspace-view-sequence"
-              aria-selected={view === 'sequence'}
-              aria-controls="workspace-view-panel"
-              className={view === 'sequence' ? styles.activeViewTab : styles.viewTab}
-              data-testid="view-sequence"
-              onClick={() => selectView('sequence')}
-            >
-              {t('topology.viewSequence')}
-            </button>
+          <div className={styles.headerActions}>
+            <div className={styles.viewTabs} role="tablist" aria-label={t('workspace.views')}>
+              <button
+                type="button"
+                role="tab"
+                id="workspace-view-network"
+                aria-selected={view === 'topology'}
+                aria-controls="workspace-view-panel"
+                className={view === 'topology' ? styles.activeViewTab : styles.viewTab}
+                data-testid="view-topology"
+                onClick={() => selectView('topology')}
+              >
+                {t('topology.viewNetwork')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="workspace-view-sequence"
+                aria-selected={view === 'sequence'}
+                aria-controls="workspace-view-panel"
+                className={view === 'sequence' ? styles.activeViewTab : styles.viewTab}
+                data-testid="view-sequence"
+                onClick={() => selectView('sequence')}
+              >
+                {t('topology.viewSequence')}
+              </button>
+            </div>
+            {!isMobile ? (
+              <button
+                type="button"
+                className={focusMode ? styles.activeFocusToggle : styles.focusToggle}
+                aria-pressed={focusMode}
+                data-testid="focus-toggle"
+                onClick={toggleFocus}
+              >
+                {focusMode ? t('focus.exit') : t('focus.enter')}
+              </button>
+            ) : null}
           </div>
         </header>
 
@@ -366,11 +541,12 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
           {inspectorOpen && currentPacket ? (
             <div ref={inspectorRef} className={styles.inspectorPanel} data-testid="inspector-panel">
               <PacketInspector
-                key={currentPacket.id}
+                key={`${currentPacket.id}:${initialFieldId ?? ''}`}
                 packet={currentPacket}
                 canPrevious={currentPacketIndex > 0}
                 canNext={currentPacketIndex >= 0 && currentPacketIndex < revealedPackets.length - 1}
                 modal={isMobile}
+                initialFieldId={initialFieldId}
                 onClose={closeInspector}
                 onPrevious={handleInspectorPrevious}
                 onNext={handleInspectorNext}
@@ -403,7 +579,7 @@ export function ProtocolWorkspace({ protocol }: ProtocolWorkspaceProps) {
           totalSteps={timeline.steps.length}
           completed={completed}
           detailMode={detailMode}
-          onShowOverview={showOverview}
+          onShowOverview={showOverviewAndNavigate}
           onResetProgress={() => resetProtocol(protocol.id)}
         />
       </div>

@@ -48,6 +48,54 @@
   background: var(--surface-2);
 }
 
+.searchTrigger {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.searchTrigger:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.searchLabel {
+  white-space: nowrap;
+}
+
+.searchKbd {
+  padding: 1px 4px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.helpButton {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.helpButton:hover {
+  color: var(--text);
+}
+
 .control,
 .activeControl,
 .themeToggle {
@@ -99,6 +147,22 @@
 }
 
 @media (max-width: 767px) {
+  .helpButton {
+    display: none;
+  }
+
+  .searchTrigger {
+    width: 30px;
+    height: 30px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .searchLabel,
+  .searchKbd {
+    display: none;
+  }
+
   .header,
   .main {
     padding-right: 16px;

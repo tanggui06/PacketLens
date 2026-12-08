@@ -18,6 +18,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<HomeRoute />} />
               <Route path="/protocol/:id" element={<ProtocolRoute />} />
+              <Route path="/protocol/:id/step/:index" element={<ProtocolRoute />} />
               {import.meta.env.DEV ? (
                 <Route path="/devices" element={<DeviceSheetRoute />} />
               ) : null}

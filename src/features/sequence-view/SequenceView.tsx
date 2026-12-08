@@ -47,7 +47,12 @@ export function SequenceView({ protocol, revealedPackets, currentPacket }: Seque
           const y = 80 + (packetIndex.get(packet.id) ?? 0) * 40;
           const current = packet.id === currentPacket?.id;
           return (
-            <g key={packet.id} className={current ? styles.currentMessage : undefined}>
+            <g
+              key={packet.id}
+              className={current ? styles.currentMessage : undefined}
+              data-testid="sequence-message"
+              data-current={current || undefined}
+            >
               <line
                 x1={x1}
                 y1={y}
