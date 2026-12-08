@@ -2,7 +2,7 @@
 
 > 日期：2026-12-08  
 > 依据：`docs/baseline/01-development-baseline.md` §14.2  
-> 说明：本表只记录当前证据与结论；“人工签字”项需项目负责人最终确认。
+> 说明：本表只记录当前证据与结论；项目负责人已于 2026-12-08 确认全部 P0 结论并签字。
 
 | ID | 能力 | 自动化 / 证据 | 结论 |
 |---|---|---|---|
@@ -26,9 +26,9 @@
 | P0-18 | 可访问性最小基线 | `a11y.spec.ts`（axe serious/critical）、快捷键 E2E、焦点陷阱、`aria-live` 当前步骤/数据包 | 通过（WCAG AA 全量属 P1） |
 | P0-19 | 基础减少动效 | `reduced-motion.spec.ts`；CSS `prefers-reduced-motion` | 通过 |
 | P0-20 | 性能测量 | `docs/performance.md`；`scripts/measure-performance.mjs` | 通过（本地 headless 记录） |
-| P0-21 | 目标浏览器冒烟 | `tests/matrix`；Chrome + Edge 自动化通过；Firefox/WebKit 已配置 | 部分通过：Firefox/WebKit 浏览器下载未完成；iOS Safari 手动待做 |
+| P0-21 | 目标浏览器冒烟 | `tests/matrix`；Chrome / Edge / Firefox / WebKit 4 条自动化通过；iOS Safari 真机手工冒烟通过 | 通过 |
 
 ## 备注
 
-- iOS Safari 与真实移动设备的手工冒烟仍需要人工执行。
+- iOS Safari 与真实移动设备的手工冒烟已于 2026-12-08 由项目负责人执行并通过。
 - 浏览器矩阵的自动化结果以 `docs/test-report.md` 中的最终命令输出为准。

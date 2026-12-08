@@ -1,8 +1,8 @@
 # PacketLens 测试记录
 
-> 当前阶段：C5 性能、可访问性与浏览器矩阵收口
+> 当前阶段：C5 完成，P0 验收已签字
 > 日期：2026-12-08
-> 环境：Node.js 24.12.0 / npm / Chrome + Edge（Playwright；Firefox/WebKit 下载未完成）
+> 环境：Node.js 24.12.0 / npm / Chrome + Edge + Firefox + WebKit（Playwright）/ iOS Safari 真机
 
 ## 1. 自动化结果
 
@@ -14,7 +14,7 @@
 | `npm run validate:data` | 6 个协议、561 个 zh key、561 个 en key；结构、golden fixtures、校验和通过 |
 | `npm run test:e2e` | 23 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、reduced motion、布局（Chrome） |
 | `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
-| `npm run test:e2e:matrix` | Chrome/Edge 2 条通过；Firefox/WebKit 已配置，浏览器下载未完成 |
+| `npm run test:e2e:matrix` | Chrome / Edge / Firefox / WebKit 4 条全部通过 |
 | `npm run build` | 通过；JS gzip 170.36 KB；CSS gzip 6.59 KB；PWA 预缓存 47 项 / 1090 KiB |
 | `npm run format:check` | 通过 |
 
@@ -122,7 +122,7 @@
 - 屏幕阅读器：`aria-live` 在暂停状态宣告当前步骤与当前数据包。
 - 减少动效：`reduced-motion.spec.ts` 断言飞行包隐藏、静态包显示，播放/步骤/检查器闭环可用。
 - 性能：`docs/performance.md` 记录 LCP、CLS、长任务、首屏 JS 与播放 FPS；首屏 JS 171.6 KB gzip，低于 250 KB 目标。
-- 浏览器矩阵：`playwright.matrix.config.ts` 覆盖 Chrome/Edge/Firefox/WebKit；本机 Chrome/Edge 通过，Firefox/WebKit 下载未完成。
+- 浏览器矩阵：`playwright.matrix.config.ts` 覆盖 Chrome/Edge/Firefox/WebKit；4 个浏览器全部通过；iOS Safari 真机手工冒烟通过。
 - P0 矩阵：[docs/acceptance/p0-matrix.md](../acceptance/p0-matrix.md)。
 
 ## 3. E2E 场景
@@ -202,8 +202,8 @@
 
 `tests/matrix/core.spec.ts`（`npm run test:e2e:matrix`）：
 
-1. Chrome/Edge 跑首页 → DNS 播放 → 步骤 → 检查器 → 字段 → 搜索 → 主题。
-2. Firefox/WebKit 项目已配置，待浏览器下载完成后补跑。
+1. Chrome/Edge/Firefox/WebKit 跑首页 → DNS 播放 → 步骤 → 检查器 → 字段 → 搜索 → 主题。
+2. 4 个浏览器项目全部通过；iOS Safari 真机手工冒烟另行记录。
 
 `tests/e2e/deeplink.spec.ts`：
 
@@ -244,7 +244,7 @@
 
 ## 4. 已知限制
 
-- E2E 主套件跑本机 Chrome；矩阵配置已加入 Edge/Firefox/WebKit，本机 Firefox/WebKit 浏览器下载未完成，iOS Safari 仍需手动冒烟。
+- E2E 主套件跑本机 Chrome；矩阵配置覆盖 Edge/Firefox/WebKit 且 4 个浏览器全部通过；iOS Safari 真机手工冒烟已于 2026-12-08 通过。
 - 主 JS chunk 约 574 KB minified / gzip 170 KB，构建仍有 500 KB 提示；gzip 目标已满足，路由/协议拆包作为后续优化。
 - 1280×800 下画布内检查器仍可能内部滚动；移动端已改为全屏层。
 - 390px 拓扑仍为整体缩放，节点标签偏小；移动端重排可作为后续视觉优化。
