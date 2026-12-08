@@ -1,8 +1,8 @@
 # PacketLens 测试记录
 
-> 当前阶段：C4 深链接、快捷键、搜索、专注模式与进度汇总完成
+> 当前阶段：C5 性能、可访问性与浏览器矩阵收口
 > 日期：2026-12-08
-> 环境：Node.js 24.12.0 / npm / Chrome（Playwright `channel: "chrome"`）
+> 环境：Node.js 24.12.0 / npm / Chrome + Edge（Playwright；Firefox/WebKit 下载未完成）
 
 ## 1. 自动化结果
 
@@ -10,11 +10,12 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 20 个测试文件，80 个测试通过 |
-| `npm run validate:data` | 6 个协议、559 个 zh key、559 个 en key；结构、golden fixtures、校验和通过 |
-| `npm run test:e2e` | 20 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、1920/1280/768/390/360 布局（Chrome） |
+| `npm run test` | 23 个测试文件，87 个测试通过 |
+| `npm run validate:data` | 6 个协议、561 个 zh key、561 个 en key；结构、golden fixtures、校验和通过 |
+| `npm run test:e2e` | 23 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、reduced motion、布局（Chrome） |
 | `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
-| `npm run build` | 通过；JS gzip 170.16 KB；CSS gzip 6.53 KB；PWA 预缓存 47 项 / 1089 KiB |
+| `npm run test:e2e:matrix` | Chrome/Edge 2 条通过；Firefox/WebKit 已配置，浏览器下载未完成 |
+| `npm run build` | 通过；JS gzip 170.36 KB；CSS gzip 6.59 KB；PWA 预缓存 47 项 / 1090 KiB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -114,6 +115,16 @@
 
 截图：[命令面板 1280](prototype/screenshots/c4-search-1280.png)、[快捷键帮助 1280](prototype/screenshots/c4-shortcuts-1280.png)、[专注模式 1280](prototype/screenshots/c4-focus-1280.png)、[目录折叠 1280](prototype/screenshots/c4-sidebar-collapsed-1280.png)、[首页进度 1280](prototype/screenshots/c4-home-progress-1280.png)、[移动端搜索 390](prototype/screenshots/c4-mobile-search-390.png)。
 
+## 2.8 C5 覆盖
+
+- 可访问性：`tests/e2e/a11y.spec.ts` 对首页、DNS 概览、步骤详情、检查器、命令面板、快捷键帮助、深色主题、移动端抽屉执行 axe（WCAG A/AA 标签），当前无 serious/critical。
+- 键盘与焦点：搜索触发按钮名称匹配、数据包滚动区可聚焦、对话框焦点陷阱、Esc 关闭、焦点恢复。
+- 屏幕阅读器：`aria-live` 在暂停状态宣告当前步骤与当前数据包。
+- 减少动效：`reduced-motion.spec.ts` 断言飞行包隐藏、静态包显示，播放/步骤/检查器闭环可用。
+- 性能：`docs/performance.md` 记录 LCP、CLS、长任务、首屏 JS 与播放 FPS；首屏 JS 171.6 KB gzip，低于 250 KB 目标。
+- 浏览器矩阵：`playwright.matrix.config.ts` 覆盖 Chrome/Edge/Firefox/WebKit；本机 Chrome/Edge 通过，Firefox/WebKit 下载未完成。
+- P0 矩阵：[docs/acceptance/p0-matrix.md](../acceptance/p0-matrix.md)。
+
 ## 3. E2E 场景
 
 `tests/e2e/dns.spec.ts`：
@@ -178,6 +189,22 @@
 1. 点击第 4 步，确认只标记 1 个 seen；刷新后保持；重置清空。
 2. 连续单步越过 4 个步骤，确认 92 ms 时为 4/5 且未完成；播放到 100 ms 后完成。
 
+`tests/e2e/a11y.spec.ts`：
+
+1. axe 扫描首页、DNS 概览、步骤详情、检查器、命令面板、快捷键帮助。
+2. 扫描深色主题和 390px 移动端工作区、目录抽屉。
+3. 断言无 serious/critical 违规。
+
+`tests/e2e/reduced-motion.spec.ts`：
+
+1. `emulateMedia({ reducedMotion: 'reduce' })` 后断言飞行包隐藏、静态包可见。
+2. 播放、步骤跳转、检查器打开闭环仍可用。
+
+`tests/matrix/core.spec.ts`（`npm run test:e2e:matrix`）：
+
+1. Chrome/Edge 跑首页 → DNS 播放 → 步骤 → 检查器 → 字段 → 搜索 → 主题。
+2. Firefox/WebKit 项目已配置，待浏览器下载完成后补跑。
+
 `tests/e2e/deeplink.spec.ts`：
 
 1. 直接打开 `/protocol/dns/step/3?view=sequence`，确认步骤、时序视图和时间。
@@ -217,11 +244,12 @@
 
 ## 4. 已知限制
 
-- E2E 主套件只跑本机 Chrome；Chromium/Firefox/WebKit 矩阵属于 C5。
-- 主 JS chunk 约 574 KB / gzip 170 KB，构建仍有 500 KB 提示；C5 做路由/协议数据拆包。
+- E2E 主套件跑本机 Chrome；矩阵配置已加入 Edge/Firefox/WebKit，本机 Firefox/WebKit 浏览器下载未完成，iOS Safari 仍需手动冒烟。
+- 主 JS chunk 约 574 KB minified / gzip 170 KB，构建仍有 500 KB 提示；gzip 目标已满足，路由/协议拆包作为后续优化。
 - 1280×800 下画布内检查器仍可能内部滚动；移动端已改为全屏层。
-- 390px 拓扑仍为整体缩放，节点标签偏小；移动端重排与视觉细化归 C5。
-- 完整 WCAG/axe、性能实测、目标浏览器矩阵属于 C5；C3/C4 已覆盖基础焦点陷阱、Esc、滚动锁、快捷键与搜索。
+- 390px 拓扑仍为整体缩放，节点标签偏小；移动端重排可作为后续视觉优化。
+- axe 只断言 serious/critical，完整 WCAG 2.2 AA 审计仍属 P1。
+- 性能数据来自本地 headless Chrome；FPS 53–58，目标设备有头浏览器仍需人工复测。
 - 搜索字段结果按“协议 + 字段名”去重，同一字段出现在多个包时只保留首个位置；需要逐包定位时仍使用数据包表格。
 - `vite-plugin-pwa` 带入的开发依赖有 4 个 moderate 级 glob/minimatch 告警；生产依赖 `npm audit --omit=dev` 为 0。
 - 设备素材来自用户提供的参考图；PWA 图标为本项目自绘。来源与授权记录见 `CREDITS.md`。

@@ -94,6 +94,7 @@ describe('ProtocolWorkspace', () => {
 
     const rows = screen.getAllByTestId('packet-row');
     expect(rows).toHaveLength(1);
+    expect(screen.getByTestId('live-status')).toHaveTextContent('当前数据包');
 
     fireEvent.click(rows[0]!);
     const inspector = screen.getByTestId('inspector');

@@ -122,6 +122,14 @@ export function ProtocolWorkspace({
     : -1;
   const deepLinkStep =
     initialStepNumber !== undefined ? (timeline.steps[initialStepNumber - 1] ?? null) : null;
+  const liveMessage = currentPacket
+    ? t('workspace.liveMessage', {
+        step: currentStep ? t(currentStep.titleKey) : '—',
+        packet: `${currentPacket.protocolLabel} · ${t(currentPacket.infoKey)}`,
+      })
+    : currentStep
+      ? t('workspace.liveStep', { step: t(currentStep.titleKey) })
+      : '';
 
   const lastTimeRef = useRef(virtualTimeMs);
   const restoredRef = useRef<string | null>(null);
@@ -424,6 +432,14 @@ export function ProtocolWorkspace({
       data-sidebar={isMobile ? undefined : sidebarOpen ? 'open' : 'closed'}
       data-focus={focusMode ? 'true' : undefined}
     >
+      <p
+        className="visually-hidden"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="live-status"
+      >
+        {status === 'playing' ? '' : liveMessage}
+      </p>
       {isMobile && drawerOpen ? (
         <div
           className={styles.drawerBackdrop}

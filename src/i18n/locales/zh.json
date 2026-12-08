@@ -42,6 +42,8 @@
     "noStep": "选择一个步骤，或播放时间轴。",
     "facts": "协议要点",
     "stepProgress": "步骤 {{current}} / {{total}}",
+    "liveStep": "当前步骤：{{step}}",
+    "liveMessage": "当前步骤：{{step}}；当前数据包：{{packet}}",
     "stepFact": {
       "time": "时间窗口",
       "direction": "方向",

@@ -42,6 +42,8 @@
     "noStep": "Choose a step or play the timeline.",
     "facts": "Protocol facts",
     "stepProgress": "Step {{current}} / {{total}}",
+    "liveStep": "Current step: {{step}}",
+    "liveMessage": "Current step: {{step}}; current packet: {{packet}}",
     "stepFact": {
       "time": "Time window",
       "direction": "Direction",
