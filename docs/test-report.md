@@ -1,6 +1,6 @@
 # PacketLens 测试记录
 
-> 当前阶段：P1 无障碍与移动拓扑完成；待人工审计与拆包
+> 当前阶段：P1 三项实现完成；待人工无障碍审计签字
 > 日期：2026-12-08
 > 环境：Node.js 24.12.0 / npm / Chrome + Edge + Firefox + WebKit（Playwright）/ iOS Safari 真机
 
@@ -11,11 +11,11 @@
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
 | `npm run test` | 27 个测试文件，96 个测试通过 |
-| `npm run validate:data` | 6 个协议、567 个 zh key、567 个 en key；结构、golden fixtures、校验和通过 |
+| `npm run validate:data` | 6 个协议、568 个 zh key、568 个 en key；结构、golden fixtures、校验和通过 |
 | `npm run test:e2e` | 38 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、移动拓扑、reduced motion、布局（Chrome） |
 | `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
 | `npm run test:e2e:matrix` | Chrome / Edge / Firefox / WebKit 4 条全部通过 |
-| `npm run build` | 通过；JS gzip 167.07 KB；CSS gzip 6.75 KB；PWA 预缓存 47 项 / 1099 KiB |
+| `npm run build` | 通过；入口 471.89 KB / 146.55 KB gzip；首屏 JS 171.08 KB；无 >500 KB chunk；PWA 预缓存 57 项 / 1107 KiB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -142,6 +142,15 @@
 - 移动画布最大宽度 520px，标签接近 1:1 渲染，页面保持无横向滚动。
 - 新增 `topology-layout.test.ts`、`topology-mobile.spec.ts`；刷新六协议 390px 与 DNS 768px 截图。
 
+## 2.11 P1 拆包覆盖
+
+- 路由 `HomeRoute`、`ProtocolRoute`、DEV 设备页改为 `React.lazy` + `Suspense`。
+- 命令面板改为按需加载，搜索按钮悬停/聚焦与 idle 时预取。
+- 首页改用 `src/data/manifest.ts` 轻量元数据，不再拉取六协议完整定义。
+- Rolldown 自动拆分协议路由、协议数据、面板与入口 chunk；入口 471.89 KB minified。
+- 加载态提供 `role="status"` 与隐藏 `h1`，避免懒加载期间出现无标题页面。
+- 离线 E2E 增加断网后打开命令面板并搜索 TLS。
+
 ## 3. E2E 场景
 
 `tests/e2e/dns.spec.ts`：
@@ -262,7 +271,7 @@
 ## 4. 已知限制
 
 - E2E 主套件跑本机 Chrome；矩阵配置覆盖 Edge/Firefox/WebKit 且 4 个浏览器全部通过；iOS Safari 真机手工冒烟已于 2026-12-08 通过。
-- 主 JS chunk 约 574 KB minified / gzip 170 KB，构建仍有 500 KB 提示；gzip 目标已满足，路由/协议拆包作为后续优化。
+- 入口 chunk 471.89 KB minified / 146.55 KB gzip；协议路由、协议数据与命令面板按需加载，无 500 KB 告警；`/protocol/dns` 首屏 JS 约 171.08 KB gzip。
 - 1280×800 下画布内检查器仍可能内部滚动；移动端已改为全屏层。
 - 390px 与 768px 拓扑使用分层紧凑布局；1024px 及以上保持桌面布局。移动端画布纵向变长，页面可正常纵向滚动。
 - axe 已扩展为 WCAG 2.2 A/AA 全量标签并启用 `target-size`，当前零违规；NVDA/VoiceOver、真实 200% 缩放等人工审计仍待签字，见 [docs/acceptance/p1-wcag-2.2-aa.md](../acceptance/p1-wcag-2.2-aa.md)。

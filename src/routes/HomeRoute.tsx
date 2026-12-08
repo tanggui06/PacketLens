@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useProgressStore } from '../app/store/progress';
-import { PROTOCOLS } from '../data/registry';
+import { PROTOCOL_SUMMARIES } from '../data/manifest';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import styles from './HomeRoute.module.css';
 
@@ -16,7 +16,7 @@ export function HomeRoute() {
     (entry) => !entry.completed && entry.seenSteps.length > 0,
   ).length;
   const hasProgress = completed > 0 || inProgress > 0;
-  const knownLastProtocol = PROTOCOLS.find((protocol) => protocol.id === lastProtocolId);
+  const knownLastProtocol = PROTOCOL_SUMMARIES.find((protocol) => protocol.id === lastProtocolId);
   const lastEntry = knownLastProtocol ? protocolProgress[knownLastProtocol.id] : undefined;
   const continueTo = knownLastProtocol
     ? `/protocol/${knownLastProtocol.id}${
@@ -40,7 +40,7 @@ export function HomeRoute() {
             {t('home.progressTitle')}
           </h2>
           <p className={styles.progressText}>
-            {t('home.completedSummary', { completed, total: PROTOCOLS.length })}
+            {t('home.completedSummary', { completed, total: PROTOCOL_SUMMARIES.length })}
           </p>
           {inProgress > 0 ? (
             <p className={styles.progressText}>{t('home.inProgress', { count: inProgress })}</p>

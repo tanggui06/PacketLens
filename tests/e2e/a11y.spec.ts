@@ -62,6 +62,7 @@ test('core pages and overlays pass axe checks', async ({ page }) => {
 test('mobile drawer passes axe checks', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/protocol/dns');
+  await expect(page.getByTestId('protocol-title')).toHaveText('DNS');
   await expectNoViolations(page, 'mobile workspace');
 
   await page.getByTestId('catalog-trigger').click();

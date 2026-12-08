@@ -42,6 +42,11 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {},
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,
