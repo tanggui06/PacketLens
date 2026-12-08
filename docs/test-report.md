@@ -10,7 +10,7 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 27 个测试文件，96 个测试通过 |
+| `npm run test` | 28 个测试文件，97 个测试通过 |
 | `npm run validate:data` | 6 个协议、568 个 zh key、568 个 en key；结构、golden fixtures、校验和通过 |
 | `npm run test:e2e` | 38 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、移动拓扑、reduced motion、布局（Chrome） |
 | `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
