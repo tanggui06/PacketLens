@@ -2,6 +2,7 @@
   "app": {
     "title": "PacketLens",
     "kicker": "网络协议可视化实验室",
+    "offline": "离线",
     "skipToContent": "跳到主要内容",
     "errorHeading": "页面加载出错",
     "errorSummary": "请刷新页面；如果问题持续出现，请查看控制台。"

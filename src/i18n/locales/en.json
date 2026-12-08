@@ -2,6 +2,7 @@
   "app": {
     "title": "PacketLens",
     "kicker": "Network protocol visual lab",
+    "offline": "Offline",
     "skipToContent": "Skip to main content",
     "errorHeading": "Something went wrong",
     "errorSummary": "Refresh the page. If the problem continues, check the console."
