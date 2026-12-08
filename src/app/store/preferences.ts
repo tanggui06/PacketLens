@@ -1,6 +1,34 @@
 import { create } from 'zustand';
-import { DEFAULT_PREFERENCES, type PreferencesV1 } from '../../domain/schemas';
+import type { PreferencesV1 } from '../../domain/schemas';
+import { readPreferences, writePreferences } from '../../lib/storage';
+import type { Language, Theme } from '../../lib/preferences';
 
-export const usePreferencesStore = create<PreferencesV1>(() => ({
-  ...DEFAULT_PREFERENCES,
+export interface PreferencesStore extends PreferencesV1 {
+  setTheme: (theme: Theme) => void;
+  setLang: (lang: Language) => void;
+}
+
+function toPreferences(state: PreferencesStore): PreferencesV1 {
+  return {
+    version: 1,
+    theme: state.theme,
+    lang: state.lang,
+    view: state.view,
+    sidebarOpen: state.sidebarOpen,
+    speed: state.speed,
+  };
+}
+
+const initial = readPreferences();
+
+export const usePreferencesStore = create<PreferencesStore>((set, get) => ({
+  ...initial,
+  setTheme: (theme) => {
+    writePreferences({ ...toPreferences(get()), theme });
+    set({ theme });
+  },
+  setLang: (lang) => {
+    writePreferences({ ...toPreferences(get()), lang });
+    set({ lang });
+  },
 }));

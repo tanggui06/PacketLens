@@ -1,5 +1,6 @@
 .detail {
   display: grid;
+  align-content: start;
   gap: 4px;
   padding: 10px 12px;
   border: 1px solid var(--border);
@@ -38,10 +39,19 @@
   color: var(--text);
 }
 
+.progress {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
 .title {
   margin: 0;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1.25;
 }
 
 .subtitle {
@@ -52,10 +62,42 @@
 }
 
 .description {
-  margin: 0;
+  margin: 2px 0 0;
   color: var(--text-muted);
   font-size: 13px;
-  line-height: 1.55;
+  line-height: 1.6;
+}
+
+.facts {
+  display: grid;
+  gap: 0;
+  margin: 8px 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.facts div {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.facts dt {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: right;
 }
 
 .muted {

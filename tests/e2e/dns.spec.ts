@@ -12,6 +12,9 @@ test('DNS vertical slice: play, step jump, packet inspection, and progress resto
   await expect(page.getByTestId('protocol-overview')).toBeVisible();
   await page.getByTestId('step-button').nth(1).click();
   await expect(page.getByTestId('step-detail')).toBeVisible();
+  await expect(page.getByTestId('step-detail')).toContainText('步骤 2 / 5');
+  await expect(page.getByTestId('step-facts')).toContainText('时间窗口');
+  await expect(page.getByTestId('step-facts')).toContainText('12 ms – 22 ms');
   await expect(page.getByTestId('protocol-overview')).toHaveCount(0);
   await page.getByRole('button', { name: '概览' }).click();
   await expect(page.getByTestId('protocol-overview')).toBeVisible();

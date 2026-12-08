@@ -2,6 +2,7 @@
   "app": {
     "title": "PacketLens",
     "kicker": "网络协议可视化实验室",
+    "offline": "离线",
     "skipToContent": "跳到主要内容",
     "errorHeading": "页面加载出错",
     "errorSummary": "请刷新页面；如果问题持续出现，请查看控制台。"
@@ -21,7 +22,9 @@
     "back": "返回首页"
   },
   "catalog": {
-    "title": "互联网协议"
+    "title": "互联网协议",
+    "open": "目录",
+    "close": "关闭目录"
   },
   "workspace": {
     "steps": "步骤",
@@ -32,7 +35,23 @@
     "packetFlow": "数据包流",
     "views": "视图",
     "noStep": "选择一个步骤，或播放时间轴。",
-    "facts": "协议要点"
+    "facts": "协议要点",
+    "stepProgress": "步骤 {{current}} / {{total}}",
+    "stepFact": {
+      "time": "时间窗口",
+      "direction": "方向",
+      "packets": "数据包",
+      "protocol": "协议",
+      "directionBoth": "{{from}} ↔ {{to}}",
+      "directionOneWay": "{{from}} → {{to}}"
+    }
+  },
+  "preferences": {
+    "language": "语言",
+    "themeLight": "浅色",
+    "themeDark": "深色",
+    "switchToLight": "切换到浅色主题",
+    "switchToDark": "切换到深色主题"
   },
   "timeline": {
     "play": "播放",

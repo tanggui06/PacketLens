@@ -1,6 +1,6 @@
 # PacketLens 测试记录
 
-> 当前阶段：C2 协议内容开发（六协议完成）
+> 当前阶段：C3 主题、双语、响应式与 PWA 离线完成
 > 日期：2026-12-08
 > 环境：Node.js 24.12.0 / npm / Chrome（Playwright `channel: "chrome"`）
 
@@ -10,10 +10,11 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 15 个测试文件，59 个测试通过 |
-| `npm run validate:data` | 6 个协议、517 个 zh key、517 个 en key；结构、golden fixtures、校验和通过 |
-| `npm run test:e2e` | 11 条通过：六协议闭环 + 1920/1280/768/390/360 布局（Chrome） |
-| `npm run build` | 通过；JS gzip 162.22 KB |
+| `npm run test` | 17 个测试文件，67 个测试通过 |
+| `npm run validate:data` | 6 个协议、525 个 zh key、525 个 en key；结构、golden fixtures、校验和通过 |
+| `npm run test:e2e` | 16 条通过：六协议闭环、主题/语言、进度、移动端抽屉/全屏检查器、1920/1280/768/390/360 布局（Chrome） |
+| `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
+| `npm run build` | 通过；JS gzip 165.45 KB；PWA 预缓存 47 项 / 1067 KiB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -91,6 +92,17 @@
 - 3 组 golden fixtures：Initial、Handshake、1-RTT；断言 QUIC 头、包号、payload 边界与 UDP checksum。
 - `/protocol/http3` E2E 覆盖 Initial 头、1-RTT 短头、QPACK 文案和 opaque 层。
 
+## 2.6 C3 覆盖
+
+- 主题：`light`/`dark` 令牌完整；`index.html` 在首屏绘制前读取偏好并设置 `data-theme`；顶栏切换立即写入 `packetlens:preferences:v1`，刷新保持。
+- 语言：偏好优先，其次浏览器 zh/en，最后 zh；顶栏切换后同步 `html lang`、文案与 `theme-color`；无 raw key。
+- 响应式：<768 目录改为抽屉，支持遮罩、Esc、关闭按钮、焦点陷阱、滚动锁和触发按钮焦点恢复；选中协议/步骤后自动关闭。
+- 检查器：桌面为画布内嵌面板；<768 为全屏模态（390×844 实测覆盖视口），支持 Esc、焦点恢复和滚动锁。
+- 进度：点击步骤只标记该步骤；单步越过步骤 `endMs`（含恰好相等）标记 seen；完成需要全部步骤 seen；刷新恢复；重置清空。
+- PWA：`vite-plugin-pwa` 生成 manifest 与 Workbox Service Worker；预缓存 app shell、6 协议资源、设备素材与图标；生产构建注册 SW，离线显示顶栏提示。
+
+截图：[浅色 1280](prototype/screenshots/c3-light-1280.png)、[深色 1280](prototype/screenshots/c3-dark-1280.png)、[英文深色 1280](prototype/screenshots/c3-en-dark-1280.png)、[移动端抽屉 390](prototype/screenshots/c3-mobile-drawer-390.png)、[移动端全屏检查器 390](prototype/screenshots/c3-mobile-inspector-390.png)。
+
 ## 3. E2E 场景
 
 `tests/e2e/dns.spec.ts`：
@@ -138,19 +150,42 @@
 3. 打开 1-RTT 请求包，确认 QUIC Packet 层、Packet Number 2 和 QPACK 信息。
 4. 打开 Encrypted 1-RTT payload，确认 opaque 层无字段。
 
+`tests/e2e/preferences.spec.ts`：
+
+1. 切换深色主题，确认 `data-theme` 与背景计算样式变化。
+2. 刷新后保持深色；切换语言到 en，确认 `html lang`、概览与目录文案。
+3. 刷新后保持 en，切回中文；断言无 raw key。
+
+`tests/e2e/mobile.spec.ts`：
+
+1. 390px 下目录默认隐藏，点“目录”打开抽屉，确认 `aria-modal`、焦点进入、body 滚动锁定。
+2. 点击遮罩关闭；重新打开后点击步骤，确认抽屉关闭并显示步骤详情，焦点回到触发按钮。
+3. 点击数据包，确认检查器全屏覆盖 390×844；Esc 关闭、焦点回到数据包行、滚动锁解除。
+
+`tests/e2e/progress.spec.ts`：
+
+1. 点击第 4 步，确认只标记 1 个 seen；刷新后保持；重置清空。
+2. 连续单步越过 4 个步骤，确认 92 ms 时为 4/5 且未完成；播放到 100 ms 后完成。
+
 `tests/e2e/layout.spec.ts`：
 
 - 1920/1280/768/390/360 下断言 `scrollWidth <= clientWidth`。
 - 1920/1280 断言桌面无页面纵向滚动；1280 目录 280–320、右栏 320–360、底部 300–400，且底部跨中+右。
 - 1920 可见数据行 ≥7，1280 可见数据行 ≥5；当前包行始终在表格可视区。
-- 切换时序、打开检查器后再次断言无页面横向滚动。
+- <768 断言目录隐藏、目录触发按钮可见；切换时序、打开检查器后再次断言无页面横向滚动。
+
+`tests/offline/offline.spec.ts`（`npm run test:e2e:offline`）：
+
+1. 生产构建 + preview 首次加载，等待 Service Worker 激活并接管页面。
+2. 断网重载，确认应用、离线提示和 DNS 播放闭环可用。
+3. 断网访问 6 个协议路径，确认标题均正常渲染。
 
 ## 4. 已知限制
 
-- E2E 只跑本机 Chrome；Chromium/Firefox/WebKit 矩阵属于 C5。
-- 主 JS chunk 已超过 500 KB（约 548 KB），构建有提示；C5 做路由/协议数据拆包。
-- 1280×800 下右栏概览 + 步骤详情接近占满上区，检查器内部需要滚动才能看到完整 hex；属于短视口限制，C3 再优化抽屉/全屏检查器。
-- 深色主题切换尚未接入；素材自带的浅色投影在深色预览中偏亮，C3 处理。
-- 390px 拓扑为整体缩放，标签偏小；C3 做移动端重排。
-- 完整 WCAG、性能实测、离线与 6 协议覆盖仍待后续阶段。
-- 设备素材来自用户提供的参考图，来源与授权记录见 `CREDITS.md`。
+- E2E 主套件只跑本机 Chrome；Chromium/Firefox/WebKit 矩阵属于 C5。
+- 主 JS chunk 约 558 KB / gzip 165 KB，构建仍有 500 KB 提示；C5 做路由/协议数据拆包。
+- 1280×800 下画布内检查器仍可能内部滚动；移动端已改为全屏层。
+- 390px 拓扑仍为整体缩放，节点标签偏小；移动端重排与视觉细化归 C5。
+- 完整 WCAG/axe、性能实测、目标浏览器矩阵属于 C5；C3 已覆盖基础焦点陷阱、Esc、滚动锁。
+- `vite-plugin-pwa` 带入的开发依赖有 4 个 moderate 级 glob/minimatch 告警；生产依赖 `npm audit --omit=dev` 为 0。
+- 设备素材来自用户提供的参考图；PWA 图标为本项目自绘。来源与授权记录见 `CREDITS.md`。

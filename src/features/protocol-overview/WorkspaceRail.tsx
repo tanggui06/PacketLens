@@ -26,6 +26,9 @@ export function WorkspaceRail({
   onResetProgress,
 }: WorkspaceRailProps) {
   const { t } = useTranslation();
+  const stepPackets = currentStep
+    ? protocol.timeline.packets.filter((packet) => packet.stepId === currentStep.id)
+    : [];
 
   return (
     <aside
@@ -34,7 +37,13 @@ export function WorkspaceRail({
       data-testid="context-rail"
     >
       {detailMode === 'step' ? (
-        <StepDetail step={currentStep} onBack={onShowOverview} />
+        <StepDetail
+          step={currentStep}
+          totalSteps={totalSteps}
+          packets={stepPackets}
+          nodes={protocol.scene.nodes}
+          onBack={onShowOverview}
+        />
       ) : (
         <ProtocolOverview
           protocol={protocol}

@@ -15,7 +15,7 @@ export default defineConfig({
       // Use the locally installed Chrome for C1. The bundled browser matrix
       // (Chromium/Firefox/WebKit) belongs to C5.
       name: 'chrome',
-      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
+      use: { ...devices['Desktop Chrome'], channel: 'chrome', locale: 'zh-CN' },
     },
   ],
   webServer: {
