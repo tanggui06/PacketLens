@@ -2,7 +2,7 @@
 
 PacketLens 是一个交互式网络协议可视化实验室，用拓扑、时序、时间轴和数据包检查器展示协议的工作过程。
 
-当前处于 **C2 协议内容开发（六协议完成）**：DNS、TCP、TLS 1.3、HTTP/1.1、HTTP/2、HTTP/3 均已有场景、golden fixtures 与 E2E；下一步是 C2 复核/合并，再进入 C3。
+当前处于 **C3 完成**：六协议内容已通过 RFC 复核并合入 `main`；主题、zh/en、移动端抽屉/全屏检查器、进度持久化与 PWA 离线均已接入。下一步是 C4/C5。
 
 ## 环境
 
@@ -18,9 +18,10 @@ npm run dev           # Vite 开发服务器
 npm run typecheck     # tsc --noEmit
 npm run lint          # ESLint
 npm run test          # Vitest 单元/组件测试
-npm run validate:data # DNS 数据、golden fixtures 与 i18n key 校验
-npm run test:e2e      # Playwright DNS 闭环 + 1920/1280/768/390/360 布局
-npm run build         # 类型检查 + 生产构建
+npm run validate:data # 六协议数据、golden fixtures 与 i18n key 校验
+npm run test:e2e      # Playwright 六协议、偏好、移动端、进度与布局
+npm run test:e2e:offline # 生产预览 + Service Worker 断网重载
+npm run build         # 类型检查 + 生产构建（含 PWA manifest/SW）
 ```
 
 开发环境额外路由：
@@ -54,7 +55,7 @@ npm run build         # 类型检查 + 生产构建
 - 步骤切换驱动拓扑路径和节点状态；数据包表格标记当前步骤行，当前包自动滚入可视区。
 - 设备图形直接使用用户提供的矢量与位图素材（`public/devices/`）。
 - 暖纸 + 深海蓝令牌；链路/网格改为蓝色体系；深浅对比度测试。
-- 59 个单元/组件测试、11 条 E2E；六协议 golden fixtures 与 i18n key parity 通过。
+- 当前 67 个单元/组件测试、16 条 E2E + 1 条离线 E2E；六协议 golden fixtures 与 i18n key parity 通过。
 
 ## C2 进度
 
@@ -103,7 +104,19 @@ npm run build         # 类型检查 + 生产构建
 - 3 组 golden fixtures：Initial、Handshake、1-RTT；断言 QUIC 头、包号、加密边界与 checksum。
 - `/protocol/http3` E2E 覆盖 Initial、1-RTT 和 opaque payload。
 
-C2 六协议均已完成。下一步：人工 RFC 复核、合并到 `develop`，然后进入 C3（主题/语言切换 UI、PWA/离线、响应式细化）。
+C2 六协议均已完成，五份复核记录已于 2026-12-08 通过人工签字并合入 `main`。
+
+## C3 进度
+
+已完成：
+
+- **主题**：浅色/深色切换；`data-theme`、`color-scheme`、`theme-color` 同步；首屏绘制前应用存储偏好，刷新保持。
+- **语言**：zh/en 顶栏切换；偏好 → 浏览器语言 → zh；同步 `html lang`；无 raw key。
+- **响应式**：<768 目录为抽屉（遮罩、Esc、焦点陷阱、滚动锁、焦点恢复）；<768 检查器为全屏模态；768 及以上保持工作台布局。
+- **进度**：步骤跳转只标记当前步骤；单步/播放越过步骤边界标记 seen；完成需要全部步骤；刷新恢复；可重置。
+- **PWA 离线**：`vite-plugin-pwa` + Workbox；manifest、自有图标、预缓存 47 项；断网重载后 6 协议仍可打开并完成 DNS 闭环；顶栏显示离线状态。
+
+验证：`npm run test:e2e:offline` 使用生产构建 + preview，等待 Service Worker 接管后断网重载。
 
 ## 许可与第三方资产
 
