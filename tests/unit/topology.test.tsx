@@ -18,6 +18,19 @@ interface RenderTopologyOptions {
   inspectorOpen?: boolean;
 }
 
+function setCompactMatchMedia(matches: boolean) {
+  window.matchMedia = ((query: string) => ({
+    matches,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia;
+}
+
 function renderTopology({
   currentPacket = null,
   inFlight = [],
@@ -131,5 +144,21 @@ describe('TopologyView', () => {
     renderTopology({ inFlight: [{ packet, progress: 0.5 }] });
 
     expect(screen.getByTestId('in-flight-label')).toHaveTextContent('DNS');
+  });
+
+  it('uses the compact layout below the tablet breakpoint', () => {
+    setCompactMatchMedia(true);
+    renderTopology();
+
+    const svg = screen.getByTestId('topology-svg');
+    expect(svg).toHaveAttribute('data-layout', 'compact');
+    expect(svg).toHaveAttribute('viewBox', '0 0 360 654');
+
+    const transforms = screen
+      .getAllByTestId('topology-node')
+      .map((node) => node.getAttribute('transform'));
+    expect(new Set(transforms).size).toBe(transforms.length);
+
+    setCompactMatchMedia(false);
   });
 });

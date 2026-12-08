@@ -1,6 +1,6 @@
 # PacketLens 测试记录
 
-> 当前阶段：P1 无障碍自动化完成，待人工审计签字
+> 当前阶段：P1 无障碍与移动拓扑完成；待人工审计与拆包
 > 日期：2026-12-08
 > 环境：Node.js 24.12.0 / npm / Chrome + Edge + Firefox + WebKit（Playwright）/ iOS Safari 真机
 
@@ -10,12 +10,12 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 26 个测试文件，91 个测试通过 |
+| `npm run test` | 27 个测试文件，96 个测试通过 |
 | `npm run validate:data` | 6 个协议、567 个 zh key、567 个 en key；结构、golden fixtures、校验和通过 |
-| `npm run test:e2e` | 35 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、reduced motion、布局（Chrome） |
+| `npm run test:e2e` | 38 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、移动拓扑、reduced motion、布局（Chrome） |
 | `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
 | `npm run test:e2e:matrix` | Chrome / Edge / Firefox / WebKit 4 条全部通过 |
-| `npm run build` | 通过；JS gzip 171.83 KB；CSS gzip 6.85 KB；PWA 预缓存 47 项 / 1096 KiB |
+| `npm run build` | 通过；JS gzip 167.07 KB；CSS gzip 6.75 KB；PWA 预缓存 47 项 / 1099 KiB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -133,6 +133,14 @@
 - 新增：路由标题与顶层路由焦点/宣告、持久化单键快捷键开关、完整 tab 键盘行为、对话框栈、SVG 描述。
 - 新增测试：`a11y-reflow.spec.ts`、`route-meta.spec.ts`、`keyboard-a11y.spec.ts`，以及 tabs/dialog-stack/error-fallback 单测。
 - 人工审计记录：[docs/acceptance/p1-wcag-2.2-aa.md](../acceptance/p1-wcag-2.2-aa.md)。
+
+## 2.10 P1 移动拓扑覆盖
+
+- 新增 `src/engines/topology/layout.ts`：桌面保持原始坐标；≤1023px 使用分层紧凑布局。
+- 四节点协议纵向排列；DNS 的 resolver/root/tld/authoritative 排成 2×2，保留星形语义。
+- 箭头裁剪改为按设备包围盒计算，避免纵向链路箭头进入 72px 图标。
+- 移动画布最大宽度 520px，标签接近 1:1 渲染，页面保持无横向滚动。
+- 新增 `topology-layout.test.ts`、`topology-mobile.spec.ts`；刷新六协议 390px 与 DNS 768px 截图。
 
 ## 3. E2E 场景
 
@@ -256,7 +264,7 @@
 - E2E 主套件跑本机 Chrome；矩阵配置覆盖 Edge/Firefox/WebKit 且 4 个浏览器全部通过；iOS Safari 真机手工冒烟已于 2026-12-08 通过。
 - 主 JS chunk 约 574 KB minified / gzip 170 KB，构建仍有 500 KB 提示；gzip 目标已满足，路由/协议拆包作为后续优化。
 - 1280×800 下画布内检查器仍可能内部滚动；移动端已改为全屏层。
-- 390px 拓扑仍为整体缩放，节点标签偏小；移动端重排可作为后续视觉优化。
+- 390px 与 768px 拓扑使用分层紧凑布局；1024px 及以上保持桌面布局。移动端画布纵向变长，页面可正常纵向滚动。
 - axe 已扩展为 WCAG 2.2 A/AA 全量标签并启用 `target-size`，当前零违规；NVDA/VoiceOver、真实 200% 缩放等人工审计仍待签字，见 [docs/acceptance/p1-wcag-2.2-aa.md](../acceptance/p1-wcag-2.2-aa.md)。
 - 性能数据来自本地 headless Chrome；FPS 53–58，目标设备有头浏览器仍需人工复测。
 - 搜索字段结果按“协议 + 字段名”去重，同一字段出现在多个包时只保留首个位置；需要逐包定位时仍使用数据包表格。

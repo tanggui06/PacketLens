@@ -222,6 +222,26 @@
   }
 }
 
+.compactCanvas {
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.canvas[data-layout='compact'] .nodeLabel,
+.canvas[data-layout='compact'] .nodeLabelRight,
+.canvas[data-layout='compact'] .idleLabel,
+.canvas[data-layout='compact'] .idleLabelRight,
+.canvas[data-layout='compact'] .currentName,
+.canvas[data-layout='compact'] .currentNameRight,
+.canvas[data-layout='compact'] .nodeAddress,
+.canvas[data-layout='compact'] .nodeAddressRight,
+.canvas[data-layout='compact'] .currentAddress,
+.canvas[data-layout='compact'] .currentAddressRight {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+
 @media (max-width: 1279px) {
   .section {
     height: auto;
