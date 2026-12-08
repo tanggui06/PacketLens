@@ -2,7 +2,7 @@
 
 PacketLens 是一个交互式网络协议可视化实验室，用拓扑、时序、时间轴和数据包检查器展示协议的工作过程。
 
-当前处于 **C4 完成**：六协议内容、主题/双语、响应式、PWA 离线已完成；深链接、快捷键、命令面板搜索、专注模式、目录折叠与进度汇总均已接入。下一步是 C5 质量收口。
+当前处于 **C5 自动化收口**：C0–C4 已完成；axe 可访问性、减少动效、性能测量与 Chrome/Edge 矩阵已接入。Firefox/WebKit 浏览器下载与 iOS Safari 手动冒烟待补齐。
 
 ## 环境
 
@@ -21,6 +21,7 @@ npm run test          # Vitest 单元/组件测试
 npm run validate:data # 六协议数据、golden fixtures 与 i18n key 校验
 npm run test:e2e      # Playwright 六协议、偏好、进度、深链接、搜索、快捷键、移动端与布局
 npm run test:e2e:offline # 生产预览 + Service Worker 断网重载
+npm run test:e2e:matrix  # Chrome/Edge/Firefox/WebKit 核心闭环
 npm run build         # 类型检查 + 生产构建（含 PWA manifest/SW）
 ```
 
@@ -55,7 +56,7 @@ npm run build         # 类型检查 + 生产构建（含 PWA manifest/SW）
 - 步骤切换驱动拓扑路径和节点状态；数据包表格标记当前步骤行，当前包自动滚入可视区。
 - 设备图形直接使用用户提供的矢量与位图素材（`public/devices/`）。
 - 暖纸 + 深海蓝令牌；链路/网格改为蓝色体系；深浅对比度测试。
-- 当前 80 个单元/组件测试、20 条 E2E + 1 条离线 E2E；六协议 golden fixtures 与 i18n key parity 通过。
+- 当前 87 个单元/组件测试、23 条 E2E + 1 条离线 E2E；六协议 golden fixtures 与 i18n key parity 通过。
 
 ## C2 进度
 
@@ -127,7 +128,16 @@ C2 六协议均已完成，五份复核记录已于 2026-12-08 通过人工签�
 - **目录折叠**：桌面/平板折叠目录并持久化到 `packetlens:preferences:v1`；移动端 `L` 切换抽屉。
 - **进度汇总**：首页显示已完成/进行中协议数，并可直接继续上次步骤。
 
-当前验证：`npm run test:e2e` 20 条，覆盖六协议、偏好、进度、深链接、搜索、快捷键、移动端和 5 个布局断点。
+当前验证：`npm run test:e2e` 覆盖六协议、偏好、进度、深链接、搜索、快捷键、移动端、axe 和 5 个布局断点。
+
+## C5 进度
+
+- **可访问性**：axe（WCAG A/AA 标签）覆盖首页、协议工作台、步骤详情、检查器、命令面板、帮助、深色主题、移动端抽屉；当前无 serious/critical。
+- **屏幕阅读器**：暂停时通过 `aria-live` 宣告当前步骤与数据包；数据包滚动区可键盘聚焦。
+- **减少动效**：`prefers-reduced-motion` 下隐藏飞行包、保留静态位置，核心闭环可用。
+- **性能**：首屏 JS 约 171.6 KB gzip（目标 ≤250 KB）；LCP 316–376 ms、CLS 0、无长任务；详见 [docs/performance.md](docs/performance.md)。
+- **浏览器矩阵**：Chrome/Edge 核心闭环通过；Firefox/WebKit 配置已加入，浏览器下载与 iOS Safari 手动冒烟待补。
+- **验收矩阵**：[docs/acceptance/p0-matrix.md](docs/acceptance/p0-matrix.md)。
 
 ## 许可与第三方资产
 

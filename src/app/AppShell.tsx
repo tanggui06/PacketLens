@@ -77,7 +77,7 @@ export function AppShell({ children }: AppShellProps) {
           <button
             type="button"
             className={styles.searchTrigger}
-            aria-label={t('search.open')}
+            aria-label={`${t('search.open')} ${t('search.shortcut')}`}
             data-testid="search-trigger"
             onClick={() => {
               setHelpOpen(false);
@@ -94,7 +94,9 @@ export function AppShell({ children }: AppShellProps) {
               />
             </svg>
             <span className={styles.searchLabel}>{t('search.open')}</span>
-            <kbd className={styles.searchKbd}>{t('search.shortcut')}</kbd>
+            <kbd className={styles.searchKbd} aria-hidden="true">
+              {t('search.shortcut')}
+            </kbd>
           </button>
           {offline ? (
             <span className={styles.offline} role="status" data-testid="offline-badge">

@@ -49,7 +49,14 @@ export function PacketTable({
       <h2 id="packet-table-title" className={styles.title}>
         {t('packetTable.title')}
       </h2>
-      <div ref={scrollRef} className={styles.scroll} data-testid="packet-table-scroll">
+      <div
+        ref={scrollRef}
+        className={styles.scroll}
+        tabIndex={0}
+        role="region"
+        aria-labelledby="packet-table-title"
+        data-testid="packet-table-scroll"
+      >
         <table className={styles.table}>
           <colgroup>
             <col className={styles.colNumber} />
