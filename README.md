@@ -2,13 +2,13 @@
 
 PacketLens 是一个交互式网络协议可视化实验室，用拓扑、时序、时间轴和数据包检查器展示协议的工作过程。
 
-当前处于 **C5 自动化收口**：C0–C4 已完成；axe 可访问性、减少动效、性能测量与 Chrome/Edge 矩阵已接入。Firefox/WebKit 浏览器下载与 iOS Safari 手动冒烟待补齐。
+当前处于 **首期完成、待部署**：C0–C5 已完成，P0 验收矩阵已签字；Chrome/Edge/Firefox/WebKit 矩阵与 iOS Safari 真机冒烟通过。部署目标为阿里云 ECS + Nginx，见 [docs/deployment.md](docs/deployment.md)。
 
 ## 环境
 
 - Node.js >= 22.12（当前验证版本 24.12.0）
 - npm
-- Chrome（E2E 使用本机 Chrome `channel: "chrome"`；完整浏览器矩阵在 C5）
+- Chrome（E2E 主套件）；Chrome/Edge/Firefox/WebKit（浏览器矩阵）
 
 ## 命令
 
@@ -33,6 +33,7 @@ npm run build         # 类型检查 + 生产构建（含 PWA manifest/SW）
 
 - 需求合同：[claude.md](claude.md)
 - 冻结基线：[docs/baseline/01-development-baseline.md](docs/baseline/01-development-baseline.md)
+- 部署说明：[docs/deployment.md](docs/deployment.md)
 - C1.5 视觉审查：[docs/prototype/c1.5-visual-review.md](docs/prototype/c1.5-visual-review.md)
 - C2 TCP 复核：[docs/prototype/c2-tcp-review.md](docs/prototype/c2-tcp-review.md)
 - C2 TLS 复核：[docs/prototype/c2-tls-review.md](docs/prototype/c2-tls-review.md)
@@ -136,8 +137,12 @@ C2 六协议均已完成，五份复核记录已于 2026-12-08 通过人工签�
 - **屏幕阅读器**：暂停时通过 `aria-live` 宣告当前步骤与数据包；数据包滚动区可键盘聚焦。
 - **减少动效**：`prefers-reduced-motion` 下隐藏飞行包、保留静态位置，核心闭环可用。
 - **性能**：首屏 JS 约 171.6 KB gzip（目标 ≤250 KB）；LCP 316–376 ms、CLS 0、无长任务；详见 [docs/performance.md](docs/performance.md)。
-- **浏览器矩阵**：Chrome/Edge 核心闭环通过；Firefox/WebKit 配置已加入，浏览器下载与 iOS Safari 手动冒烟待补。
-- **验收矩阵**：[docs/acceptance/p0-matrix.md](docs/acceptance/p0-matrix.md)。
+- **浏览器矩阵**：Chrome/Edge/Firefox/WebKit 核心闭环全部通过；iOS Safari 真机手工冒烟通过。
+- **验收矩阵**：[docs/acceptance/p0-matrix.md](docs/acceptance/p0-matrix.md)，项目负责人已签字。
+
+## 部署
+
+阿里云 ECS + Nginx 的构建、上传、SPA 回退、Service Worker 缓存策略与上线验收见 [docs/deployment.md](docs/deployment.md)。
 
 ## 许可与第三方资产
 
