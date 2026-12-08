@@ -129,26 +129,6 @@
   opacity: 0.38;
 }
 
-.stateBadge {
-  pointer-events: none;
-}
-
-.stateBadge rect {
-  fill: var(--surface);
-  stroke: var(--accent);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.stateBadge text {
-  fill: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-  text-anchor: middle;
-  dominant-baseline: middle;
-}
-
 .inFlight {
   pointer-events: none;
 }

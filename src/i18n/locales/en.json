@@ -59,11 +59,7 @@
   "topology": {
     "title": "Network topology",
     "viewNetwork": "Network",
-    "viewSequence": "Sequence",
-    "state": {
-      "source": "SRC",
-      "destination": "DST"
-    }
+    "viewSequence": "Sequence"
   },
   "sequence": {
     "title": "Sequence diagram"
@@ -216,7 +212,7 @@
       },
       "protocol": {
         "name": "Protocol",
-        "description": "Upper-layer protocol; 17 means UDP."
+        "description": "Upper-layer protocol; 6 is TCP, 17 is UDP."
       },
       "headerChecksum": {
         "name": "Header checksum",
@@ -238,7 +234,7 @@
       },
       "dstPort": {
         "name": "Destination port",
-        "description": "Destination UDP port; DNS uses 53."
+        "description": "Destination UDP port; DNS uses 53 and HTTP/3 uses 443."
       },
       "length": {
         "name": "Length",
@@ -349,6 +345,723 @@
       "rdata": {
         "name": "RDATA",
         "description": "Record data; A records carry IPv4 addresses, NS records carry names."
+      }
+    },
+    "tcp": {
+      "srcPort": {
+        "name": "Source port",
+        "description": "TCP port of the sender."
+      },
+      "dstPort": {
+        "name": "Destination port",
+        "description": "TCP port of the receiver; port 80 in this example."
+      },
+      "seq": {
+        "name": "Sequence number",
+        "description": "Sequence number of the first byte in this segment."
+      },
+      "ack": {
+        "name": "Acknowledgment number",
+        "description": "Next byte expected from the peer; meaningful when ACK is set."
+      },
+      "dataOffset": {
+        "name": "Data offset",
+        "description": "TCP header length in 32-bit words; 5 means 20 bytes."
+      },
+      "reserved": {
+        "name": "Reserved",
+        "description": "Reserved bits; must be zero."
+      },
+      "ns": {
+        "name": "NS",
+        "description": "ECN nonce concealment protection bit."
+      },
+      "flags": {
+        "name": "Flags",
+        "description": "TCP control flags."
+      },
+      "cwr": {
+        "name": "CWR",
+        "description": "Congestion Window Reduced."
+      },
+      "ece": {
+        "name": "ECE",
+        "description": "ECN-Echo."
+      },
+      "urg": {
+        "name": "URG",
+        "description": "Urgent pointer is significant."
+      },
+      "ackFlag": {
+        "name": "ACK",
+        "description": "Acknowledgment number is significant."
+      },
+      "psh": {
+        "name": "PSH",
+        "description": "Push buffered data to the application promptly."
+      },
+      "rst": {
+        "name": "RST",
+        "description": "Reset the connection."
+      },
+      "syn": {
+        "name": "SYN",
+        "description": "Synchronize sequence numbers during connection setup."
+      },
+      "fin": {
+        "name": "FIN",
+        "description": "The sender has no more data and is closing the connection."
+      },
+      "window": {
+        "name": "Window",
+        "description": "Receive window size in bytes."
+      },
+      "checksum": {
+        "name": "Checksum",
+        "description": "Checksum over the TCP pseudo-header, TCP header, and payload."
+      },
+      "urgentPointer": {
+        "name": "Urgent pointer",
+        "description": "Offset to urgent data; meaningless when URG=0."
+      },
+      "options": {
+        "name": "Options",
+        "description": "TCP options; this SYN carries MSS."
+      },
+      "optionKind": {
+        "name": "Option kind",
+        "description": "Option kind; 2 means MSS."
+      },
+      "optionLength": {
+        "name": "Option length",
+        "description": "Total option length in bytes."
+      },
+      "mss": {
+        "name": "MSS",
+        "description": "Maximum segment size; 1460 bytes in this example."
+      }
+    },
+    "tls": {
+      "contentType": {
+        "name": "Content type",
+        "description": "TLS record content type; 22 is handshake, 23 is application_data."
+      },
+      "recordVersion": {
+        "name": "Record version",
+        "description": "TLS record legacy_version; TLS 1.3 uses 0x0303."
+      },
+      "recordLength": {
+        "name": "Record length",
+        "description": "Length of the TLS record payload."
+      },
+      "handshakeType": {
+        "name": "Handshake type",
+        "description": "Handshake message type; 1 is ClientHello, 2 is ServerHello."
+      },
+      "handshakeLength": {
+        "name": "Handshake length",
+        "description": "Handshake body length in bytes."
+      },
+      "legacyVersion": {
+        "name": "legacy_version",
+        "description": "Compatibility version; TLS 1.3 uses 0x0303."
+      },
+      "random": {
+        "name": "Random",
+        "description": "32-byte random value used in key derivation."
+      },
+      "sessionIdLength": {
+        "name": "Session ID length",
+        "description": "Compatibility session ID length for TLS 1.3 middleboxes."
+      },
+      "sessionId": {
+        "name": "Session ID",
+        "description": "Compatibility session ID for TLS 1.3 middleboxes."
+      },
+      "cipherSuitesLength": {
+        "name": "Cipher suites length",
+        "description": "Byte length of the cipher suite list."
+      },
+      "cipherSuites": {
+        "name": "Cipher suites",
+        "description": "Cipher suites supported by the client."
+      },
+      "compressionLength": {
+        "name": "Compression length",
+        "description": "Compression method list length; TLS 1.3 uses null only."
+      },
+      "compressionMethods": {
+        "name": "Compression methods",
+        "description": "Compression methods; 0 means null."
+      },
+      "extensionsLength": {
+        "name": "Extensions length",
+        "description": "Total length of the extension block."
+      },
+      "serverName": {
+        "name": "Server name",
+        "description": "Server name carried in the SNI extension."
+      },
+      "supportedVersions": {
+        "name": "Supported versions",
+        "description": "Supported TLS versions."
+      },
+      "signatureAlgorithms": {
+        "name": "Signature algorithms",
+        "description": "Signature algorithms supported by the client."
+      },
+      "keyShare": {
+        "name": "Key share",
+        "description": "TLS 1.3 key_share extension; x25519 in this example."
+      },
+      "alpn": {
+        "name": "ALPN",
+        "description": "Application-Layer Protocol Negotiation; h2 in this example."
+      },
+      "cipherSuite": {
+        "name": "Cipher suite",
+        "description": "Cipher suite selected by the server."
+      },
+      "compressionMethod": {
+        "name": "Compression method",
+        "description": "Compression method selected by the server; null in TLS 1.3."
+      }
+    },
+    "http": {
+      "requestLine": {
+        "name": "Request line",
+        "description": "Method, request target, and HTTP version."
+      },
+      "host": {
+        "name": "Host",
+        "description": "Target host and port."
+      },
+      "userAgent": {
+        "name": "User-Agent",
+        "description": "Client software identifier."
+      },
+      "accept": {
+        "name": "Accept",
+        "description": "Media types accepted by the client."
+      },
+      "connection": {
+        "name": "Connection",
+        "description": "Connection management directive; close ends the connection after the response."
+      },
+      "statusLine": {
+        "name": "Status line",
+        "description": "HTTP version, status code, and reason phrase."
+      },
+      "date": {
+        "name": "Date",
+        "description": "Date and time the response was generated."
+      },
+      "contentType": {
+        "name": "Content-Type",
+        "description": "Media type and charset of the response body."
+      },
+      "contentLength": {
+        "name": "Content-Length",
+        "description": "Response body length in bytes."
+      },
+      "body": {
+        "name": "Body",
+        "description": "HTTP message body; HTML in this example."
+      }
+    },
+    "http2": {
+      "preface": {
+        "name": "Connection preface",
+        "description": "HTTP/2 h2c connection preface; 24 bytes."
+      },
+      "frameLength": {
+        "name": "Frame length",
+        "description": "Frame payload length, 24 bits."
+      },
+      "frameType": {
+        "name": "Frame type",
+        "description": "HTTP/2 frame type; 0 DATA, 1 HEADERS, 4 SETTINGS, 7 GOAWAY, 8 WINDOW_UPDATE."
+      },
+      "frameFlags": {
+        "name": "Frame flags",
+        "description": "Frame flags such as END_STREAM and END_HEADERS."
+      },
+      "frameReserved": {
+        "name": "Reserved bit",
+        "description": "Reserved bit; must be zero."
+      },
+      "streamId": {
+        "name": "Stream ID",
+        "description": "Stream ID for this frame; 0 means connection-level."
+      },
+      "setting": {
+        "name": "SETTINGS entry",
+        "description": "SETTINGS parameter ID and value."
+      },
+      "windowIncrement": {
+        "name": "Window increment",
+        "description": "Bytes added to the flow-control window by WINDOW_UPDATE."
+      },
+      "lastStreamId": {
+        "name": "Last stream ID",
+        "description": "Last processed stream ID in GOAWAY."
+      },
+      "errorCode": {
+        "name": "Error code",
+        "description": "GOAWAY error code; 0 means NO_ERROR."
+      },
+      "data": {
+        "name": "DATA body",
+        "description": "Application data carried by an HTTP/2 DATA frame."
+      }
+    },
+    "quic": {
+      "firstByte": {
+        "name": "First byte",
+        "description": "QUIC header form, packet type, and packet number length."
+      },
+      "version": {
+        "name": "Version",
+        "description": "QUIC version; 1 means QUIC v1."
+      },
+      "dcidLength": {
+        "name": "DCID length",
+        "description": "Destination connection ID length."
+      },
+      "dcid": {
+        "name": "DCID",
+        "description": "Destination connection ID."
+      },
+      "scidLength": {
+        "name": "SCID length",
+        "description": "Source connection ID length."
+      },
+      "scid": {
+        "name": "SCID",
+        "description": "Source connection ID."
+      },
+      "tokenLength": {
+        "name": "Token length",
+        "description": "Initial packet token length; zero in this example."
+      },
+      "length": {
+        "name": "Length",
+        "description": "Packet number plus encrypted payload length, encoded as a QUIC varint."
+      },
+      "packetNumber": {
+        "name": "Packet number",
+        "description": "QUIC packet number; the example value is shown for teaching and is header-protected on the wire."
+      }
+    }
+  },
+  "tcp": {
+    "name": "TCP",
+    "summary": "Transmission Control Protocol: a connection-oriented, reliable byte stream over IP.",
+    "fact": {
+      "rfc": {
+        "label": "Spec"
+      },
+      "transport": {
+        "label": "Transport"
+      },
+      "port": {
+        "label": "Ports"
+      },
+      "scenario": {
+        "label": "Scenario",
+        "value": "Three-way handshake, data transfer, four-way close"
+      }
+    },
+    "node": {
+      "client": "Client",
+      "router": "Router",
+      "internet": "Internet",
+      "server": "Web server"
+    },
+    "step": {
+      "syn": {
+        "title": "SYN: connection request",
+        "subtitle": "Client → server",
+        "description": "The client sends a SYN with its initial sequence number and advertises MSS 1460. The server enters SYN-RECEIVED."
+      },
+      "synAck": {
+        "title": "SYN-ACK: server accepts",
+        "subtitle": "Server → client",
+        "description": "The server replies with SYN and ACK, carrying its own ISN and acknowledging the client SYN (Ack = client ISN + 1)."
+      },
+      "ack": {
+        "title": "ACK: connection established",
+        "subtitle": "Client → server",
+        "description": "The client acknowledges the server SYN (Ack = server ISN + 1). The three-way handshake completes and both sides enter ESTABLISHED."
+      },
+      "data": {
+        "title": "Data transfer",
+        "subtitle": "Client → server",
+        "description": "The client sends a PSH + ACK segment starting at client ISN + 1. The application payload is shown as opaque bytes, not fabricated plaintext."
+      },
+      "dataAck": {
+        "title": "Server ACK",
+        "subtitle": "Server → client",
+        "description": "The server acknowledges the 12-byte payload with Ack = client ISN + 1 + 12. TCP provides a reliable, ordered byte stream."
+      },
+      "fin": {
+        "title": "Active close FIN",
+        "subtitle": "Client → server",
+        "description": "The client sends FIN + ACK to stop sending data and enters FIN-WAIT-1. FIN consumes one sequence number."
+      },
+      "passiveAck": {
+        "title": "Passive ACK",
+        "subtitle": "Server → client",
+        "description": "The server acknowledges the client FIN with Ack = client FIN sequence + 1, entering CLOSE-WAIT; the client enters FIN-WAIT-2."
+      },
+      "passiveFin": {
+        "title": "Passive close FIN",
+        "subtitle": "Server → client",
+        "description": "The server sends its own FIN + ACK to close its direction. This FIN also consumes one sequence number."
+      },
+      "finalAck": {
+        "title": "Final ACK",
+        "subtitle": "Client → server",
+        "description": "The client acknowledges the server FIN with Ack = server FIN sequence + 1. The four-way close completes."
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "SYN: client requests a connection"
+      },
+      "2": {
+        "info": "SYN-ACK: server accepts and returns its ISN"
+      },
+      "3": {
+        "info": "ACK: three-way handshake complete"
+      },
+      "4": {
+        "info": "PSH + ACK: 12 bytes of application data"
+      },
+      "5": {
+        "info": "ACK: acknowledges 12 data bytes"
+      },
+      "6": {
+        "info": "FIN + ACK: client starts active close"
+      },
+      "7": {
+        "info": "ACK: server acknowledges client FIN"
+      },
+      "8": {
+        "info": "FIN + ACK: server closes its direction"
+      },
+      "9": {
+        "info": "ACK: client acknowledges server FIN"
+      }
+    }
+  },
+  "tls": {
+    "name": "TLS",
+    "summary": "Transport Layer Security: an encrypted channel over TCP; TLS 1.3 uses a 1-RTT handshake.",
+    "fact": {
+      "rfc": {
+        "label": "Spec"
+      },
+      "transport": {
+        "label": "Transport"
+      },
+      "cipher": {
+        "label": "Cipher"
+      },
+      "scenario": {
+        "label": "Scenario",
+        "value": "TLS 1.3 handshake, encrypted application data, close_notify"
+      }
+    },
+    "node": {
+      "client": "Client",
+      "router": "Router",
+      "internet": "Internet",
+      "server": "HTTPS server"
+    },
+    "step": {
+      "clientHello": {
+        "title": "ClientHello",
+        "subtitle": "Client → server",
+        "description": "The client sends a ClientHello with random, session ID, cipher suites, SNI, supported TLS versions, signature algorithms, an x25519 key share, and ALPN h2."
+      },
+      "serverHello": {
+        "title": "ServerHello",
+        "subtitle": "Server → client",
+        "description": "The server selects TLS 1.3 and TLS_AES_128_GCM_SHA256 and returns its random, session ID, and x25519 key share."
+      },
+      "encrypted": {
+        "title": "Encrypted handshake",
+        "subtitle": "Server → client",
+        "description": "EncryptedExtensions, Certificate, CertificateVerify, and Finished travel in encrypted records. This page shows ciphertext only and does not fabricate certificate plaintext."
+      },
+      "finished": {
+        "title": "Client Finished",
+        "subtitle": "Client → server",
+        "description": "The client verifies the server handshake and sends its Finished. The handshake completes and application data can flow."
+      },
+      "application": {
+        "title": "Application data",
+        "subtitle": "Server → client",
+        "description": "The outer TLS record type is application_data and the inner plaintext is AEAD-encrypted. This example marks the payload opaque."
+      },
+      "close": {
+        "title": "close_notify",
+        "subtitle": "Client → server",
+        "description": "In TLS 1.3 close_notify is an encrypted alert and still uses the application_data outer type. The payload remains opaque."
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "ClientHello: TLS 1.3, SNI, key share, ALPN"
+      },
+      "2": {
+        "info": "ServerHello: TLS 1.3 and AES-128-GCM selected"
+      },
+      "3": {
+        "info": "Encrypted handshake record (opaque)"
+      },
+      "4": {
+        "info": "Client Finished (opaque)"
+      },
+      "5": {
+        "info": "Encrypted application data (opaque)"
+      },
+      "6": {
+        "info": "close_notify encrypted alert (opaque)"
+      }
+    }
+  },
+  "http1": {
+    "name": "HTTP/1.1",
+    "summary": "Hypertext Transfer Protocol: textual request and response messages over TCP; HTTP/1.1 supports persistent connections.",
+    "fact": {
+      "rfc": {
+        "label": "Spec"
+      },
+      "transport": {
+        "label": "Transport"
+      },
+      "body": {
+        "label": "Body",
+        "value": "Content-Length = 42"
+      },
+      "scenario": {
+        "label": "Scenario",
+        "value": "GET / → 200 OK → Connection: close"
+      }
+    },
+    "node": {
+      "client": "Client",
+      "router": "Router",
+      "internet": "Internet",
+      "server": "Web server"
+    },
+    "step": {
+      "connect": {
+        "title": "Establish TCP connection",
+        "subtitle": "Client ↔ server",
+        "description": "HTTP/1.1 first establishes a TCP connection: SYN, SYN-ACK, ACK. This step reuses the TCP three-way handshake."
+      },
+      "request": {
+        "title": "HTTP request",
+        "subtitle": "Client → server",
+        "description": "The client sends GET / HTTP/1.1 with Host, User-Agent, Accept, and Connection: close."
+      },
+      "response": {
+        "title": "HTTP response",
+        "subtitle": "Server → client",
+        "description": "The server returns 200 OK, Date, Content-Type, Content-Length, and an HTML body. Content-Length matches the body size."
+      },
+      "close": {
+        "title": "Close connection",
+        "subtitle": "Client → server",
+        "description": "The response uses Connection: close; the client sends FIN + ACK and the server ACKs, closing the connection."
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "SYN: establish TCP connection"
+      },
+      "2": {
+        "info": "SYN-ACK: server accepts"
+      },
+      "3": {
+        "info": "ACK: TCP connection established"
+      },
+      "4": {
+        "info": "GET / HTTP/1.1 request"
+      },
+      "5": {
+        "info": "200 OK with HTML body"
+      },
+      "6": {
+        "info": "FIN + ACK: client closes connection"
+      },
+      "7": {
+        "info": "ACK: server acknowledges close"
+      }
+    }
+  },
+  "http2": {
+    "name": "HTTP/2",
+    "summary": "HTTP/2 uses binary framing and multiplexing to run multiple streams over one TCP connection.",
+    "fact": {
+      "rfc": {
+        "label": "Spec"
+      },
+      "transport": {
+        "label": "Transport"
+      },
+      "streams": {
+        "label": "Streams",
+        "value": "stream 1 and stream 3"
+      },
+      "scenario": {
+        "label": "Scenario",
+        "value": "Preface/SETTINGS → two streams HEADERS/DATA → GOAWAY"
+      }
+    },
+    "node": {
+      "client": "Client",
+      "router": "Router",
+      "internet": "Internet",
+      "server": "HTTP/2 server"
+    },
+    "step": {
+      "preface": {
+        "title": "Connection preface and SETTINGS",
+        "subtitle": "Client → server; server → client",
+        "description": "An h2c connection starts with the 24-byte connection preface and a SETTINGS exchange. This is cleartext h2c with prior knowledge; production usually runs HTTP/2 over TLS."
+      },
+      "stream1": {
+        "title": "Stream 1 request headers",
+        "subtitle": "Client → server",
+        "description": "The client sends HEADERS on stream 1. The HPACK block is shown opaque; its decoded logical headers are :method GET, :path /, and :authority www.example.com."
+      },
+      "stream3": {
+        "title": "Stream 3 request headers",
+        "subtitle": "Client → server",
+        "description": "The client sends a second HEADERS frame on stream 3 concurrently with stream 1. Both streams share one TCP connection."
+      },
+      "response1": {
+        "title": "Stream 1 response",
+        "subtitle": "Server → client",
+        "description": "The server returns HEADERS and DATA on stream 1. The HPACK block stays opaque; the DATA body is a cleartext teaching value."
+      },
+      "response3": {
+        "title": "Stream 3 response",
+        "subtitle": "Server → client",
+        "description": "The server returns HEADERS and DATA on stream 3, interleaved with stream 1. The Stream ID in each frame identifies the stream."
+      },
+      "flowControl": {
+        "title": "Flow control and close",
+        "subtitle": "Server → client",
+        "description": "WINDOW_UPDATE increases stream 1 by 1024 bytes; GOAWAY reports stream 3 as the last processed stream so the connection can close safely."
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "Connection preface + SETTINGS (MAX_CONCURRENT_STREAMS, WINDOW)"
+      },
+      "2": {
+        "info": "Server SETTINGS (MAX_FRAME_SIZE)"
+      },
+      "3": {
+        "info": "HEADERS: stream 1 request headers, HPACK opaque"
+      },
+      "4": {
+        "info": "HEADERS: stream 3 request headers, HPACK opaque"
+      },
+      "5": {
+        "info": "Stream 1 response: HEADERS + DATA"
+      },
+      "6": {
+        "info": "Stream 3 response: HEADERS + DATA"
+      },
+      "7": {
+        "info": "WINDOW_UPDATE + GOAWAY"
+      }
+    }
+  },
+  "http3": {
+    "name": "HTTP/3",
+    "summary": "HTTP/3 runs over QUIC with UDP, encryption, multiplexing, and QPACK.",
+    "fact": {
+      "rfc": {
+        "label": "Spec"
+      },
+      "transport": {
+        "label": "Transport"
+      },
+      "frames": {
+        "label": "Frames",
+        "value": "CRYPTO / STREAM / ACK + HEADERS/DATA"
+      },
+      "scenario": {
+        "label": "Scenario",
+        "value": "Initial → Handshake → 1-RTT request/response → close"
+      }
+    },
+    "node": {
+      "client": "Client",
+      "router": "Router",
+      "internet": "Internet",
+      "server": "HTTP/3 server"
+    },
+    "step": {
+      "initial": {
+        "title": "QUIC Initial",
+        "subtitle": "Client → server",
+        "description": "The client sends a QUIC Initial long-header packet; DCID/SCID and version are visible. The CRYPTO frame carrying ClientHello is encrypted, so this page shows opaque ciphertext only."
+      },
+      "serverHandshake": {
+        "title": "Server Initial / Handshake",
+        "subtitle": "Server → client",
+        "description": "The server returns Initial and Handshake packets. QUIC frame types and packet numbers are described for teaching, but payloads stay opaque and no TLS plaintext is fabricated."
+      },
+      "complete": {
+        "title": "Handshake complete",
+        "subtitle": "Client → server",
+        "description": "The client sends a Handshake packet to complete the QUIC/TLS handshake. HTTP/3 can now use 1-RTT short-header packets."
+      },
+      "request": {
+        "title": "1-RTT request headers",
+        "subtitle": "Client → server",
+        "description": "The client sends a STREAM frame in a short-header 1-RTT packet carrying HTTP/3 HEADERS and a QPACK block; both remain opaque."
+      },
+      "response": {
+        "title": "Response DATA",
+        "subtitle": "Server → client",
+        "description": "The server returns HTTP/3 HEADERS/DATA in 1-RTT packets. HTTP/3 frame headers, stream IDs, and QPACK are teaching notes and are not fabricated as plaintext fields."
+      },
+      "close": {
+        "title": "Connection close",
+        "subtitle": "Client → server",
+        "description": "The client sends a CONNECTION_CLOSE-style frame to end the QUIC connection; the close frame is inside 1-RTT ciphertext, so its payload remains opaque."
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "QUIC Initial: ClientHello (encrypted)"
+      },
+      "2": {
+        "info": "Server Initial (encrypted)"
+      },
+      "3": {
+        "info": "Server Handshake (encrypted)"
+      },
+      "4": {
+        "info": "Client Handshake (encrypted)"
+      },
+      "5": {
+        "info": "1-RTT STREAM: HTTP/3 HEADERS + QPACK (opaque)"
+      },
+      "6": {
+        "info": "1-RTT STREAM: HTTP/3 DATA (opaque)"
+      },
+      "7": {
+        "info": "1-RTT CONNECTION_CLOSE (opaque)"
       }
     }
   }

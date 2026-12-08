@@ -1,0 +1,48 @@
+# C2 HTTP/1.1 协议复核记录
+
+状态：**实现完成，等待人工 RFC 复核签字**
+
+## 场景
+
+- 客户端 `192.0.2.10:49154` ↔ Web 服务器 `198.51.100.20:80`
+- 路径：客户端 → 路由器 → 互联网 → 服务器
+- 4 个步骤、7 个数据包：TCP 建立、HTTP 请求、HTTP 响应、关闭
+- 时长：100 ms
+
+## RFC 依据
+
+- RFC 9110：HTTP 语义（方法、状态码、头部、正文）。
+- RFC 9112：HTTP/1.1 报文分帧、请求行/状态行、头部、Content-Length、连接管理。
+- RFC 9293：承载 HTTP 的 TCP 数据段。
+
+## 关键断言
+
+- 请求：
+  - `GET / HTTP/1.1`
+  - `Host: www.example.com`
+  - `User-Agent: PacketLens/1.0`
+  - `Accept: text/html`
+  - `Connection: close`
+- 响应：
+  - `HTTP/1.1 200 OK`
+  - `Date: Mon, 08 Dec 2026 00:00:00 GMT`（示例值）
+  - `Content-Type: text/html; charset=utf-8`
+  - `Content-Length: 42`
+  - HTML 正文长度 42 字节，与 Content-Length 一致
+  - `Connection: close`
+- 关闭：
+  - 客户端发送 FIN + ACK，服务器返回 ACK。
+- 3 组 golden fixtures 锁定请求行/主机、状态行/Content-Length/正文、关闭标志。
+- 所有报文均为构造的教学示例，不是真实抓包。
+
+## 人工复核清单
+
+- [ ] 请求行、状态行与 CRLF 分帧
+- [ ] Host/Accept/User-Agent/Connection 语义
+- [ ] Content-Length 与正文长度一致
+- [ ] Connection: close 与 FIN/ACK 关闭顺序
+- [ ] 未使用 Transfer-Encoding 或伪造压缩正文
+- [ ] RFC 9110 / RFC 9112 条款逐项确认
+
+复核人：待定  
+复核日期：待定
