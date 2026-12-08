@@ -2,7 +2,7 @@
 
 PacketLens 是一个交互式网络协议可视化实验室，用拓扑、时序、时间轴和数据包检查器展示协议的工作过程。
 
-当前处于 **C1.5 视觉原型与布局骨架（UI 审计收尾）**：DNS 纵向切片、三列工作台、满宽布局、设备素材拓扑、步骤联动、双向链路和到达跳动已贯通；TCP/TLS/HTTP 仍待 C2。
+当前处于 **C2 协议内容开发（六协议完成）**：DNS、TCP、TLS 1.3、HTTP/1.1、HTTP/2、HTTP/3 均已有场景、golden fixtures 与 E2E；下一步是 C2 复核/合并，再进入 C3。
 
 ## 环境
 
@@ -32,6 +32,11 @@ npm run build         # 类型检查 + 生产构建
 - 需求合同：[claude.md](claude.md)
 - 冻结基线：[docs/baseline/01-development-baseline.md](docs/baseline/01-development-baseline.md)
 - C1.5 视觉审查：[docs/prototype/c1.5-visual-review.md](docs/prototype/c1.5-visual-review.md)
+- C2 TCP 复核：[docs/prototype/c2-tcp-review.md](docs/prototype/c2-tcp-review.md)
+- C2 TLS 复核：[docs/prototype/c2-tls-review.md](docs/prototype/c2-tls-review.md)
+- C2 HTTP/1.1 复核：[docs/prototype/c2-http1-review.md](docs/prototype/c2-http1-review.md)
+- C2 HTTP/2 复核：[docs/prototype/c2-http2-review.md](docs/prototype/c2-http2-review.md)
+- C2 HTTP/3 复核：[docs/prototype/c2-http3-review.md](docs/prototype/c2-http3-review.md)
 - 技能治理：[docs/governance/skills-policy.md](docs/governance/skills-policy.md)
 - 参考站研究：[docs/research/01-reference-overview.md](docs/research/01-reference-overview.md)
 
@@ -39,17 +44,66 @@ npm run build         # 类型检查 + 生产构建
 
 已建立：
 
-- 三列工作台：左栏通高协议目录 + 步骤；中上网络/时序画布；右侧概览/步骤详情/检查器；底部跨中+右控制台。
-- 桌面满宽，按视口高度分配；底部控制台 300–380px；1280×800 可见 5 行、1920×1080 可见 7 行数据包。
-- 1280/768/390/360 无页面级横向滚动；桌面无页面纵向滚动；右侧检查器 340px 单列化。
+- 三列工作台：左栏通高协议目录 + 步骤；中上网络/时序画布；右侧概览/步骤详情；底部跨中+右控制台。
+- 中上画布顶部合并协议名与网络/时序视图切换；数据包检查器点击后在画布内展开，桌面加宽为字段 + 十六进制双列。
+- 右侧讲解按交互切换：默认协议概览，点击步骤切换为步骤详情，可通过“概览”返回。
+- 桌面满宽，按视口高度分配；底部控制台 300–380px；1280×800 可见 5 行、1920×1080 可见 7 行数据包；检查器打开时底部控制台压缩为 220px。
+- 1280/768/390/360 无页面级横向滚动；桌面无页面纵向滚动。
 - DNS 流程按参考站调整为：客户端 → 路由器 → 互联网云 → DNS 解析器 / 根 / .com TLD / 权威服务器。
 - 链路使用双向箭头，当前方向加粗；数据到达目标节点时图标跳动；节点圆圈已移除。
 - 步骤切换驱动拓扑路径和节点状态；数据包表格标记当前步骤行，当前包自动滚入可视区。
 - 设备图形直接使用用户提供的矢量与位图素材（`public/devices/`）。
 - 暖纸 + 深海蓝令牌；链路/网格改为蓝色体系；深浅对比度测试。
-- 38 个单元/组件测试、6 条 E2E；DNS golden fixtures 与 i18n key parity 通过。
+- 59 个单元/组件测试、11 条 E2E；六协议 golden fixtures 与 i18n key parity 通过。
 
-尚未实现：TCP/TLS/HTTP/1.1/HTTP/2/HTTP/3、主题/语言切换 UI、PWA/离线、完整响应式与 WCAG 审计、CI、PCAP 导入。
+## C2 进度
+
+已完成 **TCP**：
+
+- 9 个步骤、9 个数据包：SYN → SYN-ACK → ACK → 数据 → ACK → 主动 FIN → ACK → 被动 FIN → 最终 ACK。
+- TCP 首部字段：端口、Seq/Ack、Data Offset、8 个标志位、Window、Checksum、Urgent Pointer、SYN/SYN-ACK 的 MSS 选项。
+- 应用负载作为 opaque 层展示，不伪造明文。
+- 3 组 golden fixtures；序号算术、标志组合、TCP checksum 断言。
+- `/protocol/tcp` E2E：播放、步骤跳转、数据包检查器、刷新恢复。
+
+已完成 **TLS**：
+
+- 6 个步骤、6 个数据包：ClientHello → ServerHello → 加密握手 → 客户端 Finished → 加密应用数据 → close_notify。
+- 层结构：Ethernet II / IPv4 / TCP / TLS Record / Handshake 或 Encrypted payload。
+- ClientHello：random、session ID、TLS_AES_128_GCM_SHA256、SNI、supported_versions、signature_algorithms、x25519 key share、ALPN h2。
+- ServerHello：TLS 1.3、x25519 key share、会话 ID echo。
+- 加密握手/Finished/应用数据/close_notify 只展示 opaque 负载，不伪造证书明文。
+- 3 组 golden fixtures；`/protocol/tls` E2E 覆盖明文 Handshake 和 opaque 记录。
+
+已完成 **HTTP/1.1**：
+
+- 4 个步骤、7 个数据包：TCP 建立、HTTP 请求、HTTP 响应、关闭。
+- 请求：`GET / HTTP/1.1`、Host、User-Agent、Accept、Connection。
+- 响应：`200 OK`、Date、Content-Type、`Content-Length: 42`、HTML 正文、Connection: close。
+- 层结构：Ethernet II / IPv4 / TCP / HTTP/1.1（文本）。
+- 3 组 golden fixtures：请求行与头部、响应状态行与头部、关闭。
+- `/protocol/http1` E2E 覆盖请求/响应检查器和 Content-Length。
+
+已完成 **HTTP/2**：
+
+- 6 个步骤、7 个数据包：前言/SETTINGS、流 1 HEADERS、流 3 HEADERS、流 1 HEADERS+DATA、流 3 HEADERS+DATA、WINDOW_UPDATE+GOAWAY。
+- h2c prior knowledge；说明生产环境通常 over TLS。
+- 帧头字段：Length(24)、Type、Flags、R、Stream ID(31)。
+- SETTINGS、HEADERS、DATA、WINDOW_UPDATE、GOAWAY。
+- HPACK 编码块作为 opaque 层展示，不伪装成明文。
+- 两条并发流（1 和 3）在同一条 TCP 连接上交错。
+- 3 组 golden fixtures；`/protocol/http2` E2E 覆盖双流、DATA 和 HPACK opaque。
+
+已完成 **HTTP/3**：
+
+- 6 个步骤、7 个数据包：QUIC Initial、服务器 Initial/Handshake、握手完成、1-RTT 请求、响应 DATA、连接关闭。
+- QUIC 长头/短头、Version、DCID/SCID、Packet Number、Length varint。
+- QUIC payload 全部 opaque；HTTP/3 HEADERS/DATA、stream ID、QPACK 仅作为教学说明，不伪造解密字节。
+- UDP 443、IPv4 与 UDP checksum。
+- 3 组 golden fixtures：Initial、Handshake、1-RTT；断言 QUIC 头、包号、加密边界与 checksum。
+- `/protocol/http3` E2E 覆盖 Initial、1-RTT 和 opaque payload。
+
+C2 六协议均已完成。下一步：人工 RFC 复核、合并到 `develop`，然后进入 C3（主题/语言切换 UI、PWA/离线、响应式细化）。
 
 ## 许可与第三方资产
 

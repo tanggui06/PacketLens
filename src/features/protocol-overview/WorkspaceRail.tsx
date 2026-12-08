@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { Packet, ProtocolDefinition, Step } from '../../domain/types';
-import { PacketInspector } from '../inspector/PacketInspector';
+import type { ProtocolDefinition, Step } from '../../domain/types';
 import { ProtocolOverview } from './ProtocolOverview';
 import { StepDetail } from './StepDetail';
 import styles from './WorkspaceRail.module.css';
@@ -11,12 +10,8 @@ interface WorkspaceRailProps {
   seenSteps: number;
   totalSteps: number;
   completed: boolean;
-  inspectorOpen: boolean;
-  currentPacket: Packet | null;
-  revealedPackets: Packet[];
-  onCloseInspector: () => void;
-  onPreviousPacket: () => void;
-  onNextPacket: () => void;
+  detailMode: 'overview' | 'step';
+  onShowOverview: () => void;
   onResetProgress: () => void;
 }
 
@@ -26,18 +21,11 @@ export function WorkspaceRail({
   seenSteps,
   totalSteps,
   completed,
-  inspectorOpen,
-  currentPacket,
-  revealedPackets,
-  onCloseInspector,
-  onPreviousPacket,
-  onNextPacket,
+  detailMode,
+  onShowOverview,
   onResetProgress,
 }: WorkspaceRailProps) {
   const { t } = useTranslation();
-  const packetIndex = currentPacket
-    ? revealedPackets.findIndex((packet) => packet.id === currentPacket.id)
-    : -1;
 
   return (
     <aside
@@ -45,26 +33,16 @@ export function WorkspaceRail({
       aria-label={t('workspace.contextRail')}
       data-testid="context-rail"
     >
-      {inspectorOpen && currentPacket ? (
-        <PacketInspector
-          packet={currentPacket}
-          canPrevious={packetIndex > 0}
-          canNext={packetIndex >= 0 && packetIndex < revealedPackets.length - 1}
-          onClose={onCloseInspector}
-          onPrevious={onPreviousPacket}
-          onNext={onNextPacket}
-        />
+      {detailMode === 'step' ? (
+        <StepDetail step={currentStep} onBack={onShowOverview} />
       ) : (
-        <>
-          <ProtocolOverview
-            protocol={protocol}
-            seen={seenSteps}
-            total={totalSteps}
-            completed={completed}
-            onResetProgress={onResetProgress}
-          />
-          <StepDetail step={currentStep} />
-        </>
+        <ProtocolOverview
+          protocol={protocol}
+          seen={seenSteps}
+          total={totalSteps}
+          completed={completed}
+          onResetProgress={onResetProgress}
+        />
       )}
     </aside>
   );

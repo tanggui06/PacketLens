@@ -21,14 +21,15 @@ export function ProtocolOverview({
   const { t } = useTranslation();
 
   return (
-    <section className={styles.overview} aria-labelledby="protocol-overview-title">
+    <section
+      className={styles.overview}
+      aria-labelledby="protocol-overview-title"
+      data-testid="protocol-overview"
+    >
       <header className={styles.header}>
-        <div>
-          <p className={styles.kicker}>{protocol.group.toUpperCase()}</p>
-          <h1 id="protocol-overview-title" className={styles.title} data-testid="protocol-title">
-            {t(protocol.nameKey)}
-          </h1>
-        </div>
+        <h2 id="protocol-overview-title" className={styles.title}>
+          {t('workspace.overview')}
+        </h2>
         <div className={styles.headerActions}>
           <ProgressBadge seen={seen} total={total} completed={completed} />
           <button type="button" className={styles.reset} onClick={onResetProgress}>
@@ -38,7 +39,7 @@ export function ProtocolOverview({
       </header>
       <p className={styles.summary}>{t(protocol.summaryKey)}</p>
 
-      <h2 className={styles.sectionTitle}>{t('workspace.overview')}</h2>
+      <h3 className={styles.sectionTitle}>{t('workspace.facts')}</h3>
       <dl className={styles.facts} aria-label={t('workspace.facts')}>
         {protocol.facts.map((fact) => (
           <div key={fact.labelKey}>

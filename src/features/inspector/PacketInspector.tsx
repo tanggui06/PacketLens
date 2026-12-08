@@ -34,8 +34,10 @@ export function PacketInspector({
   onNext,
 }: PacketInspectorProps) {
   const { t } = useTranslation();
+  const defaultLayer =
+    [...packet.layers].reverse().find((layer) => layer.fields.length > 0) ?? packet.layers.at(-1);
   const [selectedLayerId, setSelectedLayerId] = useState(
-    packet.layers.at(-1)?.id ?? packet.layers[0]?.id ?? '',
+    defaultLayer?.id ?? packet.layers[0]?.id ?? '',
   );
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
 

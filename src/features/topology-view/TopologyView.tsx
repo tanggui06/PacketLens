@@ -261,10 +261,11 @@ export function TopologyView({
   const hasFocus = focusPackets.length > 0;
 
   return (
-    <section className={styles.section} aria-labelledby="topology-title">
-      <h2 id="topology-title" className={styles.title}>
-        {t('topology.title')}
-      </h2>
+    <section
+      className={styles.section}
+      aria-label={t('topology.title')}
+      data-testid="topology-view"
+    >
       <svg
         className={styles.canvas}
         viewBox="0 0 660 400"
@@ -368,14 +369,6 @@ export function TopologyView({
               >
                 <DeviceImage type={node.deviceType} />
               </g>
-              {endpoint ? (
-                <g className={styles.stateBadge} transform="translate(16 -58)" data-badge={state}>
-                  <rect x="0" y="-11" width="30" height="14" rx="3" />
-                  <text x="15" y="0">
-                    {t(state === 'source' ? 'topology.state.source' : 'topology.state.destination')}
-                  </text>
-                </g>
-              ) : null}
               <text
                 x={labelRight ? 40 : 0}
                 y={labelRight ? 0 : labelAbove ? -86 : 24}

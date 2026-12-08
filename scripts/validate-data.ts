@@ -2,6 +2,16 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DNS_PROTOCOL } from '../src/data/dns/index';
 import { validateDnsGolden } from '../src/data/dns/golden';
+import { HTTP1_PROTOCOL } from '../src/data/http1/index';
+import { validateHttp1Golden } from '../src/data/http1/golden';
+import { HTTP2_PROTOCOL } from '../src/data/http2/index';
+import { validateHttp2Golden } from '../src/data/http2/golden';
+import { HTTP3_PROTOCOL } from '../src/data/http3/index';
+import { validateHttp3Golden } from '../src/data/http3/golden';
+import { TCP_PROTOCOL } from '../src/data/tcp/index';
+import { validateTcpGolden } from '../src/data/tcp/golden';
+import { TLS_PROTOCOL } from '../src/data/tls/index';
+import { validateTlsGolden } from '../src/data/tls/golden';
 import { PROTOCOLS } from '../src/data/registry';
 import { ProtocolDefinitionSchema } from '../src/domain/schemas/protocol';
 import { collectTranslationKeys, validateProtocol } from '../src/domain/validate';
@@ -51,6 +61,26 @@ for (const protocol of PROTOCOLS) {
 
 if (PROTOCOLS.includes(DNS_PROTOCOL)) {
   issues.push(...validateDnsGolden(DNS_PROTOCOL));
+}
+
+if (PROTOCOLS.includes(TCP_PROTOCOL)) {
+  issues.push(...validateTcpGolden(TCP_PROTOCOL));
+}
+
+if (PROTOCOLS.includes(TLS_PROTOCOL)) {
+  issues.push(...validateTlsGolden(TLS_PROTOCOL));
+}
+
+if (PROTOCOLS.includes(HTTP1_PROTOCOL)) {
+  issues.push(...validateHttp1Golden(HTTP1_PROTOCOL));
+}
+
+if (PROTOCOLS.includes(HTTP2_PROTOCOL)) {
+  issues.push(...validateHttp2Golden(HTTP2_PROTOCOL));
+}
+
+if (PROTOCOLS.includes(HTTP3_PROTOCOL)) {
+  issues.push(...validateHttp3Golden(HTTP3_PROTOCOL));
 }
 
 if (issues.length > 0) {

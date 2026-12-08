@@ -24,27 +24,59 @@
 }
 
 .canvasArea {
-  position: relative;
   grid-area: canvas;
   display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  gap: 8px;
+  grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
   min-height: 0;
   min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.canvasHeader {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.protocolIdentity {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.protocolGroup {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.protocolTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .viewTabs {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
   display: inline-flex;
+  flex: none;
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
-  background: var(--surface);
+  background: var(--surface-2);
 }
 
 .viewTab,
@@ -74,6 +106,12 @@
   min-height: 0;
 }
 
+.inspectorPanel {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+
 .railArea {
   grid-area: rail;
   min-width: 0;
@@ -91,7 +129,7 @@
   gap: 8px;
   min-width: 0;
   min-height: 0;
-  height: var(--layout-packet);
+  height: 100%;
 }
 
 .packetTools,
@@ -108,6 +146,12 @@
 
 .packetToolsSolo {
   grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1280px) {
+  .workspace[data-inspector-open='true'] {
+    grid-template-rows: minmax(0, 1fr) 220px;
+  }
 }
 
 @media (max-width: 1279px) {
@@ -131,14 +175,13 @@
   }
 
   .canvasArea {
-    position: static;
     grid-template-rows: auto auto;
     height: auto;
   }
 
-  .viewTabs {
-    position: static;
-    justify-self: start;
+  .inspectorPanel {
+    height: auto;
+    overflow: visible;
   }
 
   .packetFlow {

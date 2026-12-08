@@ -1,0 +1,10 @@
+export const TCP_CLIENT_ISN = 0x1a2b3c4d;
+export const TCP_SERVER_ISN = 0x5e6f7a8b;
+export const TCP_DATA_LENGTH = 12;
+export const TCP_CLIENT_IP = '192.0.2.10';
+export const TCP_ROUTER_IP = '192.0.2.1';
+export const TCP_SERVER_IP = '198.51.100.20';
+export const TCP_CLIENT_PORT = 49152;
+export const TCP_SERVER_PORT = 80;
+export const TCP_WINDOW = 64240;
+export const TCP_MSS = 1460;

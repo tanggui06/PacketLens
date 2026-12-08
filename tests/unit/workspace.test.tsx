@@ -44,12 +44,30 @@ describe('ProtocolWorkspace', () => {
 
     fireEvent.click(screen.getByTestId('view-sequence'));
 
-    expect(screen.getByText('时序图')).toBeInTheDocument();
-    expect(screen.queryByText('网络拓扑')).not.toBeInTheDocument();
+    expect(screen.getByTestId('sequence-view')).toBeInTheDocument();
+    expect(screen.queryByTestId('topology-view')).not.toBeInTheDocument();
     expect(screen.getByTestId('timeline-time')).toHaveTextContent('22 ms');
 
     fireEvent.click(screen.getByTestId('view-topology'));
-    expect(screen.getByText('网络拓扑')).toBeInTheDocument();
+    expect(screen.getByTestId('topology-view')).toBeInTheDocument();
+  });
+
+  it('shows the overview first, swaps to step detail on step click, and returns via overview', () => {
+    renderWorkspace();
+
+    expect(screen.getByTestId('protocol-overview')).toBeInTheDocument();
+    expect(screen.queryByTestId('step-detail')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByTestId('step-button')[1]!);
+
+    expect(screen.getByTestId('step-detail')).toBeInTheDocument();
+    expect(screen.queryByTestId('protocol-overview')).not.toBeInTheDocument();
+    expect(screen.getByTestId('step-detail')).toHaveTextContent('根服务器');
+
+    fireEvent.click(screen.getByRole('button', { name: '概览' }));
+
+    expect(screen.getByTestId('protocol-overview')).toBeInTheDocument();
+    expect(screen.queryByTestId('step-detail')).not.toBeInTheDocument();
   });
 
   it('reveals packets when the timeline advances and opens the inspector on row click', () => {
@@ -63,7 +81,10 @@ describe('ProtocolWorkspace', () => {
     expect(rows).toHaveLength(1);
 
     fireEvent.click(rows[0]!);
-    expect(screen.getByTestId('inspector')).toBeInTheDocument();
+    const inspector = screen.getByTestId('inspector');
+    expect(inspector).toBeInTheDocument();
+    expect(screen.getByTestId('canvas-panel')).toContainElement(inspector);
+    expect(screen.getByTestId('context-rail')).not.toContainElement(inspector);
     fireEvent.click(screen.getByText('事务 ID'));
     expect(screen.getByTestId('field-detail')).toBeInTheDocument();
   });

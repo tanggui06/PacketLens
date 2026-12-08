@@ -4,9 +4,10 @@ import styles from './StepDetail.module.css';
 
 interface StepDetailProps {
   step: Step | null;
+  onBack: () => void;
 }
 
-export function StepDetail({ step }: StepDetailProps) {
+export function StepDetail({ step, onBack }: StepDetailProps) {
   const { t } = useTranslation();
 
   return (
@@ -15,9 +16,14 @@ export function StepDetail({ step }: StepDetailProps) {
       aria-labelledby="step-detail-title"
       data-testid="step-detail"
     >
-      <h2 id="step-detail-title" className={styles.sectionTitle}>
-        {t('workspace.stepDetail')}
-      </h2>
+      <header className={styles.header}>
+        <h2 id="step-detail-title" className={styles.sectionTitle}>
+          {t('workspace.stepDetail')}
+        </h2>
+        <button type="button" className={styles.back} onClick={onBack}>
+          {t('workspace.backToOverview')}
+        </button>
+      </header>
       {step ? (
         <>
           <h3 className={styles.title}>{t(step.titleKey)}</h3>

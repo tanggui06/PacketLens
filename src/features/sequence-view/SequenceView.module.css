@@ -1,21 +1,20 @@
 .section {
   display: grid;
-  gap: 8px;
-}
-
-.title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
+  height: 100%;
+  min-height: 0;
 }
 
 .canvas {
   width: 100%;
-  height: auto;
+  height: 100%;
   min-height: 280px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
   background: var(--surface);
+}
+
+@media (max-width: 1279px) {
+  .section {
+    height: auto;
+  }
 }
 
 .lifeline {

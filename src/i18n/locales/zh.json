@@ -27,6 +27,7 @@
     "steps": "步骤",
     "stepDetail": "步骤详情",
     "overview": "协议概览",
+    "backToOverview": "概览",
     "contextRail": "协议概览与步骤",
     "packetFlow": "数据包流",
     "views": "视图",
@@ -59,11 +60,7 @@
   "topology": {
     "title": "网络拓扑",
     "viewNetwork": "网络",
-    "viewSequence": "时序",
-    "state": {
-      "source": "源",
-      "destination": "目的"
-    }
+    "viewSequence": "时序"
   },
   "sequence": {
     "title": "时序图"
@@ -216,7 +213,7 @@
       },
       "protocol": {
         "name": "协议",
-        "description": "上层协议，17 表示 UDP。"
+        "description": "上层协议；6 表示 TCP，17 表示 UDP。"
       },
       "headerChecksum": {
         "name": "首部校验和",
@@ -238,7 +235,7 @@
       },
       "dstPort": {
         "name": "目的端口",
-        "description": "目的 UDP 端口；DNS 使用 53。"
+        "description": "目的 UDP 端口；DNS 使用 53，HTTP/3 使用 443。"
       },
       "length": {
         "name": "长度",
@@ -349,6 +346,723 @@
       "rdata": {
         "name": "RDATA",
         "description": "资源记录数据；A 记录为 IPv4 地址，NS 记录为域名。"
+      }
+    },
+    "tcp": {
+      "srcPort": {
+        "name": "源端口",
+        "description": "发送方 TCP 端口。"
+      },
+      "dstPort": {
+        "name": "目的端口",
+        "description": "接收方 TCP 端口；本示例为 80。"
+      },
+      "seq": {
+        "name": "序列号",
+        "description": "本段首字节在字节流中的序号。"
+      },
+      "ack": {
+        "name": "确认号",
+        "description": "期望收到的下一个字节序号；仅在 ACK 标志置位时有效。"
+      },
+      "dataOffset": {
+        "name": "数据偏移",
+        "description": "TCP 首部长度，单位是 32 位字；5 表示 20 字节。"
+      },
+      "reserved": {
+        "name": "保留位",
+        "description": "保留位，当前必须为 0。"
+      },
+      "ns": {
+        "name": "NS",
+        "description": "ECN nonce 隐藏保护位。"
+      },
+      "flags": {
+        "name": "标志",
+        "description": "TCP 控制标志集合。"
+      },
+      "cwr": {
+        "name": "CWR",
+        "description": "拥塞窗口减少标志。"
+      },
+      "ece": {
+        "name": "ECE",
+        "description": "ECN-Echo 标志。"
+      },
+      "urg": {
+        "name": "URG",
+        "description": "紧急指针有效标志。"
+      },
+      "ackFlag": {
+        "name": "ACK",
+        "description": "确认号有效标志。"
+      },
+      "psh": {
+        "name": "PSH",
+        "description": "提示接收方尽快把数据交给应用层。"
+      },
+      "rst": {
+        "name": "RST",
+        "description": "重置连接标志。"
+      },
+      "syn": {
+        "name": "SYN",
+        "description": "同步序号，用于建立连接。"
+      },
+      "fin": {
+        "name": "FIN",
+        "description": "发送方没有更多数据，用于关闭连接。"
+      },
+      "window": {
+        "name": "窗口",
+        "description": "接收窗口大小，表示可接收的字节数。"
+      },
+      "checksum": {
+        "name": "校验和",
+        "description": "覆盖 TCP 伪首部、TCP 首部和数据的校验和。"
+      },
+      "urgentPointer": {
+        "name": "紧急指针",
+        "description": "紧急数据相对序列号的偏移；URG=0 时无意义。"
+      },
+      "options": {
+        "name": "选项",
+        "description": "TCP 选项；本示例 SYN 中携带 MSS。"
+      },
+      "optionKind": {
+        "name": "选项类型",
+        "description": "选项类型；2 表示 MSS。"
+      },
+      "optionLength": {
+        "name": "选项长度",
+        "description": "选项总长度，单位是字节。"
+      },
+      "mss": {
+        "name": "MSS",
+        "description": "最大报文段长度；本示例为 1460 字节。"
+      }
+    },
+    "tls": {
+      "contentType": {
+        "name": "内容类型",
+        "description": "TLS Record 内容类型；22 是握手，23 是应用数据。"
+      },
+      "recordVersion": {
+        "name": "记录版本",
+        "description": "TLS Record 的 legacy_version，TLS 1.3 使用 0x0303。"
+      },
+      "recordLength": {
+        "name": "记录长度",
+        "description": "TLS Record 负载长度。"
+      },
+      "handshakeType": {
+        "name": "握手类型",
+        "description": "握手消息类型；1 是 ClientHello，2 是 ServerHello。"
+      },
+      "handshakeLength": {
+        "name": "握手长度",
+        "description": "握手消息体长度，单位为字节。"
+      },
+      "legacyVersion": {
+        "name": "legacy_version",
+        "description": "ClientHello/ServerHello 的兼容版本，TLS 1.3 为 0x0303。"
+      },
+      "random": {
+        "name": "随机数",
+        "description": "32 字节随机数，参与密钥派生。"
+      },
+      "sessionIdLength": {
+        "name": "会话 ID 长度",
+        "description": "兼容 TLS 1.3 中间盒的会话 ID 长度。"
+      },
+      "sessionId": {
+        "name": "会话 ID",
+        "description": "兼容 TLS 1.3 中间盒的会话 ID。"
+      },
+      "cipherSuitesLength": {
+        "name": "密码套件长度",
+        "description": "密码套件列表的字节长度。"
+      },
+      "cipherSuites": {
+        "name": "密码套件",
+        "description": "客户端支持的密码套件。"
+      },
+      "compressionLength": {
+        "name": "压缩方法长度",
+        "description": "压缩方法列表的长度；TLS 1.3 只使用 null。"
+      },
+      "compressionMethods": {
+        "name": "压缩方法",
+        "description": "压缩方法；0 表示 null。"
+      },
+      "extensionsLength": {
+        "name": "扩展长度",
+        "description": "扩展块总长度。"
+      },
+      "serverName": {
+        "name": "服务器名称",
+        "description": "SNI 扩展中的服务器名称。"
+      },
+      "supportedVersions": {
+        "name": "支持版本",
+        "description": "支持的 TLS 版本列表。"
+      },
+      "signatureAlgorithms": {
+        "name": "签名算法",
+        "description": "客户端支持的签名算法。"
+      },
+      "keyShare": {
+        "name": "密钥共享",
+        "description": "TLS 1.3 key_share 扩展；本示例使用 x25519。"
+      },
+      "alpn": {
+        "name": "ALPN",
+        "description": "应用层协议协商；本示例为 h2。"
+      },
+      "cipherSuite": {
+        "name": "密码套件",
+        "description": "服务器选择的密码套件。"
+      },
+      "compressionMethod": {
+        "name": "压缩方法",
+        "description": "服务器选择的压缩方法；TLS 1.3 为 null。"
+      }
+    },
+    "http": {
+      "requestLine": {
+        "name": "请求行",
+        "description": "方法、请求目标和 HTTP 版本。"
+      },
+      "host": {
+        "name": "Host",
+        "description": "请求的目标主机与端口。"
+      },
+      "userAgent": {
+        "name": "User-Agent",
+        "description": "客户端软件标识。"
+      },
+      "accept": {
+        "name": "Accept",
+        "description": "客户端可接受的媒体类型。"
+      },
+      "connection": {
+        "name": "Connection",
+        "description": "连接管理指令；close 表示响应后关闭。"
+      },
+      "statusLine": {
+        "name": "状态行",
+        "description": "HTTP 版本、状态码和原因短语。"
+      },
+      "date": {
+        "name": "Date",
+        "description": "响应生成的日期时间。"
+      },
+      "contentType": {
+        "name": "Content-Type",
+        "description": "响应正文的媒体类型和字符集。"
+      },
+      "contentLength": {
+        "name": "Content-Length",
+        "description": "响应正文的字节长度。"
+      },
+      "body": {
+        "name": "正文",
+        "description": "HTTP 消息正文；本示例为 HTML。"
+      }
+    },
+    "http2": {
+      "preface": {
+        "name": "连接前言",
+        "description": "HTTP/2 h2c 连接前言，固定 24 字节。"
+      },
+      "frameLength": {
+        "name": "帧长度",
+        "description": "帧负载长度，24 位。"
+      },
+      "frameType": {
+        "name": "帧类型",
+        "description": "HTTP/2 帧类型；0 DATA，1 HEADERS，4 SETTINGS，7 GOAWAY，8 WINDOW_UPDATE。"
+      },
+      "frameFlags": {
+        "name": "帧标志",
+        "description": "帧标志；END_STREAM 和 END_HEADERS 等。"
+      },
+      "frameReserved": {
+        "name": "保留位",
+        "description": "保留位，必须为 0。"
+      },
+      "streamId": {
+        "name": "流 ID",
+        "description": "帧所属的流 ID；0 表示连接级帧。"
+      },
+      "setting": {
+        "name": "SETTINGS 项",
+        "description": "SETTINGS 参数 ID 与值。"
+      },
+      "windowIncrement": {
+        "name": "窗口增量",
+        "description": "WINDOW_UPDATE 增加的流控窗口字节数。"
+      },
+      "lastStreamId": {
+        "name": "最后流 ID",
+        "description": "GOAWAY 中最后处理的流 ID。"
+      },
+      "errorCode": {
+        "name": "错误码",
+        "description": "GOAWAY 错误码；0 表示 NO_ERROR。"
+      },
+      "data": {
+        "name": "DATA 正文",
+        "description": "HTTP/2 DATA 帧携带的应用数据。"
+      }
+    },
+    "quic": {
+      "firstByte": {
+        "name": "首字节",
+        "description": "QUIC 头形式、包类型和 Packet Number 长度。"
+      },
+      "version": {
+        "name": "版本",
+        "description": "QUIC 版本；1 表示 QUIC v1。"
+      },
+      "dcidLength": {
+        "name": "DCID 长度",
+        "description": "目的连接 ID 长度。"
+      },
+      "dcid": {
+        "name": "DCID",
+        "description": "目的连接 ID。"
+      },
+      "scidLength": {
+        "name": "SCID 长度",
+        "description": "源连接 ID 长度。"
+      },
+      "scid": {
+        "name": "SCID",
+        "description": "源连接 ID。"
+      },
+      "tokenLength": {
+        "name": "Token 长度",
+        "description": "Initial 包中的 token 长度；本示例为 0。"
+      },
+      "length": {
+        "name": "长度",
+        "description": "Packet Number 与加密 payload 的长度，使用 QUIC varint。"
+      },
+      "packetNumber": {
+        "name": "Packet Number",
+        "description": "QUIC 包号；示例值在教学中展示，实际受头部保护。"
+      }
+    }
+  },
+  "tcp": {
+    "name": "TCP",
+    "summary": "传输控制协议：在不可靠的 IP 网络上提供面向连接的可靠字节流。",
+    "fact": {
+      "rfc": {
+        "label": "规范"
+      },
+      "transport": {
+        "label": "传输"
+      },
+      "port": {
+        "label": "端口"
+      },
+      "scenario": {
+        "label": "场景",
+        "value": "三次握手、数据传输、四次挥手"
+      }
+    },
+    "node": {
+      "client": "客户端",
+      "router": "路由器",
+      "internet": "互联网",
+      "server": "Web 服务器"
+    },
+    "step": {
+      "syn": {
+        "title": "SYN：请求建立连接",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 SYN，携带初始序号 ISN，并通告 MSS 1460。服务器收到后进入 SYN-RECEIVED，等待确认。"
+      },
+      "synAck": {
+        "title": "SYN-ACK：服务器确认",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器返回 SYN 和 ACK，携带自己的初始序号，并确认客户端的 SYN（Ack = 客户端 ISN + 1）。"
+      },
+      "ack": {
+        "title": "ACK：连接建立",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 ACK，确认服务器的 SYN（Ack = 服务器 ISN + 1）。三次握手完成，双方进入 ESTABLISHED。"
+      },
+      "data": {
+        "title": "数据传输",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 PSH + ACK 数据段，序号从客户端 ISN + 1 开始；应用负载作为 opaque 字节展示，不伪造明文。"
+      },
+      "dataAck": {
+        "title": "服务器 ACK",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器确认收到的 12 字节应用数据，Ack = 客户端 ISN + 1 + 12。TCP 提供可靠、有序的字节流。"
+      },
+      "fin": {
+        "title": "主动关闭 FIN",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 FIN + ACK，表示不再发送数据，进入 FIN-WAIT-1。FIN 会消耗一个序号。"
+      },
+      "passiveAck": {
+        "title": "被动方 ACK",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器确认客户端的 FIN，Ack = 客户端 FIN 序号 + 1。服务器进入 CLOSE-WAIT，客户端进入 FIN-WAIT-2。"
+      },
+      "passiveFin": {
+        "title": "被动方 FIN",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器发送自己的 FIN + ACK，表示也可以关闭连接；该 FIN 同样消耗一个序号。"
+      },
+      "finalAck": {
+        "title": "最终 ACK",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端确认服务器的 FIN，Ack = 服务器 FIN 序号 + 1。双方完成四次挥手，连接关闭。"
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "SYN：客户端请求建立连接"
+      },
+      "2": {
+        "info": "SYN-ACK：服务器接受并回传序号"
+      },
+      "3": {
+        "info": "ACK：三次握手完成"
+      },
+      "4": {
+        "info": "PSH + ACK：12 字节应用数据"
+      },
+      "5": {
+        "info": "ACK：确认 12 字节数据"
+      },
+      "6": {
+        "info": "FIN + ACK：客户端主动关闭"
+      },
+      "7": {
+        "info": "ACK：服务器确认客户端 FIN"
+      },
+      "8": {
+        "info": "FIN + ACK：服务器被动关闭"
+      },
+      "9": {
+        "info": "ACK：客户端确认服务器 FIN"
+      }
+    }
+  },
+  "tls": {
+    "name": "TLS",
+    "summary": "传输层安全协议：在 TCP 之上建立加密通道，TLS 1.3 使用 1-RTT 握手。",
+    "fact": {
+      "rfc": {
+        "label": "规范"
+      },
+      "transport": {
+        "label": "传输"
+      },
+      "cipher": {
+        "label": "加密套件"
+      },
+      "scenario": {
+        "label": "场景",
+        "value": "TLS 1.3 握手、加密应用数据、close_notify"
+      }
+    },
+    "node": {
+      "client": "客户端",
+      "router": "路由器",
+      "internet": "互联网",
+      "server": "HTTPS 服务器"
+    },
+    "step": {
+      "clientHello": {
+        "title": "ClientHello",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 ClientHello，携带随机数、会话 ID、密码套件、SNI、支持的 TLS 版本、签名算法、x25519 key share 和 ALPN h2。"
+      },
+      "serverHello": {
+        "title": "ServerHello",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器选择 TLS 1.3 与 TLS_AES_128_GCM_SHA256，回传随机数、会话 ID 和 x25519 key share。"
+      },
+      "encrypted": {
+        "title": "加密握手",
+        "subtitle": "服务器 → 客户端",
+        "description": "EncryptedExtensions、Certificate、CertificateVerify 和 Finished 都在加密记录中传输；本页只展示密文，不伪造证书明文。"
+      },
+      "finished": {
+        "title": "客户端 Finished",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端验证服务器握手并发送自己的 Finished，握手完成，双方可以发送应用数据。"
+      },
+      "application": {
+        "title": "应用数据",
+        "subtitle": "服务器 → 客户端",
+        "description": "TLS Record 外层类型为 application_data，内层明文被 AEAD 加密；本示例将负载标为 opaque。"
+      },
+      "close": {
+        "title": "close_notify",
+        "subtitle": "客户端 → 服务器",
+        "description": "TLS 1.3 的 close_notify 是加密告警，外层仍是 application_data；载荷保持 opaque。"
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "ClientHello：TLS 1.3、SNI、key share、ALPN"
+      },
+      "2": {
+        "info": "ServerHello：选择 TLS 1.3 与 AES-128-GCM"
+      },
+      "3": {
+        "info": "加密握手记录（opaque）"
+      },
+      "4": {
+        "info": "客户端 Finished（opaque）"
+      },
+      "5": {
+        "info": "加密应用数据（opaque）"
+      },
+      "6": {
+        "info": "close_notify 加密告警（opaque）"
+      }
+    }
+  },
+  "http1": {
+    "name": "HTTP/1.1",
+    "summary": "超文本传输协议：在 TCP 上以文本报文传输请求与响应，HTTP/1.1 默认支持持久连接。",
+    "fact": {
+      "rfc": {
+        "label": "规范"
+      },
+      "transport": {
+        "label": "传输"
+      },
+      "body": {
+        "label": "正文",
+        "value": "Content-Length = 42"
+      },
+      "scenario": {
+        "label": "场景",
+        "value": "GET / → 200 OK → Connection: close"
+      }
+    },
+    "node": {
+      "client": "客户端",
+      "router": "路由器",
+      "internet": "互联网",
+      "server": "Web 服务器"
+    },
+    "step": {
+      "connect": {
+        "title": "建立 TCP 连接",
+        "subtitle": "客户端 ↔ 服务器",
+        "description": "HTTP/1.1 需要先建立 TCP 连接：SYN、SYN-ACK、ACK。本步骤复用 TCP 的三次握手。"
+      },
+      "request": {
+        "title": "HTTP 请求",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 GET / HTTP/1.1，携带 Host、User-Agent、Accept 和 Connection: close。"
+      },
+      "response": {
+        "title": "HTTP 响应",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器返回 200 OK、Date、Content-Type、Content-Length 和 HTML 正文；Content-Length 与正文长度一致。"
+      },
+      "close": {
+        "title": "关闭连接",
+        "subtitle": "客户端 → 服务器",
+        "description": "响应带 Connection: close，客户端发送 FIN + ACK，服务器 ACK 后连接关闭。"
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "SYN：建立 TCP 连接"
+      },
+      "2": {
+        "info": "SYN-ACK：服务器确认"
+      },
+      "3": {
+        "info": "ACK：TCP 连接建立"
+      },
+      "4": {
+        "info": "GET / HTTP/1.1 请求"
+      },
+      "5": {
+        "info": "200 OK + HTML 正文"
+      },
+      "6": {
+        "info": "FIN + ACK：客户端关闭连接"
+      },
+      "7": {
+        "info": "ACK：服务器确认关闭"
+      }
+    }
+  },
+  "http2": {
+    "name": "HTTP/2",
+    "summary": "HTTP/2 使用二进制分帧和多路复用，在一条 TCP 连接上并发处理多个流。",
+    "fact": {
+      "rfc": {
+        "label": "规范"
+      },
+      "transport": {
+        "label": "传输"
+      },
+      "streams": {
+        "label": "并发流",
+        "value": "流 1 与流 3"
+      },
+      "scenario": {
+        "label": "场景",
+        "value": "前言/SETTINGS → 两流 HEADERS/DATA → GOAWAY"
+      }
+    },
+    "node": {
+      "client": "客户端",
+      "router": "路由器",
+      "internet": "互联网",
+      "server": "HTTP/2 服务器"
+    },
+    "step": {
+      "preface": {
+        "title": "连接前言与 SETTINGS",
+        "subtitle": "客户端 → 服务器；服务器 → 客户端",
+        "description": "h2c 连接以 24 字节连接前言开始，随后交换 SETTINGS 帧。本示例是明文 h2c（prior knowledge），生产环境通常运行在 TLS 之上。"
+      },
+      "stream1": {
+        "title": "流 1 请求头",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端在流 1 发送 HEADERS 帧。HPACK 编码块以 opaque 展示；解码后的逻辑头部为 :method GET、:path /、:authority www.example.com。"
+      },
+      "stream3": {
+        "title": "流 3 请求头",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端在流 3 发送第二个 HEADERS 帧，与流 1 并发。两个流共享同一条 TCP 连接。"
+      },
+      "response1": {
+        "title": "流 1 响应",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器在流 1 返回 HEADERS 和 DATA。HEADERS 的 HPACK 块保持 opaque，DATA 正文为明文教学值。"
+      },
+      "response3": {
+        "title": "流 3 响应",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器在流 3 返回 HEADERS 和 DATA，与流 1 交错完成。帧头中的 Stream ID 用于区分两条流。"
+      },
+      "flowControl": {
+        "title": "流控与关闭",
+        "subtitle": "服务器 → 客户端",
+        "description": "WINDOW_UPDATE 为流 1 增加 1024 字节窗口；GOAWAY 宣布最后处理的流为 3，连接可以安全关闭。"
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "连接前言 + SETTINGS（MAX_CONCURRENT_STREAMS、WINDOW）"
+      },
+      "2": {
+        "info": "服务器 SETTINGS（MAX_FRAME_SIZE）"
+      },
+      "3": {
+        "info": "HEADERS：流 1 请求头，HPACK opaque"
+      },
+      "4": {
+        "info": "HEADERS：流 3 请求头，HPACK opaque"
+      },
+      "5": {
+        "info": "流 1 响应：HEADERS + DATA"
+      },
+      "6": {
+        "info": "流 3 响应：HEADERS + DATA"
+      },
+      "7": {
+        "info": "WINDOW_UPDATE + GOAWAY"
+      }
+    }
+  },
+  "http3": {
+    "name": "HTTP/3",
+    "summary": "HTTP/3 运行在 QUIC 之上，使用 UDP、加密传输、多路复用和 QPACK。",
+    "fact": {
+      "rfc": {
+        "label": "规范"
+      },
+      "transport": {
+        "label": "传输"
+      },
+      "frames": {
+        "label": "帧",
+        "value": "CRYPTO / STREAM / ACK + HEADERS/DATA"
+      },
+      "scenario": {
+        "label": "场景",
+        "value": "Initial → Handshake → 1-RTT 请求/响应 → close"
+      }
+    },
+    "node": {
+      "client": "客户端",
+      "router": "路由器",
+      "internet": "互联网",
+      "server": "HTTP/3 服务器"
+    },
+    "step": {
+      "initial": {
+        "title": "QUIC Initial",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 QUIC Initial 长头包，DCID/SCID 和版本可见；CRYPTO 帧中的 ClientHello 载荷已被加密，本页只展示 opaque 密文。"
+      },
+      "serverHandshake": {
+        "title": "服务器 Initial / Handshake",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器返回 Initial 和 Handshake 包。QUIC 帧类型和包号在教学说明中标注，但包负载保持 opaque，不伪造 TLS 明文。"
+      },
+      "complete": {
+        "title": "握手完成",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 Handshake 包完成 QUIC/TLS 握手。此后可以使用 1-RTT 短头包发送 HTTP/3 请求。"
+      },
+      "request": {
+        "title": "1-RTT 请求头",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端在短头 1-RTT 包中发送 STREAM 帧，携带 HTTP/3 HEADERS 和 QPACK 编码块；QPACK 与密文均保持 opaque。"
+      },
+      "response": {
+        "title": "响应 DATA",
+        "subtitle": "服务器 → 客户端",
+        "description": "服务器在 1-RTT 包中返回 HTTP/3 HEADERS/DATA。HTTP/3 帧头、stream ID 和 QPACK 只作为教学说明，不对密文伪造明文字段。"
+      },
+      "close": {
+        "title": "连接关闭",
+        "subtitle": "客户端 → 服务器",
+        "description": "客户端发送 CONNECTION_CLOSE 类帧结束 QUIC 连接；关闭帧在 1-RTT 密文中，payload 仍为 opaque。"
+      }
+    },
+    "packet": {
+      "1": {
+        "info": "QUIC Initial：ClientHello（加密）"
+      },
+      "2": {
+        "info": "服务器 Initial（加密）"
+      },
+      "3": {
+        "info": "服务器 Handshake（加密）"
+      },
+      "4": {
+        "info": "客户端 Handshake（加密）"
+      },
+      "5": {
+        "info": "1-RTT STREAM：HTTP/3 HEADERS + QPACK（opaque）"
+      },
+      "6": {
+        "info": "1-RTT STREAM：HTTP/3 DATA（opaque）"
+      },
+      "7": {
+        "info": "1-RTT CONNECTION_CLOSE（opaque）"
       }
     }
   }
