@@ -98,6 +98,7 @@ export function CommandPalette({ onClose }: CommandPaletteProps) {
             className={styles.input}
             type="search"
             role="combobox"
+            aria-label={t('search.open')}
             aria-expanded="true"
             aria-controls="search-results"
             aria-autocomplete="list"

@@ -1,6 +1,6 @@
 # PacketLens 测试记录
 
-> 当前阶段：C5 完成，P0 验收已签字
+> 当前阶段：P1 无障碍自动化完成，待人工审计签字
 > 日期：2026-12-08
 > 环境：Node.js 24.12.0 / npm / Chrome + Edge + Firefox + WebKit（Playwright）/ iOS Safari 真机
 
@@ -10,12 +10,12 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 23 个测试文件，87 个测试通过 |
-| `npm run validate:data` | 6 个协议、561 个 zh key、561 个 en key；结构、golden fixtures、校验和通过 |
-| `npm run test:e2e` | 23 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、reduced motion、布局（Chrome） |
+| `npm run test` | 26 个测试文件，91 个测试通过 |
+| `npm run validate:data` | 6 个协议、567 个 zh key、567 个 en key；结构、golden fixtures、校验和通过 |
+| `npm run test:e2e` | 35 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、reduced motion、布局（Chrome） |
 | `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
 | `npm run test:e2e:matrix` | Chrome / Edge / Firefox / WebKit 4 条全部通过 |
-| `npm run build` | 通过；JS gzip 170.36 KB；CSS gzip 6.59 KB；PWA 预缓存 47 项 / 1090 KiB |
+| `npm run build` | 通过；JS gzip 171.83 KB；CSS gzip 6.85 KB；PWA 预缓存 47 项 / 1096 KiB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -124,6 +124,15 @@
 - 性能：`docs/performance.md` 记录 LCP、CLS、长任务、首屏 JS 与播放 FPS；首屏 JS 171.6 KB gzip，低于 250 KB 目标。
 - 浏览器矩阵：`playwright.matrix.config.ts` 覆盖 Chrome/Edge/Firefox/WebKit；4 个浏览器全部通过；iOS Safari 真机手工冒烟通过。
 - P0 矩阵：[docs/acceptance/p0-matrix.md](../acceptance/p0-matrix.md)。
+
+## 2.9 P1 无障碍覆盖
+
+- axe 规则集扩展为 WCAG 2.2 A/AA，显式启用 `target-size`，断言零违规。
+- 扫描范围扩展到时序图、专注模式、320px 工作区、390px 全屏检查器/面板/帮助与堆叠对话框。
+- 修复：idle 拓扑标签对比度、离线徽标、交互控件边框、焦点指示、sticky 表头遮挡、24px 目标尺寸、移动端帮助入口。
+- 新增：路由标题与顶层路由焦点/宣告、持久化单键快捷键开关、完整 tab 键盘行为、对话框栈、SVG 描述。
+- 新增测试：`a11y-reflow.spec.ts`、`route-meta.spec.ts`、`keyboard-a11y.spec.ts`，以及 tabs/dialog-stack/error-fallback 单测。
+- 人工审计记录：[docs/acceptance/p1-wcag-2.2-aa.md](../acceptance/p1-wcag-2.2-aa.md)。
 
 ## 3. E2E 场景
 
@@ -248,7 +257,7 @@
 - 主 JS chunk 约 574 KB minified / gzip 170 KB，构建仍有 500 KB 提示；gzip 目标已满足，路由/协议拆包作为后续优化。
 - 1280×800 下画布内检查器仍可能内部滚动；移动端已改为全屏层。
 - 390px 拓扑仍为整体缩放，节点标签偏小；移动端重排可作为后续视觉优化。
-- axe 只断言 serious/critical，完整 WCAG 2.2 AA 审计仍属 P1。
+- axe 已扩展为 WCAG 2.2 A/AA 全量标签并启用 `target-size`，当前零违规；NVDA/VoiceOver、真实 200% 缩放等人工审计仍待签字，见 [docs/acceptance/p1-wcag-2.2-aa.md](../acceptance/p1-wcag-2.2-aa.md)。
 - 性能数据来自本地 headless Chrome；FPS 53–58，目标设备有头浏览器仍需人工复测。
 - 搜索字段结果按“协议 + 字段名”去重，同一字段出现在多个包时只保留首个位置；需要逐包定位时仍使用数据包表格。
 - `vite-plugin-pwa` 带入的开发依赖有 4 个 moderate 级 glob/minimatch 告警；生产依赖 `npm audit --omit=dev` 为 0。

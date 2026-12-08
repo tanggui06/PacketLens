@@ -115,8 +115,23 @@
   text-anchor: start;
 }
 
-.idleNode {
+.idleIcon {
   opacity: 0.38;
+}
+
+.idleLabel,
+.idleLabelRight {
+  fill: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.idleLabel {
+  text-anchor: middle;
+}
+
+.idleLabelRight {
+  text-anchor: start;
 }
 
 .inFlight {

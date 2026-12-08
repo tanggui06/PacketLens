@@ -26,6 +26,9 @@
 }
 
 .back {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
   padding: 2px 8px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-panel);

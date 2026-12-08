@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Field, Layer, Packet } from '../../domain/types';
 import { bytesToHexRows, fieldByteRange, isByteHighlighted } from '../../lib/hex';
+import { useTabList } from '../../lib/useTabList';
 import styles from './PacketInspector.module.css';
 
 interface PacketInspectorProps {
@@ -65,6 +66,17 @@ export function PacketInspector({
     setSelectedFieldId(null);
   };
 
+  const layerTabs = useTabList({
+    items: packet.layers.map((layer) => layer.id),
+    selected: selectedLayerId,
+    onChange: (layerId) => {
+      const layer = packet.layers.find((item) => item.id === layerId);
+      if (layer) selectLayer(layer);
+    },
+    idBase: 'inspector-layers',
+    panelId: 'inspector-layers-panel',
+  });
+
   return (
     <section
       className={styles.inspector}
@@ -102,8 +114,7 @@ export function PacketInspector({
           <button
             key={layer.id}
             type="button"
-            role="tab"
-            aria-selected={layer.id === selectedLayer?.id}
+            {...layerTabs.getTabProps(layer.id)}
             className={layer.id === selectedLayer?.id ? styles.activeTab : styles.tab}
             onClick={() => selectLayer(layer)}
           >
@@ -115,7 +126,7 @@ export function PacketInspector({
         ))}
       </div>
 
-      <div className={styles.columns}>
+      <div {...layerTabs.panelProps} className={styles.columns}>
         <div>
           <h3 className={styles.subtitle}>{t('inspector.fields')}</h3>
           <ul className={styles.fieldList}>
@@ -138,7 +149,7 @@ export function PacketInspector({
 
         <div>
           <h3 className={styles.subtitle}>{t('inspector.hex')}</h3>
-          <div className={styles.hex}>
+          <div className={styles.hex} tabIndex={0} role="region" aria-label={t('inspector.hex')}>
             {rows.map((row) => (
               <div key={row.offset} className={styles.hexRow}>
                 <span className={styles.offset}>{row.offset}</span>

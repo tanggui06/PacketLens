@@ -65,7 +65,9 @@
     "focus": "进入 / 退出专注模式",
     "search": "打开搜索",
     "help": "打开快捷键帮助",
-    "hint": "在输入框中输入时快捷键不会触发。"
+    "hint": "在输入框中输入时快捷键不会触发。",
+    "enable": "单键快捷键",
+    "enableHint": "关闭后仍可使用 Ctrl/Cmd+K 或顶栏按钮。"
   },
   "focus": {
     "enter": "专注",
@@ -102,6 +104,7 @@
   },
   "packetTable": {
     "title": "数据包",
+    "scrollRegion": "数据包列表，可滚动",
     "number": "#",
     "time": "时间",
     "source": "源",
@@ -114,10 +117,13 @@
   "topology": {
     "title": "网络拓扑",
     "viewNetwork": "网络",
-    "viewSequence": "时序"
+    "viewSequence": "时序",
+    "overview": "协议概览",
+    "description": "{{protocol}} 网络拓扑，共 {{nodes}} 个节点、{{links}} 条链路。当前步骤：{{step}}。"
   },
   "sequence": {
-    "title": "时序图"
+    "title": "时序图",
+    "description": "{{protocol}} 时序图，共 {{participants}} 个参与者和 {{messages}} 条消息。"
   },
   "inspector": {
     "title": "数据包检查器",

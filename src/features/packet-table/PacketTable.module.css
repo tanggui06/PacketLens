@@ -14,10 +14,15 @@
 .scroll {
   overflow: auto;
   min-height: 0;
-  scroll-padding-top: 24px;
-  border: 1px solid var(--border);
+  scroll-padding-top: 32px;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-panel);
   background: var(--surface);
+}
+
+.scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .table {
@@ -57,7 +62,7 @@
 
 .table th,
 .table td {
-  padding: 3px 8px;
+  padding: 4px 8px;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
   text-align: left;
@@ -90,7 +95,7 @@
 }
 
 .table tbody tr {
-  scroll-margin-top: 24px;
+  scroll-margin-top: 32px;
   cursor: pointer;
 }
 

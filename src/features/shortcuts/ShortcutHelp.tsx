@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { usePreferencesStore } from '../../app/store/preferences';
 import { useDialogA11y } from '../../lib/useDialogA11y';
 import styles from './ShortcutHelp.module.css';
 
@@ -22,6 +23,8 @@ const SHORTCUTS = [
 export function ShortcutHelp({ open, onClose }: ShortcutHelpProps) {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const shortcutsEnabled = usePreferencesStore((state) => state.shortcutsEnabled);
+  const setShortcutsEnabled = usePreferencesStore((state) => state.setShortcutsEnabled);
 
   useDialogA11y({
     open,
@@ -44,7 +47,7 @@ export function ShortcutHelp({ open, onClose }: ShortcutHelpProps) {
         data-testid="shortcuts-dialog"
         onClick={(event) => event.stopPropagation()}
       >
-        <header className={styles.header}>
+        <div className={styles.header}>
           <h2 id="shortcuts-title" className={styles.title}>
             {t('shortcuts.title')}
           </h2>
@@ -56,7 +59,27 @@ export function ShortcutHelp({ open, onClose }: ShortcutHelpProps) {
           >
             ×
           </button>
-        </header>
+        </div>
+        <div className={styles.toggleRow}>
+          <div>
+            <p id="shortcuts-toggle-label" className={styles.toggleLabel}>
+              {t('shortcuts.enable')}
+            </p>
+            <p id="shortcuts-toggle-hint" className={styles.toggleHint}>
+              {t('shortcuts.enableHint')}
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={shortcutsEnabled}
+            aria-labelledby="shortcuts-toggle-label"
+            aria-describedby="shortcuts-toggle-hint"
+            className={styles.switch}
+            data-testid="shortcuts-toggle"
+            onClick={() => setShortcutsEnabled(!shortcutsEnabled)}
+          />
+        </div>
         <dl className={styles.list}>
           {SHORTCUTS.map((shortcut) => (
             <div key={shortcut.labelKey} className={styles.row}>

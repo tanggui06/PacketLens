@@ -16,7 +16,7 @@
   margin-top: 8vh;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-modal);
   background: var(--surface);
   box-shadow: 0 24px 70px rgb(0 0 0 / 30%);
@@ -28,6 +28,11 @@
   align-items: center;
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
+}
+
+.searchRow:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .searchIcon {
@@ -52,7 +57,7 @@
 .shortcut {
   flex: none;
   padding: 2px 5px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 3px;
   color: var(--text-muted);
   font-family: var(--font-mono);

@@ -7,6 +7,7 @@ export const PreferencesV1Schema = z.object({
   view: z.enum(['network', 'sequence']),
   sidebarOpen: z.boolean(),
   speed: z.union([z.literal(0.5), z.literal(1), z.literal(1.5), z.literal(2)]),
+  shortcutsEnabled: z.boolean().default(true),
 });
 
 export type PreferencesV1 = z.infer<typeof PreferencesV1Schema>;
@@ -18,4 +19,5 @@ export const DEFAULT_PREFERENCES: PreferencesV1 = {
   view: 'network',
   sidebarOpen: true,
   speed: 1,
+  shortcutsEnabled: true,
 };

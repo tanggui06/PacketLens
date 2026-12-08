@@ -18,7 +18,9 @@ import {
   getStepByIndex,
 } from '../../engines/playback/selectors';
 import { useDialogA11y } from '../../lib/useDialogA11y';
+import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { useMediaQuery } from '../../lib/useMediaQuery';
+import { useTabList } from '../../lib/useTabList';
 import { CatalogSidebar } from '../catalog/CatalogSidebar';
 import { EncapsulationBar } from '../encapsulation/EncapsulationBar';
 import { PacketInspector } from '../inspector/PacketInspector';
@@ -78,6 +80,7 @@ export function ProtocolWorkspace({
   const closeDrawer = useUiStore((state) => state.closeDrawer);
   const sidebarOpen = usePreferencesStore((state) => state.sidebarOpen);
   const setSidebarOpen = usePreferencesStore((state) => state.setSidebarOpen);
+  const shortcutsEnabled = usePreferencesStore((state) => state.shortcutsEnabled);
   const [focusMode, setFocusMode] = useState(false);
   const catalogRef = useRef<HTMLDivElement | null>(null);
   const inspectorRef = useRef<HTMLDivElement | null>(null);
@@ -130,6 +133,18 @@ export function ProtocolWorkspace({
     : currentStep
       ? t('workspace.liveStep', { step: t(currentStep.titleKey) })
       : '';
+  const liveAnnouncement =
+    status === 'playing'
+      ? currentStep
+        ? t('workspace.liveStep', { step: t(currentStep.titleKey) })
+        : ''
+      : liveMessage;
+
+  useDocumentTitle(
+    detailMode === 'step' && currentStep
+      ? `${t(currentStep.titleKey)} · ${t(protocol.nameKey)} · ${t('app.title')}`
+      : `${t(protocol.nameKey)} · ${t('app.title')}`,
+  );
 
   const lastTimeRef = useRef(virtualTimeMs);
   const restoredRef = useRef<string | null>(null);
@@ -273,6 +288,14 @@ export function ProtocolWorkspace({
     if (inspectorOpen) closeInspector();
   };
 
+  const viewTabs = useTabList({
+    items: ['topology', 'sequence'] as const,
+    selected: view,
+    onChange: selectView,
+    idBase: 'workspace-view',
+    panelId: 'workspace-view-panel',
+  });
+
   const handleCatalogStepClick = (step: Step) => {
     handleStepClick(step);
     closeDrawer();
@@ -375,6 +398,7 @@ export function ProtocolWorkspace({
       if (target?.closest('input, textarea, select, button, a, [contenteditable="true"]')) {
         return;
       }
+      if (!shortcutsEnabled) return;
 
       switch (event.key) {
         case ' ':
@@ -438,7 +462,7 @@ export function ProtocolWorkspace({
         aria-atomic="true"
         data-testid="live-status"
       >
-        {status === 'playing' ? '' : liveMessage}
+        {liveAnnouncement}
       </p>
       {isMobile && drawerOpen ? (
         <div
@@ -493,10 +517,7 @@ export function ProtocolWorkspace({
             <div className={styles.viewTabs} role="tablist" aria-label={t('workspace.views')}>
               <button
                 type="button"
-                role="tab"
-                id="workspace-view-network"
-                aria-selected={view === 'topology'}
-                aria-controls="workspace-view-panel"
+                {...viewTabs.getTabProps('topology')}
                 className={view === 'topology' ? styles.activeViewTab : styles.viewTab}
                 data-testid="view-topology"
                 onClick={() => selectView('topology')}
@@ -505,10 +526,7 @@ export function ProtocolWorkspace({
               </button>
               <button
                 type="button"
-                role="tab"
-                id="workspace-view-sequence"
-                aria-selected={view === 'sequence'}
-                aria-controls="workspace-view-panel"
+                {...viewTabs.getTabProps('sequence')}
                 className={view === 'sequence' ? styles.activeViewTab : styles.viewTab}
                 data-testid="view-sequence"
                 onClick={() => selectView('sequence')}
@@ -530,14 +548,7 @@ export function ProtocolWorkspace({
           </div>
         </header>
 
-        <div
-          id="workspace-view-panel"
-          role="tabpanel"
-          aria-labelledby={
-            view === 'topology' ? 'workspace-view-network' : 'workspace-view-sequence'
-          }
-          className={styles.canvasPanel}
-        >
+        <div {...viewTabs.panelProps} className={styles.canvasPanel}>
           {inspectorOpen && currentPacket ? (
             <div ref={inspectorRef} className={styles.inspectorPanel} data-testid="inspector-panel">
               <PacketInspector
