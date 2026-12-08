@@ -34,6 +34,13 @@
     "noStep": "Choose a step or play the timeline.",
     "facts": "Protocol facts"
   },
+  "preferences": {
+    "language": "Language",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
+  },
   "timeline": {
     "play": "Play",
     "pause": "Pause",

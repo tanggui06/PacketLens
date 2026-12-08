@@ -3,7 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3eee4" />
     <title>PacketLens</title>
+    <script>
+      (function () {
+        var theme = 'light';
+        var language = 'zh';
+        var browserLanguage = (navigator.language || '').toLowerCase();
+
+        if (browserLanguage.indexOf('zh') === 0) {
+          language = 'zh';
+        } else if (browserLanguage.indexOf('en') === 0) {
+          language = 'en';
+        }
+
+        try {
+          var raw = localStorage.getItem('packetlens:preferences:v1');
+          if (raw) {
+            var stored = JSON.parse(raw);
+            if (stored && (stored.theme === 'light' || stored.theme === 'dark')) {
+              theme = stored.theme;
+            }
+            if (stored && (stored.lang === 'zh' || stored.lang === 'en')) {
+              language = stored.lang;
+            }
+          }
+        } catch (error) {
+          // Invalid stored preferences fall back to the defaults above.
+        }
+
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('lang', language === 'zh' ? 'zh-CN' : 'en');
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute('content', theme === 'dark' ? '#12181e' : '#f3eee4');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
