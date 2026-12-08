@@ -10,6 +10,7 @@ interface CatalogSidebarProps {
   seenSteps: number[];
   onStepClick: (step: Step) => void;
   onProtocolSelect?: () => void;
+  onClose?: () => void;
 }
 
 export function CatalogSidebar({
@@ -19,12 +20,26 @@ export function CatalogSidebar({
   seenSteps,
   onStepClick,
   onProtocolSelect,
+  onClose,
 }: CatalogSidebarProps) {
   const { t } = useTranslation();
 
   return (
     <aside className={styles.sidebar} aria-label={t('catalog.title')} data-testid="catalog">
-      <h2 className={styles.title}>{t('catalog.title')}</h2>
+      <div className={styles.header}>
+        <h2 className={styles.title}>{t('catalog.title')}</h2>
+        {onClose ? (
+          <button
+            type="button"
+            className={styles.close}
+            aria-label={t('catalog.close')}
+            data-testid="catalog-close"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        ) : null}
+      </div>
       <ul className={styles.protocols}>
         {protocols.map((protocol) => {
           const active = protocol.id === activeProtocolId;

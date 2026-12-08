@@ -21,7 +21,9 @@
     "back": "返回首页"
   },
   "catalog": {
-    "title": "互联网协议"
+    "title": "互联网协议",
+    "open": "目录",
+    "close": "关闭目录"
   },
   "workspace": {
     "steps": "步骤",

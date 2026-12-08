@@ -11,6 +11,7 @@ interface PacketInspectorProps {
   onClose: () => void;
   onPrevious: () => void;
   onNext: () => void;
+  modal?: boolean;
 }
 
 interface FlatField {
@@ -32,6 +33,7 @@ export function PacketInspector({
   onClose,
   onPrevious,
   onNext,
+  modal = false,
 }: PacketInspectorProps) {
   const { t } = useTranslation();
   const defaultLayer =
@@ -55,7 +57,13 @@ export function PacketInspector({
   };
 
   return (
-    <section className={styles.inspector} aria-labelledby="inspector-title" data-testid="inspector">
+    <section
+      className={styles.inspector}
+      aria-labelledby="inspector-title"
+      role={modal ? 'dialog' : undefined}
+      aria-modal={modal ? true : undefined}
+      data-testid="inspector"
+    >
       <header className={styles.header}>
         <h2 id="inspector-title" className={styles.title}>
           {t('inspector.title')}

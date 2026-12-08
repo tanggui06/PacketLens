@@ -21,7 +21,9 @@
     "back": "Back to home"
   },
   "catalog": {
-    "title": "Internet protocols"
+    "title": "Internet protocols",
+    "open": "Catalog",
+    "close": "Close catalog"
   },
   "workspace": {
     "steps": "Steps",
