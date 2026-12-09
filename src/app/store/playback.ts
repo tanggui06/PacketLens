@@ -9,8 +9,13 @@ export interface PlaybackState {
   speed: PlaybackSpeed;
   inspectorOpen: boolean;
   activeStepId: string | null;
+  stopAtMs: number | null;
+  settleRemainingMs: number;
+  settleTotalMs: number;
   seek: (timeMs: number, durationMs: number) => void;
+  tick: (deltaMs: number, durationMs: number) => void;
   play: (durationMs: number) => void;
+  playUntil: (targetMs: number, durationMs: number, settleMs?: number) => void;
   pause: () => void;
   replay: () => void;
   reset: () => void;
@@ -26,12 +31,60 @@ export const usePlaybackStore = create<PlaybackState>((set, get) => ({
   speed: 1,
   inspectorOpen: false,
   activeStepId: null,
+  stopAtMs: null,
+  settleRemainingMs: 0,
+  settleTotalMs: 0,
 
   seek: (timeMs, durationMs) => {
     const clamped = Math.max(0, Math.min(timeMs, durationMs));
     const status =
       clamped >= durationMs ? 'ended' : get().status === 'ended' ? 'paused' : get().status;
-    set({ virtualTimeMs: clamped, status });
+    set({
+      virtualTimeMs: clamped,
+      status,
+      stopAtMs: null,
+      settleRemainingMs: 0,
+      settleTotalMs: 0,
+    });
+  },
+
+  tick: (deltaMs, durationMs) => {
+    const state = get();
+    if (state.status !== 'playing') return;
+
+    if (state.stopAtMs !== null) {
+      if (state.virtualTimeMs < state.stopAtMs) {
+        const next = Math.min(state.virtualTimeMs + deltaMs, state.stopAtMs);
+        const reached = next >= state.stopAtMs;
+        set({
+          virtualTimeMs: next,
+          ...(reached && state.settleRemainingMs <= 0
+            ? { stopAtMs: null, status: next >= durationMs ? 'ended' : 'paused' }
+            : {}),
+        });
+        return;
+      }
+
+      if (state.settleRemainingMs > 0) {
+        const remaining = Math.max(0, state.settleRemainingMs - deltaMs);
+        set({
+          settleRemainingMs: remaining,
+          ...(remaining <= 0
+            ? {
+                status: state.virtualTimeMs >= durationMs ? 'ended' : 'paused',
+                stopAtMs: null,
+              }
+            : {}),
+        });
+        return;
+      }
+
+      set({ status: 'paused', stopAtMs: null });
+      return;
+    }
+
+    const next = Math.min(state.virtualTimeMs + deltaMs, durationMs);
+    set({ virtualTimeMs: next, status: next >= durationMs ? 'ended' : state.status });
   },
 
   play: (durationMs) => {
@@ -41,12 +94,53 @@ export const usePlaybackStore = create<PlaybackState>((set, get) => ({
       status: 'playing',
       virtualTimeMs: shouldRestart ? 0 : state.virtualTimeMs,
       inspectorOpen: false,
+      ...(shouldRestart ? { stopAtMs: null, settleRemainingMs: 0, settleTotalMs: 0 } : {}),
+    });
+  },
+
+  playUntil: (targetMs, durationMs, settleMs = 0) => {
+    const state = get();
+    const target = Math.max(0, Math.min(targetMs, durationMs));
+    if (target <= state.virtualTimeMs) {
+      set({
+        virtualTimeMs: target,
+        status: 'paused',
+        stopAtMs: null,
+        settleRemainingMs: 0,
+        settleTotalMs: 0,
+        inspectorOpen: false,
+      });
+      return;
+    }
+    set({
+      status: 'playing',
+      stopAtMs: target,
+      settleRemainingMs: Math.max(0, settleMs),
+      settleTotalMs: Math.max(0, settleMs),
+      inspectorOpen: false,
     });
   },
 
   pause: () => set({ status: 'paused' }),
-  replay: () => set({ virtualTimeMs: 0, status: 'playing', inspectorOpen: false }),
-  reset: () => set({ virtualTimeMs: 0, status: 'idle', inspectorOpen: false, activeStepId: null }),
+  replay: () =>
+    set({
+      virtualTimeMs: 0,
+      status: 'playing',
+      inspectorOpen: false,
+      stopAtMs: null,
+      settleRemainingMs: 0,
+      settleTotalMs: 0,
+    }),
+  reset: () =>
+    set({
+      virtualTimeMs: 0,
+      status: 'idle',
+      inspectorOpen: false,
+      activeStepId: null,
+      stopAtMs: null,
+      settleRemainingMs: 0,
+      settleTotalMs: 0,
+    }),
   setSpeed: (speed) => set({ speed }),
   openInspector: () => set({ inspectorOpen: true, status: 'paused' }),
   closeInspector: () => set({ inspectorOpen: false }),

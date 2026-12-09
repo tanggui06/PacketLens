@@ -1,86 +1,70 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useId, useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DeviceType, Packet, ProtocolDefinition, SceneNode, Step } from '../../domain/types';
+import {
+  arrowPoints,
+  getArrivalBounce,
+  getLinkGeometry,
+  getTransferFrame,
+  pointOnEdges,
+} from '../../engines/topology/edges';
 import { deriveTopologyLayout } from '../../engines/topology/layout';
 import { deviceAssetSrc } from '../../lib/deviceAssets';
 import { PACKET_ACCENT_COLOR, packetAccent, type PacketAccent } from '../../lib/packetAccent';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import styles from './TopologyView.module.css';
 
-interface InFlightPacket {
-  packet: Packet;
-  progress: number;
-}
-
 interface TopologyViewProps {
   protocol: ProtocolDefinition;
-  inFlight: InFlightPacket[];
   currentPacket: Packet | null;
   currentStep: Step | null;
   inspectorOpen?: boolean;
   timeMs: number;
+  settleProgress?: number | null;
 }
 
 interface LinkArrowsProps {
+  linkId: string;
   from: SceneNode;
   to: SceneNode;
   kind: 'wired' | 'wireless' | 'logical';
   forwardActive: boolean;
   backwardActive: boolean;
   accent?: PacketAccent;
+  transferEdgeId?: string;
+  transferAccent?: PacketAccent;
+  suppressBaseHighlight?: boolean;
 }
 
-function nodeBounds(node: SceneNode) {
-  if (node.deviceType === 'client') {
-    return { left: -40, right: 40, top: -64, bottom: 16 };
-  }
-  return { left: -36, right: 36, top: -66, bottom: 6 };
-}
+function LinkArrows({
+  linkId,
+  from,
+  to,
+  kind,
+  forwardActive,
+  backwardActive,
+  accent,
+  transferEdgeId,
+  transferAccent,
+  suppressBaseHighlight = false,
+}: LinkArrowsProps) {
+  const geometry = getLinkGeometry(from, to);
+  if (!geometry) return null;
 
-function exitDistance(node: SceneNode, ux: number, uy: number): number {
-  const bounds = nodeBounds(node);
-  const horizontal = ux === 0 ? Infinity : (ux > 0 ? bounds.right : -bounds.left) / Math.abs(ux);
-  const vertical = uy === 0 ? Infinity : (uy > 0 ? bounds.bottom : -bounds.top) / Math.abs(uy);
-  return Math.min(horizontal, vertical);
-}
-
-function arrowPoints(x: number, y: number, ux: number, uy: number) {
-  const size = 5;
-  const px = -uy * size * 0.65;
-  const py = ux * size * 0.65;
-  return `${x},${y} ${x - ux * size + px},${y - uy * size + py} ${x - ux * size - px},${y - uy * size - py}`;
-}
-
-function LinkArrows({ from, to, kind, forwardActive, backwardActive, accent }: LinkArrowsProps) {
-  const dx = to.position.x - from.position.x;
-  const dy = to.position.y - from.position.y;
-  const length = Math.hypot(dx, dy);
-  if (length === 0) return null;
-
-  const ux = dx / length;
-  const uy = dy / length;
-  const offsetX = -uy * 7;
-  const offsetY = ux * 7;
-  const trim = 5;
-  const startGap = exitDistance(from, ux, uy) + 4;
-  const endGap = exitDistance(to, -ux, -uy) + 4;
-
-  const forwardStart = {
-    x: from.position.x + ux * startGap + offsetX,
-    y: from.position.y + uy * startGap + offsetY,
-  };
-  const forwardEnd = {
-    x: to.position.x - ux * endGap + offsetX,
-    y: to.position.y - uy * endGap + offsetY,
-  };
-  const backwardStart = {
-    x: to.position.x - ux * endGap - offsetX,
-    y: to.position.y - uy * endGap - offsetY,
-  };
-  const backwardEnd = {
-    x: from.position.x + ux * startGap - offsetX,
-    y: from.position.y + uy * startGap - offsetY,
-  };
+  const hasTransfer = transferEdgeId !== undefined;
+  const forwardEdgeId = `${linkId}:forward`;
+  const backwardEdgeId = `${linkId}:backward`;
+  const animatedForward = transferEdgeId === forwardEdgeId;
+  const animatedBackward = transferEdgeId === backwardEdgeId;
+  const showForward = hasTransfer ? animatedForward : suppressBaseHighlight ? false : forwardActive;
+  const showBackward = hasTransfer
+    ? animatedBackward
+    : suppressBaseHighlight
+      ? false
+      : backwardActive;
+  const forwardAccent = animatedForward ? transferAccent : accent;
+  const backwardAccent = animatedBackward ? transferAccent : accent;
+  const { ux, uy, forward, backward } = geometry;
 
   const baseLineClass =
     kind === 'wired'
@@ -89,45 +73,52 @@ function LinkArrows({ from, to, kind, forwardActive, backwardActive, accent }: L
         ? styles.wirelessLink
         : styles.logicalLink;
   const baseArrowClass = styles[`${kind}Arrow`];
-  const flowStyle = accent
-    ? ({ '--flow-color': PACKET_ACCENT_COLOR[accent] } as CSSProperties)
+  const forwardStyle = forwardAccent
+    ? ({ '--flow-color': PACKET_ACCENT_COLOR[forwardAccent] } as CSSProperties)
+    : undefined;
+  const backwardStyle = backwardAccent
+    ? ({ '--flow-color': PACKET_ACCENT_COLOR[backwardAccent] } as CSSProperties)
     : undefined;
 
   return (
     <>
       <line
-        x1={forwardStart.x}
-        y1={forwardStart.y}
-        x2={forwardEnd.x - ux * trim}
-        y2={forwardEnd.y - uy * trim}
-        className={forwardActive ? styles.activeLink : baseLineClass}
+        x1={forward.start.x}
+        y1={forward.start.y}
+        x2={forward.lineEnd.x}
+        y2={forward.lineEnd.y}
+        className={showForward ? styles.activeLink : baseLineClass}
         data-arrow="forward"
-        data-active={forwardActive || undefined}
-        style={forwardActive ? flowStyle : undefined}
+        data-edge-id={forwardEdgeId}
+        data-active={showForward || undefined}
+        style={showForward ? forwardStyle : undefined}
       />
       <polygon
-        points={arrowPoints(forwardEnd.x, forwardEnd.y, ux, uy)}
-        className={forwardActive ? styles.activeArrow : baseArrowClass}
+        points={arrowPoints(forward.end.x, forward.end.y, ux, uy)}
+        className={showForward ? styles.activeArrow : baseArrowClass}
         data-arrow="forward"
-        data-active={forwardActive || undefined}
-        style={forwardActive ? flowStyle : undefined}
+        data-edge-id={forwardEdgeId}
+        data-active={showForward || undefined}
+        style={showForward ? forwardStyle : undefined}
       />
       <line
-        x1={backwardStart.x}
-        y1={backwardStart.y}
-        x2={backwardEnd.x + ux * trim}
-        y2={backwardEnd.y + uy * trim}
-        className={backwardActive ? styles.activeLink : baseLineClass}
+        x1={backward.start.x}
+        y1={backward.start.y}
+        x2={backward.lineEnd.x}
+        y2={backward.lineEnd.y}
+        className={showBackward ? styles.activeLink : baseLineClass}
         data-arrow="backward"
-        data-active={backwardActive || undefined}
-        style={backwardActive ? flowStyle : undefined}
+        data-edge-id={backwardEdgeId}
+        data-active={showBackward || undefined}
+        style={showBackward ? backwardStyle : undefined}
       />
       <polygon
-        points={arrowPoints(backwardEnd.x, backwardEnd.y, -ux, -uy)}
-        className={backwardActive ? styles.activeArrow : baseArrowClass}
+        points={arrowPoints(backward.end.x, backward.end.y, -ux, -uy)}
+        className={showBackward ? styles.activeArrow : baseArrowClass}
         data-arrow="backward"
-        data-active={backwardActive || undefined}
-        style={backwardActive ? flowStyle : undefined}
+        data-edge-id={backwardEdgeId}
+        data-active={showBackward || undefined}
+        style={showBackward ? backwardStyle : undefined}
       />
     </>
   );
@@ -154,43 +145,6 @@ function DeviceImage({ type }: { type?: DeviceType }) {
   );
 }
 
-function routePoints(packet: Packet, nodes: Map<string, SceneNode>) {
-  const ids = packet.routeNodeIds ?? [packet.srcNodeId, packet.dstNodeId];
-  return ids
-    .map((id) => nodes.get(id))
-    .filter((node): node is SceneNode => node !== undefined)
-    .map((node) => node.position);
-}
-
-function pointOnRoute(points: { x: number; y: number }[], progress: number) {
-  if (points.length === 0) return null;
-  if (points.length === 1) return points[0]!;
-
-  const segments = points.slice(1).map((point, index) => {
-    const start = points[index]!;
-    return {
-      start,
-      end: point,
-      length: Math.hypot(point.x - start.x, point.y - start.y),
-    };
-  });
-  const total = segments.reduce((sum, segment) => sum + segment.length, 0);
-  let target = Math.max(0, Math.min(1, progress)) * total;
-
-  for (const segment of segments) {
-    if (target <= segment.length) {
-      const ratio = segment.length === 0 ? 0 : target / segment.length;
-      return {
-        x: segment.start.x + (segment.end.x - segment.start.x) * ratio,
-        y: segment.start.y + (segment.end.y - segment.start.y) * ratio,
-      };
-    }
-    target -= segment.length;
-  }
-
-  return points.at(-1)!;
-}
-
 type NodeVisualState = 'source' | 'destination' | 'active' | 'idle';
 
 interface DirectionState {
@@ -206,13 +160,19 @@ function pairKey(a: string, b: string): string {
   return [a, b].sort().join('|');
 }
 
+function bounceTransform(progress: number): string {
+  const wave = Math.abs(Math.sin(progress * Math.PI * 2));
+  const damping = 1 - progress;
+  return `translateY(${-wave * 7 * damping}px) scale(${1 + wave * 0.03 * damping})`;
+}
+
 export function TopologyView({
   protocol,
-  inFlight,
   currentPacket,
   currentStep,
   inspectorOpen = false,
   timeMs,
+  settleProgress = null,
 }: TopologyViewProps) {
   const { t } = useTranslation();
   const compact = useMediaQuery('(max-width: 1023px)');
@@ -226,34 +186,20 @@ export function TopologyView({
   const gridId = `grid-${id}`;
   const fadeId = `fade-${id}`;
   const descriptionId = `topology-description-${id}`;
-  const [bounceNodeId, setBounceNodeId] = useState<string | null>(null);
-  const previousTimeRef = useRef(timeMs);
-  const bounceTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const previous = previousTimeRef.current;
-    previousTimeRef.current = timeMs;
-    if (timeMs <= previous || timeMs - previous > 120) return;
-
-    const arrived = protocol.timeline.packets.filter(
-      (packet) => previous < packet.arriveMs && timeMs >= packet.arriveMs,
-    );
-    if (arrived.length === 0) return;
-
-    setBounceNodeId(arrived.at(-1)!.dstNodeId);
-    if (bounceTimerRef.current !== null) window.clearTimeout(bounceTimerRef.current);
-    bounceTimerRef.current = window.setTimeout(() => {
-      setBounceNodeId(null);
-      bounceTimerRef.current = null;
-    }, 500);
-  }, [timeMs, protocol.timeline.packets]);
-
-  useEffect(
-    () => () => {
-      if (bounceTimerRef.current !== null) window.clearTimeout(bounceTimerRef.current);
-    },
-    [],
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const inSettle = settleProgress !== null;
+  const transfer = useMemo(
+    () => (inSettle ? null : getTransferFrame(protocol.timeline, timeMs, protocol, nodes)),
+    [inSettle, protocol, timeMs, nodes],
   );
+
+  const activeTransfer = transfer?.phase === 'travel' ? transfer : null;
+  const transferEdgeId = activeTransfer?.edge.edgeId;
+  const transferAccent = activeTransfer?.accent;
+  const arrivalBounce = getArrivalBounce(protocol.timeline, timeMs, settleProgress);
+  const bounceNodeId = arrivalBounce && !reduceMotion ? arrivalBounce.arrivalNodeId : null;
+  const bounceProgress = arrivalBounce && !reduceMotion ? arrivalBounce.progress : 0;
+  const transferBallPosition = activeTransfer?.position ?? null;
 
   const stepPackets = currentStep
     ? protocol.timeline.packets.filter((packet) => packet.stepId === currentStep.id)
@@ -371,12 +317,16 @@ export function TopologyView({
               data-direction={directionLabel}
             >
               <LinkArrows
+                linkId={link.id}
                 from={from}
                 to={to}
                 kind={link.kind}
                 forwardActive={forwardActive}
                 backwardActive={backwardActive}
                 accent={linkAccents.get(pairKey(link.fromNodeId, link.toNodeId))}
+                transferEdgeId={transferEdgeId}
+                transferAccent={transferAccent}
+                suppressBaseHighlight={inSettle}
               />
             </g>
           );
@@ -424,12 +374,17 @@ export function TopologyView({
               transform={`translate(${node.position.x} ${node.position.y})`}
             >
               <g
-                className={
-                  [bounceNodeId === node.id ? styles.bouncing : '', idle ? styles.idleIcon : '']
-                    .filter(Boolean)
-                    .join(' ') || undefined
-                }
+                className={idle ? styles.idleIcon : undefined}
                 data-bounce={bounceNodeId === node.id ? node.id : undefined}
+                style={
+                  bounceNodeId === node.id && bounceProgress > 0
+                    ? {
+                        transform: bounceTransform(bounceProgress),
+                        transformBox: 'fill-box',
+                        transformOrigin: 'center bottom',
+                      }
+                    : undefined
+                }
               >
                 <DeviceImage type={node.deviceType} />
               </g>
@@ -452,68 +407,70 @@ export function TopologyView({
             </g>
           );
         })}
-        {inFlight.map(({ packet, progress }) => {
-          const points = routePoints(packet, nodes);
-          const position = pointOnRoute(points, progress);
-          if (!position) return null;
+        {activeTransfer && transferBallPosition
+          ? (() => {
+              const color = PACKET_ACCENT_COLOR[activeTransfer.accent];
+              const tailPoint = pointOnEdges(
+                activeTransfer.edges,
+                Math.max(0, activeTransfer.progress - 0.05),
+              );
+              const tail = tailPoint?.position ?? null;
+              return (
+                <g
+                  key={activeTransfer.packet.id}
+                  className={styles.inFlight}
+                  transform={`translate(${transferBallPosition.x} ${transferBallPosition.y})`}
+                  data-testid="in-flight-ball"
+                  data-edge-id={activeTransfer.edge.edgeId}
+                  data-accent={activeTransfer.accent}
+                  style={{ filter: `drop-shadow(0 0 5px ${color})` }}
+                >
+                  {tail &&
+                  (tail.x !== transferBallPosition.x || tail.y !== transferBallPosition.y) ? (
+                    <circle
+                      cx={tail.x - transferBallPosition.x}
+                      cy={tail.y - transferBallPosition.y}
+                      r="5.5"
+                      className={styles.flowTail}
+                      fill={color}
+                    />
+                  ) : null}
+                  <circle r="18" className={styles.flowHalo} fill={color} />
+                  <circle r="9" className={styles.flowCore} fill={color} />
+                  <circle r="3" className={styles.flowSpark} />
+                  <text
+                    y="-24"
+                    className={styles.packetLabel}
+                    style={{ fill: color }}
+                    data-testid="in-flight-label"
+                  >
+                    {activeTransfer.packet.protocolLabel}
+                  </text>
+                </g>
+              );
+            })()
+          : null}
 
-          const tail = pointOnRoute(points, Math.max(0, progress - 0.07));
-          const accent = packetAccent(packet, protocol);
-          const color = PACKET_ACCENT_COLOR[accent];
-
-          return (
-            <g
-              key={packet.id}
-              className={styles.inFlight}
-              transform={`translate(${position.x} ${position.y})`}
-              data-testid="in-flight-ball"
-              data-accent={accent}
-              style={{ filter: `drop-shadow(0 0 5px ${color})` }}
-            >
-              {tail && (tail.x !== position.x || tail.y !== position.y) ? (
-                <circle
-                  cx={tail.x - position.x}
-                  cy={tail.y - position.y}
-                  r="5.5"
-                  className={styles.flowTail}
-                  fill={color}
-                />
-              ) : null}
-              <circle r="18" className={styles.flowHalo} fill={color} />
-              <circle r="9" className={styles.flowCore} fill={color} />
-              <circle r="3" className={styles.flowSpark} />
-              <text
-                y="-24"
-                className={styles.packetLabel}
-                style={{ fill: color }}
-                data-testid="in-flight-label"
-              >
-                {packet.protocolLabel}
-              </text>
-            </g>
-          );
-        })}
-
-        {inFlight.map(({ packet }) => {
-          const points = routePoints(packet, nodes);
-          const middle = pointOnRoute(points, 0.5);
-          if (!middle) return null;
-          const color = PACKET_ACCENT_COLOR[packetAccent(packet, protocol)];
-
-          return (
-            <g
-              key={`static-${packet.id}`}
-              className={styles.staticPacket}
-              data-testid="static-packet"
-              transform={`translate(${middle.x} ${middle.y})`}
-            >
-              <rect x="-12" y="-7" width="24" height="14" rx="3" style={{ stroke: color }} />
-              <text y="3" style={{ fill: color }}>
-                {packet.protocolLabel}
-              </text>
-            </g>
-          );
-        })}
+        {activeTransfer && transferBallPosition ? (
+          <g
+            key={`static-${activeTransfer.packet.id}`}
+            className={styles.staticPacket}
+            data-testid="static-packet"
+            transform={`translate(${transferBallPosition.x} ${transferBallPosition.y})`}
+          >
+            <rect
+              x="-12"
+              y="-7"
+              width="24"
+              height="14"
+              rx="3"
+              style={{ stroke: PACKET_ACCENT_COLOR[activeTransfer.accent] }}
+            />
+            <text y="3" style={{ fill: PACKET_ACCENT_COLOR[activeTransfer.accent] }}>
+              {activeTransfer.packet.protocolLabel}
+            </text>
+          </g>
+        ) : null}
       </svg>
     </section>
   );

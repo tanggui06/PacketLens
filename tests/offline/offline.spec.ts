@@ -46,6 +46,7 @@ test('offline reload serves all protocols and completes the DNS loop', async ({
   }
 
   await page.goto('/protocol/dns');
+  await expect(page.getByTestId('protocol-title')).toHaveText('DNS');
   await page.keyboard.press('Control+K');
   await expect(page.getByTestId('command-palette')).toBeVisible();
   await page.getByTestId('command-input').fill('tls');

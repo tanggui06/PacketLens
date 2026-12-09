@@ -5,10 +5,11 @@ test('reduced motion disables travel animation but keeps the core flow', async (
   await page.goto('/protocol/dns');
   await expect(page.getByTestId('protocol-title')).toHaveText('DNS');
 
+  await page.getByTestId('timeline-play').click();
+  await page.waitForTimeout(200);
   await expect(page.getByTestId('static-packet').first()).toBeVisible();
   await expect(page.getByTestId('in-flight-label').first()).toBeHidden();
 
-  await page.getByTestId('timeline-play').click();
   await expect(page.getByTestId('timeline-time')).toContainText('5.00 s / 5.00 s', {
     timeout: 12000,
   });

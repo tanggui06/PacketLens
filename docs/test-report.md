@@ -10,12 +10,12 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 29 个测试文件，99 个测试通过 |
+| `npm run test` | 30 个测试文件，106 个测试通过 |
 | `npm run validate:data` | 6 个协议、580 个 zh key、580 个 en key；结构、golden fixtures、校验和通过 |
-| `npm run test:e2e` | 38 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、移动拓扑、reduced motion、布局（Chrome） |
+| `npm run test:e2e` | 43 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、移动拓扑、reduced motion、布局（Chrome） |
 | `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
 | `npm run test:e2e:matrix` | Chrome / Edge / Firefox / WebKit 4 条全部通过 |
-| `npm run build` | 通过；入口 461.30 KB / 142.10 KB gzip；首屏 JS 172.06 KB；无 >500 KB chunk；PWA 预缓存 57 项 / 1107 KiB |
+| `npm run build` | 通过；入口 472.40 KB / 146.74 KB gzip；首屏 JS 172.98 KB；无 >500 KB chunk；PWA 预缓存 57 项 / 1107 KiB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -161,6 +161,15 @@
 - **拓扑数据流**：活动链路按包类型着色，飞行包改为带光晕、尾迹与脉冲的圆球；减少动效下仍回退为静态包。
 - 新增 `packet-accent.test.ts`，拓扑与概览单测同步扩展。
 
+## 2.13 方向性连线传输动画
+
+- 新增 `src/engines/topology/edges.ts`：集中计算 `forward` / `backward` 两条实际渲染连线，渲染器与动画共用同一几何函数。
+- 每个方向获得派生的 `edgeId`（`link.id:forward|backward`），数据包相邻节点映射到实际 `SceneLink` 和方向。
+- 圆球位置由 `getTransferFrame` 沿方向性连线插值，不再使用节点中心直线轨迹。
+- 当前传输只点亮对应方向的线，颜色来自数据包类型；到达后线恢复，由时间驱动的 `getArrivalBounce` 触发目标节点弹跳。
+- 单步 / 下一包改为 `playUntil`：同一 rAF 时钟先走完传输，再停留 480ms 完成弹跳，然后暂停。
+- 新增 `topology-edges.test.ts`、`transfer-animation.spec.ts`，覆盖正向/反向、单段、暂停/继续、单步、重置与协议切换。
+
 ## 3. E2E 场景
 
 `tests/e2e/dns.spec.ts`：
@@ -281,7 +290,7 @@
 ## 4. 已知限制
 
 - E2E 主套件跑本机 Chrome；矩阵配置覆盖 Edge/Firefox/WebKit 且 4 个浏览器全部通过；iOS Safari 真机手工冒烟已于 2026-12-08 通过。
-- 入口 chunk 461.30 KB minified / 142.10 KB gzip；协议路由、协议数据与命令面板按需加载，无 500 KB 告警；`/protocol/dns` 首屏 JS 约 172.06 KB gzip。
+- 入口 chunk 472.40 KB minified / 146.74 KB gzip；协议路由、协议数据与命令面板按需加载，无 500 KB 告警；`/protocol/dns` 首屏 JS 约 172.98 KB gzip。
 - 1280×800 下画布内检查器仍可能内部滚动；移动端已改为全屏层。
 - 390px 与 768px 拓扑使用分层紧凑布局；1024px 及以上保持桌面布局。移动端画布纵向变长，页面可正常纵向滚动。
 - axe 已扩展为 WCAG 2.2 A/AA 全量标签并启用 `target-size`，当前零违规；NVDA/VoiceOver、真实 200% 缩放等人工审计已于 2026-12-08 签字通过，见 [docs/acceptance/p1-wcag-2.2-aa.md](../acceptance/p1-wcag-2.2-aa.md)。

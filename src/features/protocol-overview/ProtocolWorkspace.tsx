@@ -7,12 +7,11 @@ import { useProgressStore } from '../../app/store/progress';
 import { useUiStore } from '../../app/store/ui';
 import { PROTOCOLS } from '../../data/registry';
 import type { Packet, ProtocolDefinition, Step } from '../../domain/types';
+import { BOUNCE_MS } from '../../engines/topology/edges';
 import {
   getCurrentPacket,
   getCurrentStep,
-  getInFlightPackets,
   getNextPacketArrival,
-  getPacketTravelProgress,
   getPreviousPacketArrival,
   getRevealedPackets,
   getStepByIndex,
@@ -89,8 +88,12 @@ export function ProtocolWorkspace({
   const status = usePlaybackStore((state) => state.status);
   const speed = usePlaybackStore((state) => state.speed);
   const inspectorOpen = usePlaybackStore((state) => state.inspectorOpen);
+  const stopAtMs = usePlaybackStore((state) => state.stopAtMs);
+  const settleRemainingMs = usePlaybackStore((state) => state.settleRemainingMs);
+  const settleTotalMs = usePlaybackStore((state) => state.settleTotalMs);
   const seek = usePlaybackStore((state) => state.seek);
   const play = usePlaybackStore((state) => state.play);
+  const playUntil = usePlaybackStore((state) => state.playUntil);
   const pause = usePlaybackStore((state) => state.pause);
   const replay = usePlaybackStore((state) => state.replay);
   const reset = usePlaybackStore((state) => state.reset);
@@ -114,10 +117,6 @@ export function ProtocolWorkspace({
   const currentStep = getCurrentStep(timeline, virtualTimeMs);
   const revealedPackets = getRevealedPackets(timeline, virtualTimeMs);
   const currentPacket = getCurrentPacket(timeline, virtualTimeMs);
-  const inFlight = getInFlightPackets(timeline, virtualTimeMs).map((packet) => ({
-    packet,
-    progress: getPacketTravelProgress(packet, virtualTimeMs),
-  }));
   const previousArrival = getPreviousPacketArrival(timeline, virtualTimeMs);
   const nextArrival = getNextPacketArrival(timeline, virtualTimeMs);
   const currentPacketIndex = currentPacket
@@ -312,7 +311,6 @@ export function ProtocolWorkspace({
 
   const handleNext = (markCrossed: boolean) => {
     if (nextArrival === null) return;
-    pause();
 
     if (markCrossed) {
       const nextSeen = new Set(seenSteps);
@@ -327,7 +325,7 @@ export function ProtocolWorkspace({
       }
     }
 
-    setTime(nextArrival);
+    playUntil(nextArrival, durationMs, BOUNCE_MS);
   };
 
   const handlePrevious = () => {
@@ -564,11 +562,15 @@ export function ProtocolWorkspace({
           ) : view === 'topology' ? (
             <TopologyView
               protocol={protocol}
-              inFlight={inFlight}
               currentPacket={currentPacket}
               currentStep={currentStep}
               inspectorOpen={inspectorOpen}
               timeMs={virtualTimeMs}
+              settleProgress={
+                stopAtMs !== null && settleTotalMs > 0 && virtualTimeMs >= stopAtMs
+                  ? 1 - settleRemainingMs / settleTotalMs
+                  : null
+              }
             />
           ) : (
             <SequenceView

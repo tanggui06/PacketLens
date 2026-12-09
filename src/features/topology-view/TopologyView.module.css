@@ -197,28 +197,6 @@
   text-anchor: middle;
 }
 
-.bouncing {
-  animation: node-bounce 480ms ease-out;
-  transform-box: fill-box;
-  transform-origin: center bottom;
-}
-
-@keyframes node-bounce {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  35% {
-    transform: translateY(-7px) scale(1.03);
-  }
-  62% {
-    transform: translateY(0) scale(1);
-  }
-  78% {
-    transform: translateY(-3px) scale(1.01);
-  }
-}
-
 .compactCanvas {
   max-width: 520px;
   margin-inline: auto;
@@ -251,7 +229,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bouncing,
   .flowHalo {
     animation: none;
   }

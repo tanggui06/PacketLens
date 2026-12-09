@@ -24,13 +24,16 @@ test('single-step crossing marks steps and completion needs the final step', asy
   await page.goto('/protocol/dns');
 
   const badge = page.getByTestId('protocol-overview');
-  for (let index = 0; index < 8; index += 1) {
+  const arrivals = ['600 ms', '850 ms', '1.10 s', '1.60 s', '2.10 s', '3.10 s', '4.05 s', '4.60 s'];
+  for (const arrival of arrivals) {
     await page.getByTestId('timeline-single-step').click();
+    await expect(page.getByTestId('timeline-time')).toContainText(arrival, { timeout: 12000 });
   }
 
   await expect(page.getByTestId('timeline-time')).toContainText('4.60 s / 5.00 s');
   await expect(badge).toContainText('已看步骤: 4/5');
   await expect(page.getByText('已完成')).toHaveCount(0);
+  await expect(page.getByTestId('timeline-play')).toHaveText('播放', { timeout: 3000 });
 
   await page.getByTestId('timeline-play').click();
   await expect(page.getByTestId('timeline-time')).toContainText('5.00 s / 5.00 s', {

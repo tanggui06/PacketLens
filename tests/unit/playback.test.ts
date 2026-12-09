@@ -57,4 +57,45 @@ describe('playback store', () => {
     usePlaybackStore.getState().setSpeed(0.5);
     expect(usePlaybackStore.getState().speed).toBe(0.5);
   });
+
+  it('plays to a target and holds for the arrival settle', () => {
+    usePlaybackStore.getState().playUntil(600, 5000, 480);
+    expect(usePlaybackStore.getState()).toMatchObject({
+      status: 'playing',
+      stopAtMs: 600,
+      settleRemainingMs: 480,
+      settleTotalMs: 480,
+    });
+
+    usePlaybackStore.getState().tick(300, 5000);
+    expect(usePlaybackStore.getState().virtualTimeMs).toBe(300);
+
+    usePlaybackStore.getState().tick(300, 5000);
+    expect(usePlaybackStore.getState().virtualTimeMs).toBe(600);
+    expect(usePlaybackStore.getState().status).toBe('playing');
+
+    usePlaybackStore.getState().tick(480, 5000);
+    expect(usePlaybackStore.getState()).toMatchObject({
+      virtualTimeMs: 600,
+      settleRemainingMs: 0,
+      status: 'paused',
+      stopAtMs: null,
+    });
+  });
+
+  it('pauses and resumes a targeted transfer', () => {
+    usePlaybackStore.getState().playUntil(600, 5000, 480);
+    usePlaybackStore.getState().tick(200, 5000);
+    usePlaybackStore.getState().pause();
+
+    expect(usePlaybackStore.getState()).toMatchObject({
+      virtualTimeMs: 200,
+      status: 'paused',
+      stopAtMs: 600,
+    });
+
+    usePlaybackStore.getState().play(5000);
+    usePlaybackStore.getState().tick(100, 5000);
+    expect(usePlaybackStore.getState().virtualTimeMs).toBe(300);
+  });
 });

@@ -4,7 +4,7 @@ import { usePlaybackStore } from '../../app/store/playback';
 export function usePlaybackClock(durationMs: number): void {
   const status = usePlaybackStore((state) => state.status);
   const speed = usePlaybackStore((state) => state.speed);
-  const seek = usePlaybackStore((state) => state.seek);
+  const tickState = usePlaybackStore((state) => state.tick);
 
   useEffect(() => {
     if (status !== 'playing') return;
@@ -15,8 +15,7 @@ export function usePlaybackClock(durationMs: number): void {
     const tick = (now: number) => {
       const delta = Math.min(now - last, 100) * speed;
       last = now;
-      const current = usePlaybackStore.getState().virtualTimeMs;
-      seek(current + delta, durationMs);
+      tickState(delta, durationMs);
       if (usePlaybackStore.getState().status === 'playing') {
         frame = requestAnimationFrame(tick);
       }
@@ -24,5 +23,5 @@ export function usePlaybackClock(durationMs: number): void {
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [status, speed, durationMs, seek]);
+  }, [status, speed, durationMs, tickState]);
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import { usePlaybackStore } from '../../src/app/store/playback';
@@ -40,11 +40,16 @@ describe('workspace keyboard shortcuts', () => {
 
   it('moves between packets with the arrow keys', () => {
     renderWorkspace();
+    const duration = DNS_PROTOCOL.timeline.durationMs;
 
     fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(usePlaybackStore.getState().stopAtMs).toBe(600);
+    act(() => usePlaybackStore.getState().tick(600, duration));
     expect(screen.getByTestId('timeline-time')).toHaveTextContent('600 ms');
 
     fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(usePlaybackStore.getState().stopAtMs).toBe(850);
+    act(() => usePlaybackStore.getState().tick(250, duration));
     expect(screen.getByTestId('timeline-time')).toHaveTextContent('850 ms');
 
     fireEvent.keyDown(window, { key: 'ArrowLeft' });

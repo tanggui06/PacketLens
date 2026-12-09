@@ -5,14 +5,8 @@ import type { Packet, Step } from '../../src/domain/types';
 import { TopologyView } from '../../src/features/topology-view/TopologyView';
 import { i18n } from '../../src/i18n';
 
-interface InFlightPacket {
-  packet: Packet;
-  progress: number;
-}
-
 interface RenderTopologyOptions {
   currentPacket?: Packet | null;
-  inFlight?: InFlightPacket[];
   timeMs?: number;
   currentStep?: Step | null;
   inspectorOpen?: boolean;
@@ -33,7 +27,6 @@ function setCompactMatchMedia(matches: boolean) {
 
 function renderTopology({
   currentPacket = null,
-  inFlight = [],
   timeMs = 0,
   currentStep = null,
   inspectorOpen = false,
@@ -45,7 +38,6 @@ function renderTopology({
         currentPacket={currentPacket}
         currentStep={currentStep}
         inspectorOpen={inspectorOpen}
-        inFlight={inFlight}
         timeMs={timeMs}
       />
     </I18nextProvider>,
@@ -74,7 +66,6 @@ describe('TopologyView', () => {
           protocol={DNS_PROTOCOL}
           currentPacket={null}
           currentStep={DNS_PROTOCOL.timeline.steps[1]!}
-          inFlight={[]}
           timeMs={600}
         />
       </I18nextProvider>,
@@ -140,11 +131,14 @@ describe('TopologyView', () => {
   });
 
   it('labels in-flight packets and colors the moving ball', () => {
-    const packet = DNS_PROTOCOL.timeline.packets[0]!;
-    renderTopology({ inFlight: [{ packet, progress: 0.5 }] });
+    renderTopology({ timeMs: 100 });
 
     expect(screen.getByTestId('in-flight-label')).toHaveTextContent('DNS');
     expect(screen.getByTestId('in-flight-ball')).toHaveAttribute('data-accent', 'dns');
+    expect(screen.getByTestId('in-flight-ball')).toHaveAttribute(
+      'data-edge-id',
+      'link-client-router:forward',
+    );
   });
 
   it('uses the compact layout below the tablet breakpoint', () => {
