@@ -88,8 +88,8 @@ for (const viewport of VIEWPORTS) {
     await page.getByTestId('timeline-play').click();
     await page.evaluate(() => window.scrollTo(0, 0));
     const pageScrollY = await page.evaluate(() => window.scrollY);
-    await expect(page.getByTestId('timeline-time')).toContainText('5.00 s', { timeout: 12000 });
-    await expect(page.getByTestId('packet-row')).toHaveCount(8);
+    await expect(page.getByTestId('timeline-time')).toContainText('5.00 s / 5.00 s', { timeout: 12000 });
+    await expect(page.getByTestId('packet-row')).toHaveCount(8, { timeout: 12000 });
     expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollY);
 
     const currentRow = page.locator('[data-testid="packet-row"][data-state="current"]');

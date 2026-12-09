@@ -26,7 +26,7 @@
   margin: 0;
   padding: 0;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   list-style: none;
 }
@@ -38,31 +38,31 @@
 }
 
 .accentDns {
-  --accent: var(--data-blue);
-  border-color: color-mix(in srgb, var(--data-blue) 45%, var(--surface));
-  background: color-mix(in srgb, var(--data-blue) 16%, var(--surface));
-  color: var(--data-blue);
+  --accent: var(--packet-dns-border);
+  border-color: var(--packet-dns-border);
+  background: var(--packet-dns-bg);
+  color: var(--packet-dns-text);
 }
 
 .accentTcp {
-  --accent: var(--data-green);
-  border-color: color-mix(in srgb, var(--data-green) 45%, var(--surface));
-  background: color-mix(in srgb, var(--data-green) 16%, var(--surface));
-  color: var(--data-green);
+  --accent: var(--packet-tcp-border);
+  border-color: var(--packet-tcp-border);
+  background: var(--packet-tcp-bg);
+  color: var(--packet-tcp-text);
 }
 
 .accentRequest {
-  --accent: var(--data-amber);
-  border-color: color-mix(in srgb, var(--data-amber) 45%, var(--surface));
-  background: color-mix(in srgb, var(--data-amber) 16%, var(--surface));
-  color: var(--data-amber);
+  --accent: var(--packet-request-border);
+  border-color: var(--packet-request-border);
+  background: var(--packet-request-bg);
+  color: var(--packet-request-text);
 }
 
 .accentResponse {
-  --accent: var(--data-violet);
-  border-color: color-mix(in srgb, var(--data-violet) 45%, var(--surface));
-  background: color-mix(in srgb, var(--data-violet) 16%, var(--surface));
-  color: var(--data-violet);
+  --accent: var(--packet-response-border);
+  border-color: var(--packet-response-border);
+  background: var(--packet-response-bg);
+  color: var(--packet-response-text);
 }
 
 .dot {
@@ -74,14 +74,14 @@
 
 .numberBadge {
   display: inline-grid;
-  min-width: 22px;
-  height: 22px;
+  min-width: 24px;
+  height: 24px;
   padding: 0 4px;
   place-items: center;
   border: 1px solid;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
 }
@@ -165,7 +165,7 @@
   top: 0;
   background: var(--surface);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }

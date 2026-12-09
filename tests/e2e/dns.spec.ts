@@ -22,8 +22,8 @@ test('DNS vertical slice: play, step jump, packet inspection, and progress resto
   await page.getByTestId('timeline-reset').click();
   await expect(page.getByTestId('timeline-time')).toContainText('0 ms');
   await page.getByTestId('timeline-play').click();
-  await expect(page.getByTestId('timeline-time')).toContainText('5.00 s', { timeout: 12000 });
-  await expect(page.getByTestId('packet-row')).toHaveCount(8);
+  await expect(page.getByTestId('timeline-time')).toContainText('5.00 s / 5.00 s', { timeout: 12000 });
+  await expect(page.getByTestId('packet-row')).toHaveCount(8, { timeout: 12000 });
   await expect(page.getByText('已完成')).toBeVisible();
 
   await page.getByTestId('step-button').nth(2).click();
