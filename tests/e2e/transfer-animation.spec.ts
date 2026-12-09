@@ -56,6 +56,26 @@ test('the ball follows the rendered forward directional line', async ({ page }) 
   expect(geometry!.activeLines).toBe(1);
 });
 
+test('keeps the traversed path faint and only the current direction bright', async ({ page }) => {
+  await page.goto('/protocol/dns');
+  await expect(page.getByTestId('protocol-title')).toHaveText('DNS');
+  await seek(page, 300);
+
+  const edges = await page.evaluate(() => {
+    const active = [...document.querySelectorAll('line[data-active="true"][data-edge-id]')].map(
+      (line) => line.getAttribute('data-edge-id'),
+    );
+    const traversed = [
+      ...document.querySelectorAll('line[data-traversed="true"][data-edge-id]'),
+    ].map((line) => line.getAttribute('data-edge-id'));
+    return { active, traversed };
+  });
+
+  expect(edges.active).toEqual(['link-router-internet:forward']);
+  expect(edges.traversed).toContain('link-client-router:forward');
+  expect(edges.active.some((edge) => edge?.endsWith(':backward'))).toBe(false);
+});
+
 test('a response uses the opposite directional line', async ({ page }) => {
   await page.goto('/protocol/dns');
   await expect(page.getByTestId('protocol-title')).toHaveText('DNS');

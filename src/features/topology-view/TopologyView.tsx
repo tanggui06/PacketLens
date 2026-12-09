@@ -33,6 +33,7 @@ interface LinkArrowsProps {
   accent?: PacketAccent;
   transferEdgeId?: string;
   transferAccent?: PacketAccent;
+  traversedEdgeIds?: Set<string>;
   suppressBaseHighlight?: boolean;
 }
 
@@ -46,6 +47,7 @@ function LinkArrows({
   accent,
   transferEdgeId,
   transferAccent,
+  traversedEdgeIds,
   suppressBaseHighlight = false,
 }: LinkArrowsProps) {
   const geometry = getLinkGeometry(from, to);
@@ -56,14 +58,16 @@ function LinkArrows({
   const backwardEdgeId = `${linkId}:backward`;
   const animatedForward = transferEdgeId === forwardEdgeId;
   const animatedBackward = transferEdgeId === backwardEdgeId;
+  const traversedForward = hasTransfer && traversedEdgeIds?.has(forwardEdgeId) === true;
+  const traversedBackward = hasTransfer && traversedEdgeIds?.has(backwardEdgeId) === true;
   const showForward = hasTransfer ? animatedForward : suppressBaseHighlight ? false : forwardActive;
   const showBackward = hasTransfer
     ? animatedBackward
     : suppressBaseHighlight
       ? false
       : backwardActive;
-  const forwardAccent = animatedForward ? transferAccent : accent;
-  const backwardAccent = animatedBackward ? transferAccent : accent;
+  const forwardAccent = animatedForward || traversedForward ? transferAccent : accent;
+  const backwardAccent = animatedBackward || traversedBackward ? transferAccent : accent;
   const { ux, uy, forward, backward } = geometry;
 
   const baseLineClass =
@@ -87,38 +91,62 @@ function LinkArrows({
         y1={forward.start.y}
         x2={forward.lineEnd.x}
         y2={forward.lineEnd.y}
-        className={showForward ? styles.activeLink : baseLineClass}
+        className={
+          showForward ? styles.activeLink : traversedForward ? styles.traversedLink : baseLineClass
+        }
         data-arrow="forward"
         data-edge-id={forwardEdgeId}
         data-active={showForward || undefined}
-        style={showForward ? forwardStyle : undefined}
+        data-traversed={traversedForward || undefined}
+        style={showForward || traversedForward ? forwardStyle : undefined}
       />
       <polygon
         points={arrowPoints(forward.end.x, forward.end.y, ux, uy)}
-        className={showForward ? styles.activeArrow : baseArrowClass}
+        className={
+          showForward
+            ? styles.activeArrow
+            : traversedForward
+              ? styles.traversedArrow
+              : baseArrowClass
+        }
         data-arrow="forward"
         data-edge-id={forwardEdgeId}
         data-active={showForward || undefined}
-        style={showForward ? forwardStyle : undefined}
+        data-traversed={traversedForward || undefined}
+        style={showForward || traversedForward ? forwardStyle : undefined}
       />
       <line
         x1={backward.start.x}
         y1={backward.start.y}
         x2={backward.lineEnd.x}
         y2={backward.lineEnd.y}
-        className={showBackward ? styles.activeLink : baseLineClass}
+        className={
+          showBackward
+            ? styles.activeLink
+            : traversedBackward
+              ? styles.traversedLink
+              : baseLineClass
+        }
         data-arrow="backward"
         data-edge-id={backwardEdgeId}
         data-active={showBackward || undefined}
-        style={showBackward ? backwardStyle : undefined}
+        data-traversed={traversedBackward || undefined}
+        style={showBackward || traversedBackward ? backwardStyle : undefined}
       />
       <polygon
         points={arrowPoints(backward.end.x, backward.end.y, -ux, -uy)}
-        className={showBackward ? styles.activeArrow : baseArrowClass}
+        className={
+          showBackward
+            ? styles.activeArrow
+            : traversedBackward
+              ? styles.traversedArrow
+              : baseArrowClass
+        }
         data-arrow="backward"
         data-edge-id={backwardEdgeId}
         data-active={showBackward || undefined}
-        style={showBackward ? backwardStyle : undefined}
+        data-traversed={traversedBackward || undefined}
+        style={showBackward || traversedBackward ? backwardStyle : undefined}
       />
     </>
   );
@@ -196,6 +224,13 @@ export function TopologyView({
   const activeTransfer = transfer?.phase === 'travel' ? transfer : null;
   const transferEdgeId = activeTransfer?.edge.edgeId;
   const transferAccent = activeTransfer?.accent;
+  const transferEdgeIndex = activeTransfer
+    ? activeTransfer.edges.findIndex((edge) => edge.edgeId === activeTransfer.edge.edgeId)
+    : -1;
+  const traversedEdgeIds =
+    activeTransfer && transferEdgeIndex > 0
+      ? new Set(activeTransfer.edges.slice(0, transferEdgeIndex).map((edge) => edge.edgeId))
+      : undefined;
   const arrivalBounce = getArrivalBounce(protocol.timeline, timeMs, settleProgress);
   const bounceNodeId = arrivalBounce && !reduceMotion ? arrivalBounce.arrivalNodeId : null;
   const bounceProgress = arrivalBounce && !reduceMotion ? arrivalBounce.progress : 0;
@@ -326,6 +361,7 @@ export function TopologyView({
                 accent={linkAccents.get(pairKey(link.fromNodeId, link.toNodeId))}
                 transferEdgeId={transferEdgeId}
                 transferAccent={transferAccent}
+                traversedEdgeIds={traversedEdgeIds}
                 suppressBaseHighlight={inSettle}
               />
             </g>

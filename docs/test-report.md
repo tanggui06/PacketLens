@@ -12,7 +12,7 @@
 | `npm run lint` | 通过 |
 | `npm run test` | 30 个测试文件，106 个测试通过 |
 | `npm run validate:data` | 6 个协议、580 个 zh key、580 个 en key；结构、golden fixtures、校验和通过 |
-| `npm run test:e2e` | 43 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、移动拓扑、reduced motion、布局（Chrome） |
+| `npm run test:e2e` | 44 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、移动拓扑、reduced motion、布局（Chrome） |
 | `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
 | `npm run test:e2e:matrix` | Chrome / Edge / Firefox / WebKit 4 条全部通过 |
 | `npm run build` | 通过；入口 472.40 KB / 146.74 KB gzip；首屏 JS 172.98 KB；无 >500 KB chunk；PWA 预缓存 57 项 / 1107 KiB |
@@ -166,8 +166,10 @@
 - 新增 `src/engines/topology/edges.ts`：集中计算 `forward` / `backward` 两条实际渲染连线，渲染器与动画共用同一几何函数。
 - 每个方向获得派生的 `edgeId`（`link.id:forward|backward`），数据包相邻节点映射到实际 `SceneLink` 和方向。
 - 圆球位置由 `getTransferFrame` 沿方向性连线插值，不再使用节点中心直线轨迹。
-- 当前传输只点亮对应方向的线，颜色来自数据包类型；到达后线恢复，由时间驱动的 `getArrivalBounce` 触发目标节点弹跳。
-- 单步 / 下一包改为 `playUntil`：同一 rAF 时钟先走完传输，再停留 480ms 完成弹跳，然后暂停。
+- 当前传输段强高亮，已走过的段保留淡色轨迹，反向线不会同时点亮。
+- 六协议数据审计结果：当前不存在时间重叠的 in-flight 包，因此采用单主球；选择逻辑仍按最新 `sendMs` 取主包，后续出现重叠时可扩展次级标记。
+- 当前方向线使用数据包类型颜色；到达后线恢复，由时间驱动的 `getArrivalBounce` 触发目标节点弹跳。
+- 单步 / 下一包改为 `playUntil`：同一 rAF 时钟先走完传输，再在到达点停留 480ms 完成弹跳，时间轴不进入下一步骤，然后暂停。
 - 新增 `topology-edges.test.ts`、`transfer-animation.spec.ts`，覆盖正向/反向、单段、暂停/继续、单步、重置与协议切换。
 
 ## 3. E2E 场景
