@@ -10,12 +10,12 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run lint` | 通过 |
-| `npm run test` | 30 个测试文件，106 个测试通过 |
+| `npm run test` | 30 个测试文件，111 个测试通过 |
 | `npm run validate:data` | 6 个协议、580 个 zh key、580 个 en key；结构、golden fixtures、校验和通过 |
-| `npm run test:e2e` | 44 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、移动拓扑、reduced motion、布局（Chrome） |
+| `npm run test:e2e` | 45 条通过：六协议、主题/语言、进度、深链接、搜索、快捷键、移动端、axe、重排、路由元信息、快捷键开关、移动拓扑、reduced motion、布局（Chrome） |
 | `npm run test:e2e:offline` | 1 条通过：生产预览 + Service Worker；断网重载后 6 协议可打开并完成 DNS 闭环 |
 | `npm run test:e2e:matrix` | Chrome / Edge / Firefox / WebKit 4 条全部通过 |
-| `npm run build` | 通过；入口 472.40 KB / 146.74 KB gzip；首屏 JS 172.98 KB；无 >500 KB chunk；PWA 预缓存 57 项 / 1107 KiB |
+| `npm run build` | 通过；入口 473.94 KB / 147.30 KB gzip；首屏 JS 174.7 KB；无 >500 KB chunk；PWA 预缓存 57 项 / 1126 KiB |
 | `npm run format:check` | 通过 |
 
 ## 2. C1.5 覆盖
@@ -42,40 +42,43 @@
 ## 2.1 C2 TCP 覆盖
 
 - `/protocol/tcp` 场景：客户端 → 路由器 → 互联网 → Web 服务器。
-- 9 个步骤、9 个数据包：SYN、SYN-ACK、ACK、数据、ACK、主动 FIN、被动 ACK、被动 FIN、最终 ACK。
-- TCP 首部：端口、Seq/Ack、Data Offset、CWR/ECE/URG/ACK/PSH/RST/SYN/FIN、Window、Checksum、Urgent Pointer；SYN/SYN-ACK 含 MSS 选项。
-- 应用负载为 12 字节 opaque 层，不生成明文字段。
-- 3 组 golden fixtures：
+- 6 个步骤、14 个数据包：打开连接、发送数据、返回两个报文段（其中一个丢失）、发现缺口（SACK 重复 ACK）、重传缺口、关闭连接。
+- TCP 首部：端口、Seq/Ack、Data Offset、CWR/ECE/URG/ACK/PSH/RST/SYN/FIN、Window、Checksum、Urgent Pointer；SYN/SYN-ACK 含 MSS 选项，重复 ACK 含 SACK 块。
+- 应用负载为 78 字节 opaque 层；第 6 个包标记丢失并在链路中段停止，第 9 个包标记为重传。
+- 5 组 golden fixtures：
   - 三次握手：SYN/SYN-ACK/ACK 的标志、Seq/Ack、长度与 checksum。
-  - 数据：PSH+ACK 数据段与服务器 ACK，断言 12 字节负载与 Ack 算术。
+  - 数据：78 字节 PSH+ACK 数据段与服务器 ACK。
+  - 丢包：两个服务器报文段、丢失标记与 SACK 重复 ACK。
+  - 重传：只重传丢失段及最终 ACK。
   - 四次挥手：FIN+ACK/ACK/FIN+ACK/ACK 的序号算术与标志。
 - 检查器默认打开最后一个含字段的层（TCP），不会一打开就停在 opaque 应用负载。
 - 步骤联动、拓扑方向、表格当前行自动定位沿用 C1.5 行为。
 
 ## 2.2 C2 TLS 覆盖
 
-- `/protocol/tls` 场景：客户端 → 路由器 → 互联网 → HTTPS 服务器。
-- 6 个步骤、6 个数据包：ClientHello、ServerHello、加密握手、客户端 Finished、加密应用数据、close_notify。
+- `/protocol/tls` 场景：客户端 → 路由器 → 互联网 → www.example.com。
+- 6 个步骤、6 个数据包：ClientHello、ServerHello、证书、Finished、加密数据、关闭。
 - 层结构：Ethernet II / IPv4 / TCP / TLS Record / Handshake 或 Encrypted payload。
 - ClientHello：random、session ID、TLS_AES_128_GCM_SHA256、SNI、supported_versions、signature_algorithms、x25519 key share、ALPN h2。
 - ServerHello：TLS 1.3、cipher suite、x25519 key share、session ID echo。
 - 加密记录：外层 content type 23，负载 `opaque: true` 且无字段；不伪造 Certificate/Finished 明文。
-- 3 组 golden fixtures：ClientHello、ServerHello、加密握手记录；断言 record/handshake 长度与 TCP checksum。
+- 3 组 golden fixtures：ClientHello、ServerHello、证书记录；断言 record/handshake 长度与 TCP checksum。
 - 检查器默认打开 Handshake/TLS Record 含字段层，加密 payload 单独作为 opaque 层展示。
 
 ## 2.3 C2 HTTP/1.1 覆盖
 
-- `/protocol/http1` 场景：客户端 → 路由器 → 互联网 → Web 服务器。
-- 4 个步骤、7 个数据包：TCP 建立、请求、响应、关闭。
+- `/protocol/http1` 场景：客户端 → 路由器 → 互联网 → DNS 解析器 / Web 服务器。
+- 5 个步骤、7 个数据包：客户端请求、DNS 解析、TCP 连接、HTTP 交换、页面渲染（DNS 2 + TCP 3 + HTTP 2）。
 - 请求：`GET / HTTP/1.1`、Host、User-Agent、Accept、Connection。
 - 响应：`200 OK`、Date、Content-Type、`Content-Length: 42`、42 字节 HTML 正文、Connection: close。
 - 层结构：Ethernet II / IPv4 / TCP / HTTP/1.1（文本）。
-- 3 组 golden fixtures：请求行与头部、响应状态行与头部、关闭；断言 Content-Length 与正文长度一致。
+- 3 组 golden fixtures：DNS 查询/响应、请求行与头部、响应状态行与头部；断言 Content-Length 与正文长度一致。
 - `/protocol/http1` E2E 覆盖请求行、Content-Length 字段和检查器。
 
 ## 2.4 C2 HTTP/2 覆盖
 
 - `/protocol/http2` 场景：客户端 → 路由器 → 互联网 → HTTP/2 服务器。
+- 参考站没有 HTTP/2 独立页面，按 RFC 9113/7541 构建；例外记录见 `docs/prototype/c2-http2-review.md`。
 - 6 个步骤、7 个数据包：前言/SETTINGS、流 1/3 HEADERS、流 1/3 HEADERS+DATA、WINDOW_UPDATE+GOAWAY。
 - 帧头：Length(24)、Type、Flags、R、Stream ID(31)。
 - SETTINGS：MAX_CONCURRENT_STREAMS、INITIAL_WINDOW_SIZE、MAX_FRAME_SIZE。
@@ -86,8 +89,8 @@
 
 ## 2.5 C2 HTTP/3 覆盖
 
-- `/protocol/http3` 场景：客户端 → 路由器 → 互联网 → HTTP/3 服务器。
-- 6 个步骤、7 个数据包：QUIC Initial、服务器 Initial/Handshake、握手完成、1-RTT 请求、响应 DATA、关闭。
+- `/protocol/http3` 场景：客户端 → 路由器 → 互联网 → www.example.com。
+- 6 个步骤、10 个数据包：选择 HTTP/3、INITIAL、SERVER HELLO/证书、FINISHED + GET、响应、新网络（连接迁移）。
 - QUIC 长头/短头、Version、DCID/SCID、Packet Number、Length varint。
 - QUIC payload 全部 `opaque`；HTTP/3 HEADERS/DATA/QPACK 只作为教学说明，不伪造解密字段。
 - 3 组 golden fixtures：Initial、Handshake、1-RTT；断言 QUIC 头、包号、payload 边界与 UDP checksum。
@@ -147,7 +150,7 @@
 - 路由 `HomeRoute`、`ProtocolRoute`、DEV 设备页改为 `React.lazy` + `Suspense`。
 - 命令面板改为按需加载，搜索按钮悬停/聚焦与 idle 时预取。
 - 首页改用 `src/data/manifest.ts` 轻量元数据，不再拉取六协议完整定义。
-- Rolldown 自动拆分协议路由、协议数据、面板与入口 chunk；入口 471.89 KB minified。
+- Rolldown 自动拆分协议路由、协议数据、面板与入口 chunk；入口 473.94 KB minified。
 - 加载态提供 `role="status"` 与隐藏 `h1`，避免懒加载期间出现无标题页面。
 - 离线 E2E 增加断网后打开命令面板并搜索 TLS。
 
@@ -155,10 +158,10 @@
 
 - **播放时间**：六协议时间轴统一放慢 50 倍，保留原有相对时序；DNS 5.00 s、HTTP/TLS 6.00 s、TCP 9.00 s。
 - **时间格式**：`formatMs` 在 ≥1000ms 时显示秒，步骤详情、时间轴与数据包表格一致。
-- **数据包颜色**：序号改为圆形徽标，DNS 轻蓝、TCP 轻绿、请求暖黄、响应灰紫；表格右上增加颜色图例。
+- **数据包颜色**：序号按交互语义着色——控制/握手绿、请求/查询暖黄、响应/回答灰紫；DNS 查询与响应不再统一为蓝色，表格右上保留语义图例。
 - **字体**：正文默认字重 500；拓扑节点名 700、地址 600；协议要点、流程时间与表格文本加粗。
 - **协议概览**：新增流程一览（步骤与时间窗口）、数据概览（步骤/数据包/总字节/时长）与协议层标签，填充右栏空白。
-- **拓扑数据流**：活动链路按包类型着色，飞行包改为带光晕、尾迹与脉冲的圆球；减少动效下仍回退为静态包。
+- **拓扑数据流**：活动链路按包的控制/请求/响应语义着色，飞行包改为带光晕、尾迹与脉冲的圆球；减少动效下仍回退为静态包。
 - 新增 `packet-accent.test.ts`，拓扑与概览单测同步扩展。
 
 ## 2.13 方向性连线传输动画
@@ -166,11 +169,12 @@
 - 新增 `src/engines/topology/edges.ts`：集中计算 `forward` / `backward` 两条实际渲染连线，渲染器与动画共用同一几何函数。
 - 每个方向获得派生的 `edgeId`（`link.id:forward|backward`），数据包相邻节点映射到实际 `SceneLink` 和方向。
 - 圆球位置由 `getTransferFrame` 沿方向性连线插值，不再使用节点中心直线轨迹。
-- 当前传输段强高亮，已走过的段保留淡色轨迹，反向线不会同时点亮。
+- 链路常态保持双向虚线，步骤路径强调也只加粗/着色；只有数据包当前所在方向段转为实线，已走过的段保留淡色实线，反向线不会同时点亮。
 - 六协议数据审计结果：当前不存在时间重叠的 in-flight 包，因此采用单主球；选择逻辑仍按最新 `sendMs` 取主包，后续出现重叠时可扩展次级标记。
 - 当前方向线使用数据包类型颜色；到达后线恢复，由时间驱动的 `getArrivalBounce` 触发目标节点弹跳。
+- 标记为 `delivery: 'lost'` 的包在链路中段停止并消失，不触发到达弹跳；`retransmissionOf` 包按正常路径移动，表格显示“丢失/重传”状态。
 - 单步 / 下一包改为 `playUntil`：同一 rAF 时钟先走完传输，再在到达点停留 480ms 完成弹跳，时间轴不进入下一步骤，然后暂停。
-- 新增 `topology-edges.test.ts`、`transfer-animation.spec.ts`，覆盖正向/反向、单段、暂停/继续、单步、重置与协议切换。
+- 新增 `topology-edges.test.ts`、`transfer-animation.spec.ts`，覆盖正向/反向、常态虚线/传输段实线、单段、暂停/继续、单步、重置与协议切换。
 
 ## 3. E2E 场景
 
@@ -184,26 +188,26 @@
 
 `tests/e2e/tcp.spec.ts`：
 
-1. 打开 `/protocol/tcp`，确认标题、9 个步骤、初始无数据包。
-2. 播放到 9.00 s，确认 9 个数据包和“已完成”。
-3. 跳到第 5 步（80 ms），确认 4 个可见包。
+1. 打开 `/protocol/tcp`，确认标题、6 个步骤、初始无数据包。
+2. 播放到 9.00 s，确认 14 个数据包、“丢失/重传”状态和“已完成”。
+3. 跳到第 4 步（5.00 s），确认 7 个可见包。
 4. 点击数据包，检查器默认 TCP 层；查看 Seq 字段详情。
-5. 刷新后按深链接步骤恢复（80 ms）。
+5. 刷新后按深链接步骤恢复（5.00 s）。
 
 `tests/e2e/tls.spec.ts`：
 
 1. 打开 `/protocol/tls`，确认标题、6 个步骤、初始无数据包。
 2. 播放到 6.00 s，确认 6 个数据包和“已完成”。
-3. 跳到第 4 步（60 ms），确认 3 个可见包。
+3. 跳到第 4 步（3.00 s），确认 3 个可见包。
 4. 打开 ClientHello，确认默认 Handshake 层与 SNI 字段。
 5. 打开加密握手包，确认 TLS Record 层和 opaque Encrypted handshake 层无字段。
 
 `tests/e2e/http1.spec.ts`：
 
-1. 打开 `/protocol/http1`，确认标题、4 个步骤、初始无数据包。
+1. 打开 `/protocol/http1`，确认标题、5 个步骤、初始无数据包。
 2. 播放到 5.00 s，确认 7 个数据包和“已完成”。
-3. 跳到 HTTP 响应步骤，打开请求包，确认 HTTP/1.1 层与请求行。
-4. 打开响应包，确认 Content-Length 字段与正文长度 42。
+3. 打开 GET 请求包，确认 HTTP/1.1 层与请求行；打开响应包确认 Content-Length 与正文长度 42。
+4. 跳到 TCP 连接步骤（1.80 s），确认 2 个可见 DNS 包。
 
 `tests/e2e/http2.spec.ts`：
 
@@ -215,8 +219,8 @@
 `tests/e2e/http3.spec.ts`：
 
 1. 打开 `/protocol/http3`，确认标题、6 个步骤、初始无数据包。
-2. 播放到 6.00 s，确认 7 个数据包和“已完成”。
-3. 打开 1-RTT 请求包，确认 QUIC Packet 层、Packet Number 2 和 QPACK 信息。
+2. 播放到 6.00 s，确认 10 个数据包和“已完成”。
+3. 打开 1-RTT GET 包，确认 QUIC Packet 层、Packet Number 2 与短头。
 4. 打开 Encrypted 1-RTT payload，确认 opaque 层无字段。
 
 `tests/e2e/preferences.spec.ts`：
@@ -292,7 +296,7 @@
 ## 4. 已知限制
 
 - E2E 主套件跑本机 Chrome；矩阵配置覆盖 Edge/Firefox/WebKit 且 4 个浏览器全部通过；iOS Safari 真机手工冒烟已于 2026-12-08 通过。
-- 入口 chunk 472.40 KB minified / 146.74 KB gzip；协议路由、协议数据与命令面板按需加载，无 500 KB 告警；`/protocol/dns` 首屏 JS 约 172.98 KB gzip。
+- 入口 chunk 473.94 KB minified / 147.30 KB gzip；协议路由、协议数据与命令面板按需加载，无 500 KB 告警；`/protocol/dns` 首屏 JS 约 174.7 KB gzip。
 - 1280×800 下画布内检查器仍可能内部滚动；移动端已改为全屏层。
 - 390px 与 768px 拓扑使用分层紧凑布局；1024px 及以上保持桌面布局。移动端画布纵向变长，页面可正常纵向滚动。
 - axe 已扩展为 WCAG 2.2 A/AA 全量标签并启用 `target-size`，当前零违规；NVDA/VoiceOver、真实 200% 缩放等人工审计已于 2026-12-08 签字通过，见 [docs/acceptance/p1-wcag-2.2-aa.md](../acceptance/p1-wcag-2.2-aa.md)。

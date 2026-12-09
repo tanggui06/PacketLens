@@ -8,7 +8,7 @@ export const TLS_GOLDEN_FIXTURES = [
     contentType: 22,
     recordLength: TLS_RECORDS.clientHello.payloadLength,
     handshakeLength: TLS_RECORDS.clientHello.handshakeLength,
-    checksum: 50868,
+    checksum: 43151,
   },
   {
     id: 'serverHello',
@@ -16,7 +16,7 @@ export const TLS_GOLDEN_FIXTURES = [
     contentType: 22,
     recordLength: TLS_RECORDS.serverHello.payloadLength,
     handshakeLength: 118,
-    checksum: 30328,
+    checksum: 22611,
   },
   {
     id: 'encryptedHandshake',
@@ -24,7 +24,7 @@ export const TLS_GOLDEN_FIXTURES = [
     contentType: 23,
     recordLength: TLS_RECORDS.encryptedHandshake.payloadLength,
     handshakeLength: null,
-    checksum: 9331,
+    checksum: 1614,
   },
 ] as const;
 

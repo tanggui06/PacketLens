@@ -113,10 +113,8 @@
     "title": "Packets",
     "scrollRegion": "Packet list, scrollable",
     "legend": "Packet color legend",
-    "legendDns": "DNS",
-    "legendTcp": "TCP",
-    "legendRequest": "Request",
-    "legendResponse": "Response",
+    "legendRequest": "Request / query",
+    "legendResponse": "Response / answer",
     "number": "#",
     "time": "Time",
     "source": "Source",
@@ -124,7 +122,10 @@
     "protocol": "Protocol",
     "length": "Length",
     "info": "Info",
-    "empty": "No packets until the timeline reaches them."
+    "empty": "No packets until the timeline reaches them.",
+    "lost": "Lost",
+    "retransmission": "Retransmission",
+    "legendControl": "Control / handshake"
   },
   "topology": {
     "title": "Network topology",
@@ -500,11 +501,11 @@
       },
       "options": {
         "name": "Options",
-        "description": "TCP options; this SYN carries MSS."
+        "description": "TCP options; SYN may carry MSS and data acknowledgments may carry SACK."
       },
       "optionKind": {
         "name": "Option kind",
-        "description": "Option kind; 2 means MSS."
+        "description": "Option kind; 2 is MSS and 5 is SACK."
       },
       "optionLength": {
         "name": "Option length",
@@ -513,6 +514,18 @@
       "mss": {
         "name": "MSS",
         "description": "Maximum segment size; 1460 bytes in this example."
+      },
+      "sack": {
+        "name": "SACK option",
+        "description": "Selective acknowledgment option declaring received byte ranges."
+      },
+      "sackLeft": {
+        "name": "SACK left edge",
+        "description": "Start of a received range (absolute sequence number)."
+      },
+      "sackRight": {
+        "name": "SACK right edge",
+        "description": "End of a received range (absolute sequence number)."
       }
     },
     "tls": {
@@ -743,7 +756,7 @@
       },
       "scenario": {
         "label": "Scenario",
-        "value": "Three-way handshake, data transfer, four-way close"
+        "value": "handshake, loss and SACK, retransmission, close"
       }
     },
     "node": {
@@ -753,50 +766,35 @@
       "server": "Web server"
     },
     "step": {
-      "syn": {
-        "title": "SYN: connection request",
-        "subtitle": "Client → server",
-        "description": "The client sends a SYN with its initial sequence number and advertises MSS 1460. The server enters SYN-RECEIVED."
-      },
-      "synAck": {
-        "title": "SYN-ACK: server accepts",
-        "subtitle": "Server → client",
-        "description": "The server replies with SYN and ACK, carrying its own ISN and acknowledging the client SYN (Ack = client ISN + 1)."
-      },
-      "ack": {
-        "title": "ACK: connection established",
-        "subtitle": "Client → server",
-        "description": "The client acknowledges the server SYN (Ack = server ISN + 1). The three-way handshake completes and both sides enter ESTABLISHED."
+      "open": {
+        "title": "Open the connection",
+        "subtitle": "Three-way handshake",
+        "description": "The client sends SYN, the server replies SYN-ACK, and the client sends ACK. Both sides enter ESTABLISHED."
       },
       "data": {
-        "title": "Data transfer",
-        "subtitle": "Client → server",
-        "description": "The client sends a PSH + ACK segment starting at client ISN + 1. The application payload is shown as opaque bytes, not fabricated plaintext."
+        "title": "Send data",
+        "subtitle": "Every byte is numbered",
+        "description": "The client sends a 78-byte PSH + ACK segment starting at client ISN + 1. The application payload stays opaque."
       },
-      "dataAck": {
-        "title": "Server ACK",
-        "subtitle": "Server → client",
-        "description": "The server acknowledges the 12-byte payload with Ack = client ISN + 1 + 12. TCP provides a reliable, ordered byte stream."
+      "twoSegments": {
+        "title": "Two segments return",
+        "subtitle": "One of them is lost",
+        "description": "The server returns two 1460-byte segments. The first is lost in transit; the second reaches the client normally."
       },
-      "fin": {
-        "title": "Active close FIN",
-        "subtitle": "Client → server",
-        "description": "The client sends FIN + ACK to stop sending data and enters FIN-WAIT-1. FIN consumes one sequence number."
+      "gap": {
+        "title": "Detect the gap",
+        "subtitle": "Duplicate ACK with SACK",
+        "description": "The client receives only the second segment, detects a sequence gap, and sends a duplicate ACK with a SACK block covering 1461–2921."
       },
-      "passiveAck": {
-        "title": "Passive ACK",
-        "subtitle": "Server → client",
-        "description": "The server acknowledges the client FIN with Ack = client FIN sequence + 1, entering CLOSE-WAIT; the client enters FIN-WAIT-2."
+      "retransmit": {
+        "title": "Retransmit the gap",
+        "subtitle": "Only the missing bytes",
+        "description": "Using the duplicate ACK and SACK, the server retransmits only the missing first segment; the client then acknowledges all 2920 bytes."
       },
-      "passiveFin": {
-        "title": "Passive close FIN",
-        "subtitle": "Server → client",
-        "description": "The server sends its own FIN + ACK to close its direction. This FIN also consumes one sequence number."
-      },
-      "finalAck": {
-        "title": "Final ACK",
-        "subtitle": "Client → server",
-        "description": "The client acknowledges the server FIN with Ack = server FIN sequence + 1. The four-way close completes."
+      "close": {
+        "title": "Close the connection",
+        "subtitle": "Each side says goodbye",
+        "description": "The client sends FIN + ACK, the server acknowledges and sends its own FIN, and the client sends the final ACK."
       }
     },
     "packet": {
@@ -804,28 +802,43 @@
         "info": "SYN: client requests a connection"
       },
       "2": {
-        "info": "SYN-ACK: server accepts and returns its ISN"
+        "info": "SYN-ACK: server accepts and returns its sequence"
       },
       "3": {
         "info": "ACK: three-way handshake complete"
       },
       "4": {
-        "info": "PSH + ACK: 12 bytes of application data"
+        "info": "PSH + ACK: 78-byte application payload, Seq=1"
       },
       "5": {
-        "info": "ACK: acknowledges 12 data bytes"
+        "info": "ACK: acknowledges 78 bytes"
       },
       "6": {
-        "info": "FIN + ACK: client starts active close"
+        "info": "Server segment 1: Seq=1 Len=1460"
       },
       "7": {
-        "info": "ACK: server acknowledges client FIN"
+        "info": "Server segment 2: Seq=1461 Len=1460"
       },
       "8": {
-        "info": "FIN + ACK: server closes its direction"
+        "info": "Duplicate ACK + SACK: SLE=1461 SRE=2921"
       },
       "9": {
-        "info": "ACK: client acknowledges server FIN"
+        "info": "Retransmit only Seq=1 Len=1460"
+      },
+      "10": {
+        "info": "ACK: acknowledges all data, Ack=2921"
+      },
+      "11": {
+        "info": "FIN + ACK: client closes its direction"
+      },
+      "12": {
+        "info": "ACK: server acknowledges the client FIN"
+      },
+      "13": {
+        "info": "FIN + ACK: server closes its direction"
+      },
+      "14": {
+        "info": "ACK: client acknowledges the server FIN"
       }
     }
   },
@@ -844,14 +857,14 @@
       },
       "scenario": {
         "label": "Scenario",
-        "value": "TLS 1.3 handshake, encrypted application data, close_notify"
+        "value": "TLS 1.3 handshake, certificate, encrypted data, close_notify + TCP close"
       }
     },
     "node": {
       "client": "Client",
       "router": "Router",
       "internet": "Internet",
-      "server": "HTTPS server"
+      "server": "www.example.com"
     },
     "step": {
       "clientHello": {
@@ -865,9 +878,9 @@
         "description": "The server selects TLS 1.3 and TLS_AES_128_GCM_SHA256 and returns its random, session ID, and x25519 key share."
       },
       "encrypted": {
-        "title": "Encrypted handshake",
+        "title": "Certificate",
         "subtitle": "Server → client",
-        "description": "EncryptedExtensions, Certificate, CertificateVerify, and Finished travel in encrypted records. This page shows ciphertext only and does not fabricate certificate plaintext."
+        "description": "Certificate and CertificateVerify travel inside the encrypted handshake to prove the server identity and authenticate the handshake. This page shows ciphertext only and does not fabricate certificate plaintext."
       },
       "finished": {
         "title": "Client Finished",
@@ -875,14 +888,14 @@
         "description": "The client verifies the server handshake and sends its Finished. The handshake completes and application data can flow."
       },
       "application": {
-        "title": "Application data",
+        "title": "Encrypted data",
         "subtitle": "Server → client",
-        "description": "The outer TLS record type is application_data and the inner plaintext is AEAD-encrypted. This example marks the payload opaque."
+        "description": "TLS 1.3 carries New Session Ticket, the HTTP request, and the response in this phase. Every record is AEAD-encrypted and the payload remains opaque."
       },
       "close": {
-        "title": "close_notify",
-        "subtitle": "Client → server",
-        "description": "In TLS 1.3 close_notify is an encrypted alert and still uses the application_data outer type. The payload remains opaque."
+        "title": "Close",
+        "subtitle": "Client ↔ server",
+        "description": "In TLS 1.3 close_notify is an encrypted alert that still uses the application_data outer type. The peers then close the TCP connection with FIN/ACK."
       }
     },
     "packet": {
@@ -922,58 +935,64 @@
       },
       "scenario": {
         "label": "Scenario",
-        "value": "GET / → 200 OK → Connection: close"
+        "value": "client request → DNS → TCP → GET/200 → page render"
       }
     },
     "node": {
       "client": "Client",
       "router": "Router",
       "internet": "Internet",
-      "server": "Web server"
+      "server": "Web server",
+      "resolver": "DNS resolver"
     },
     "step": {
+      "client": {
+        "title": "Client request",
+        "subtitle": "Browser prepares the request",
+        "description": "The browser resolves the target URL and prepares an HTTP request; no packet has been sent yet."
+      },
+      "dns": {
+        "title": "DNS lookup",
+        "subtitle": "Find the server IP",
+        "description": "The browser asks the DNS resolver for the A record of www.example.com and receives 203.0.113.10."
+      },
       "connect": {
-        "title": "Establish TCP connection",
-        "subtitle": "Client ↔ server",
-        "description": "HTTP/1.1 first establishes a TCP connection: SYN, SYN-ACK, ACK. This step reuses the TCP three-way handshake."
+        "title": "TCP connection",
+        "subtitle": "Open a reliable connection",
+        "description": "Client and server complete the three-way handshake using SYN, SYN-ACK, and ACK."
       },
-      "request": {
-        "title": "HTTP request",
-        "subtitle": "Client → server",
-        "description": "The client sends GET / HTTP/1.1 with Host, User-Agent, Accept, and Connection: close."
+      "exchange": {
+        "title": "HTTP exchange",
+        "subtitle": "Request and response",
+        "description": "The client sends GET / HTTP/1.1 and the server returns 200 OK, Content-Length, and an HTML body."
       },
-      "response": {
-        "title": "HTTP response",
-        "subtitle": "Server → client",
-        "description": "The server returns 200 OK, Date, Content-Type, Content-Length, and an HTML body. Content-Length matches the body size."
-      },
-      "close": {
-        "title": "Close connection",
-        "subtitle": "Client → server",
-        "description": "The response uses Connection: close; the client sends FIN + ACK and the server ACKs, closing the connection."
+      "render": {
+        "title": "Page render",
+        "subtitle": "Browser displays the page",
+        "description": "The browser parses the HTML and paints the page. The response uses Connection: close; teardown is not a separate step."
       }
     },
     "packet": {
       "1": {
-        "info": "SYN: establish TCP connection"
+        "info": "Standard query A www.example.com"
       },
       "2": {
-        "info": "SYN-ACK: server accepts"
+        "info": "Response A 203.0.113.10"
       },
       "3": {
-        "info": "ACK: TCP connection established"
+        "info": "SYN: open the TCP connection"
       },
       "4": {
-        "info": "GET / HTTP/1.1 request"
+        "info": "SYN-ACK: server acknowledges"
       },
       "5": {
-        "info": "200 OK with HTML body"
+        "info": "ACK: TCP connection established"
       },
       "6": {
-        "info": "FIN + ACK: client closes connection"
+        "info": "GET / HTTP/1.1 request"
       },
       "7": {
-        "info": "ACK: server acknowledges close"
+        "info": "200 OK + HTML body"
       }
     }
   },
@@ -1074,68 +1093,77 @@
       },
       "scenario": {
         "label": "Scenario",
-        "value": "Initial → Handshake → 1-RTT request/response → close"
+        "value": "choose HTTP/3 → Initial → certificate → Finished+GET → response → migration"
       }
     },
     "node": {
       "client": "Client",
       "router": "Router",
       "internet": "Internet",
-      "server": "HTTP/3 server"
+      "server": "www.example.com"
     },
     "step": {
+      "select": {
+        "title": "Choose HTTP/3",
+        "subtitle": "The previous visit said it works",
+        "description": "The browser chooses HTTP/3 based on Alt-Svc or a previous connection. No packet is sent in this step."
+      },
       "initial": {
-        "title": "QUIC Initial",
-        "subtitle": "Client → server",
-        "description": "The client sends a QUIC Initial long-header packet; DCID/SCID and version are visible. The CRYPTO frame carrying ClientHello is encrypted, so this page shows opaque ciphertext only."
+        "title": "INITIAL packet",
+        "subtitle": "Client Hello goes first",
+        "description": "The client sends a QUIC Initial carrying ClientHello in a CRYPTO frame. The long header, version, and connection IDs are visible; the payload stays opaque."
       },
       "serverHandshake": {
-        "title": "Server Initial / Handshake",
-        "subtitle": "Server → client",
-        "description": "The server returns Initial and Handshake packets. QUIC frame types and packet numbers are described for teaching, but payloads stay opaque and no TLS plaintext is fabricated."
+        "title": "SERVER HELLO",
+        "subtitle": "Then the encrypted certificate",
+        "description": "The server returns Initial and Handshake packets with ServerHello and an encrypted certificate chain. The certificate contents stay opaque."
       },
-      "complete": {
-        "title": "Handshake complete",
-        "subtitle": "Client → server",
-        "description": "The client sends a Handshake packet to complete the QUIC/TLS handshake. HTTP/3 can now use 1-RTT short-header packets."
-      },
-      "request": {
-        "title": "1-RTT request headers",
-        "subtitle": "Client → server",
-        "description": "The client sends a STREAM frame in a short-header 1-RTT packet carrying HTTP/3 HEADERS and a QPACK block; both remain opaque."
+      "finished": {
+        "title": "FINISHED + GET",
+        "subtitle": "Request after one round trip",
+        "description": "The client sends Finished and an HTTP/3 HEADERS frame (GET /) in a 1-RTT packet."
       },
       "response": {
-        "title": "Response DATA",
-        "subtitle": "Server → client",
-        "description": "The server returns HTTP/3 HEADERS/DATA in 1-RTT packets. HTTP/3 frame headers, stream IDs, and QPACK are teaching notes and are not fabricated as plaintext fields."
+        "title": "Response",
+        "subtitle": "On its own stream",
+        "description": "The server returns HEADERS/DATA in 1-RTT. HTTP/3 stream IDs and QPACK are teaching annotations only."
       },
-      "close": {
-        "title": "Connection close",
-        "subtitle": "Client → server",
-        "description": "The client sends a CONNECTION_CLOSE-style frame to end the QUIC connection; the close frame is inside 1-RTT ciphertext, so its payload remains opaque."
+      "migration": {
+        "title": "New network",
+        "subtitle": "Identified by ID, not address",
+        "description": "QUIC identifies the connection by connection ID, so it survives a network change. This step uses an ACK to show confirmation after migration, not connection close."
       }
     },
     "packet": {
       "1": {
-        "info": "QUIC Initial: ClientHello (encrypted)"
+        "info": "Initial, CRYPTO (ClientHello part 1)"
       },
       "2": {
-        "info": "Server Initial (encrypted)"
+        "info": "Initial, CRYPTO (ClientHello part 2), PADDING"
       },
       "3": {
-        "info": "Server Handshake (encrypted)"
+        "info": "Initial, ACK, CRYPTO (ServerHello)"
       },
       "4": {
-        "info": "Client Handshake (encrypted)"
+        "info": "Handshake, CRYPTO (certificate part 1)"
       },
       "5": {
-        "info": "1-RTT STREAM: HTTP/3 HEADERS + QPACK (opaque)"
+        "info": "Handshake, CRYPTO (certificate part 2)"
       },
       "6": {
-        "info": "1-RTT STREAM: HTTP/3 DATA (opaque)"
+        "info": "Handshake, CRYPTO (Certificate Verify, Finished)"
       },
       "7": {
-        "info": "1-RTT CONNECTION_CLOSE (opaque)"
+        "info": "Handshake, ACK, CRYPTO (Finished)"
+      },
+      "8": {
+        "info": "1-RTT, HTTP/3 HEADERS (GET /)"
+      },
+      "9": {
+        "info": "1-RTT, HANDSHAKE_DONE, HTTP/3 HEADERS (200), DATA"
+      },
+      "10": {
+        "info": "1-RTT, ACK (after migration)"
       }
     }
   }

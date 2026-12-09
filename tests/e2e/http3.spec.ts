@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('HTTP/3 vertical slice: QUIC Initial, 1-RTT, and opaque payloads', async ({ page }) => {
+test('HTTP/3 vertical slice: selection, Initial, 1-RTT, and migration', async ({ page }) => {
   await page.goto('/protocol/http3');
 
   await expect(page.getByTestId('protocol-title')).toHaveText('HTTP/3');
@@ -11,15 +11,14 @@ test('HTTP/3 vertical slice: QUIC Initial, 1-RTT, and opaque payloads', async ({
   await expect(page.getByTestId('timeline-time')).toContainText('6.00 s / 6.00 s', {
     timeout: 12000,
   });
-  await expect(page.getByTestId('packet-row')).toHaveCount(7);
+  await expect(page.getByTestId('packet-row')).toHaveCount(10);
   await expect(page.getByText('已完成')).toBeVisible();
 
   await page.getByTestId('step-button').nth(4).click();
   await expect(page.getByTestId('timeline-time')).toContainText('4.00 s / 6.00 s');
-  await expect(page.getByTestId('packet-row')).toHaveCount(5);
-  await expect(page.getByTestId('packet-row').nth(4)).toContainText('QPACK');
+  await expect(page.getByTestId('packet-row')).toHaveCount(8);
 
-  await page.getByTestId('packet-row').nth(4).click();
+  await page.getByTestId('packet-row').filter({ hasText: 'HEADERS（GET /）' }).click();
   await expect(page.getByRole('tab', { name: 'QUIC Packet' })).toHaveAttribute(
     'aria-selected',
     'true',

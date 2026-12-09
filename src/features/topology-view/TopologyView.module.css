@@ -23,6 +23,7 @@
 .wiredLink {
   stroke: var(--link-wired);
   stroke-width: 1.4;
+  stroke-dasharray: 6 4;
 }
 
 .wirelessLink {
@@ -38,14 +39,22 @@
   stroke-linecap: round;
 }
 
+/* Step path stays dashed; only a passing packet turns a segment solid. */
+.highlightedLink {
+  stroke: var(--flow-color, var(--link-active));
+  stroke-width: 2.2;
+}
+
 .activeLink {
   stroke: var(--flow-color, var(--link-active));
   stroke-width: 2.6;
+  stroke-dasharray: none;
 }
 
 .traversedLink {
   stroke: var(--flow-color, var(--link-active));
   stroke-width: 1.8;
+  stroke-dasharray: none;
   opacity: 0.45;
 }
 

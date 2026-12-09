@@ -66,6 +66,8 @@ function LinkArrows({
     : suppressBaseHighlight
       ? false
       : backwardActive;
+  const highlightedForward = !hasTransfer && !suppressBaseHighlight && forwardActive;
+  const highlightedBackward = !hasTransfer && !suppressBaseHighlight && backwardActive;
   const forwardAccent = animatedForward || traversedForward ? transferAccent : accent;
   const backwardAccent = animatedBackward || traversedBackward ? transferAccent : accent;
   const { ux, uy, forward, backward } = geometry;
@@ -77,6 +79,20 @@ function LinkArrows({
         ? styles.wirelessLink
         : styles.logicalLink;
   const baseArrowClass = styles[`${kind}Arrow`];
+  const forwardLineClass = animatedForward
+    ? styles.activeLink
+    : traversedForward
+      ? styles.traversedLink
+      : highlightedForward
+        ? `${baseLineClass} ${styles.highlightedLink}`
+        : baseLineClass;
+  const backwardLineClass = animatedBackward
+    ? styles.activeLink
+    : traversedBackward
+      ? styles.traversedLink
+      : highlightedBackward
+        ? `${baseLineClass} ${styles.highlightedLink}`
+        : baseLineClass;
   const forwardStyle = forwardAccent
     ? ({ '--flow-color': PACKET_ACCENT_COLOR[forwardAccent] } as CSSProperties)
     : undefined;
@@ -91,9 +107,7 @@ function LinkArrows({
         y1={forward.start.y}
         x2={forward.lineEnd.x}
         y2={forward.lineEnd.y}
-        className={
-          showForward ? styles.activeLink : traversedForward ? styles.traversedLink : baseLineClass
-        }
+        className={forwardLineClass}
         data-arrow="forward"
         data-edge-id={forwardEdgeId}
         data-active={showForward || undefined}
@@ -120,13 +134,7 @@ function LinkArrows({
         y1={backward.start.y}
         x2={backward.lineEnd.x}
         y2={backward.lineEnd.y}
-        className={
-          showBackward
-            ? styles.activeLink
-            : traversedBackward
-              ? styles.traversedLink
-              : baseLineClass
-        }
+        className={backwardLineClass}
         data-arrow="backward"
         data-edge-id={backwardEdgeId}
         data-active={showBackward || undefined}
@@ -459,6 +467,7 @@ export function TopologyView({
                   data-testid="in-flight-ball"
                   data-edge-id={activeTransfer.edge.edgeId}
                   data-accent={activeTransfer.accent}
+                  data-delivery={activeTransfer.packet.delivery}
                   style={{ filter: `drop-shadow(0 0 5px ${color})` }}
                 >
                   {tail &&

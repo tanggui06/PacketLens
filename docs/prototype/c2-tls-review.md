@@ -1,12 +1,12 @@
 # C2 TLS 协议复核记录
 
-状态：**已通过人工 RFC 复核（2026-12-08）**
+状态：**已通过人工 RFC 复核（2026-12-08）；2026-12-09 参考站对齐更新待复核签字**
 
 ## 场景
 
-- 客户端 `192.0.2.10:49153` ↔ HTTPS 服务器 `198.51.100.20:443`
+- 客户端 `192.168.1.10:52411` ↔ www.example.com `203.0.113.10:443`
 - 路径：客户端 → 路由器 → 互联网 → 服务器
-- 6 个步骤、6 个数据包：ClientHello、ServerHello、加密握手、客户端 Finished、加密应用数据、close_notify
+- 6 个步骤、6 个数据包：ClientHello、ServerHello、证书、Finished、加密数据、关闭
 - 时长：6000 ms
 
 ## RFC 依据
@@ -26,7 +26,7 @@
 - ServerHello：
   - handshake type 2，handshake length 118。
   - TLS 1.3、cipher suite 0x1301、x25519 key share、会话 ID echo。
-- 加密握手 / 客户端 Finished / 应用数据 / close_notify：
+- 证书 / Finished / 加密数据 / 关闭：
   - 外层 content type 23（application_data）。
   - 负载层 `opaque: true`，字段为空，不伪造 EncryptedExtensions/Certificate/CertificateVerify/Finished 明文。
   - close_notify 不显示为明文 alert。
@@ -43,4 +43,4 @@
 - [x] RFC 8446 条款逐项确认
 
 复核人：唐乾诚  
-复核日期：2026-12-08
+复核日期：2026-12-08（2026-12-09 按参考站节点/步骤规则复审；包级仍保持 6 个 TLS 记录）

@@ -14,24 +14,25 @@ describe('HTTP/1.1 data', () => {
     expect(HTTP1_GOLDEN_FIXTURES).toHaveLength(3);
   });
 
-  it('models TCP setup, request, response, and close', () => {
-    expect(HTTP1_PROTOCOL.timeline.steps).toHaveLength(4);
+  it('models DNS lookup, TCP setup, HTTP exchange, and page render', () => {
+    expect(HTTP1_PROTOCOL.timeline.steps).toHaveLength(5);
     expect(HTTP1_PROTOCOL.timeline.packets).toHaveLength(7);
     expect(HTTP1_PROTOCOL.timeline.durationMs).toBe(5000);
     expect(HTTP1_PROTOCOL.scene.nodes.map((node) => node.deviceType)).toEqual([
       'client',
       'router',
       'cloud',
+      'dns-server',
       'server',
     ]);
   });
 
   it('keeps an HTTP layer after TCP and matches Content-Length to the body', () => {
     const request = HTTP1_PROTOCOL.timeline.packets.find(
-      (packet) => packet.id === 'http1-packet-4',
+      (packet) => packet.id === 'http1-packet-6',
     );
     const response = HTTP1_PROTOCOL.timeline.packets.find(
-      (packet) => packet.id === 'http1-packet-5',
+      (packet) => packet.id === 'http1-packet-7',
     );
 
     expect(request?.layers.map((layer) => layer.protocol)).toEqual([

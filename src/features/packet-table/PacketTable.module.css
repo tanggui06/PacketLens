@@ -37,14 +37,7 @@
   align-items: center;
 }
 
-.accentDns {
-  --accent: var(--packet-dns-border);
-  border-color: var(--packet-dns-border);
-  background: var(--packet-dns-bg);
-  color: var(--packet-dns-text);
-}
-
-.accentTcp {
+.accentControl {
   --accent: var(--packet-tcp-border);
   border-color: var(--packet-tcp-border);
   background: var(--packet-tcp-bg);
@@ -191,6 +184,29 @@
 .current {
   background: var(--selected-bg);
   box-shadow: inset 3px 0 0 var(--selected-border);
+}
+
+.statusLost,
+.statusRetransmission {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 5px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.statusLost {
+  border-color: var(--data-amber);
+  background: color-mix(in srgb, var(--data-amber) 14%, var(--surface));
+  color: var(--data-amber);
+}
+
+.statusRetransmission {
+  border-color: var(--border-strong);
+  color: var(--text-muted);
 }
 
 .cellName {

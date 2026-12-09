@@ -14,9 +14,9 @@ export { HTTP2_GOLDEN_FIXTURES } from './golden';
 
 const CLIENT_MAC = '02:00:5e:00:53:0a';
 const SERVER_MAC = '02:00:5e:00:53:20';
-const CLIENT_IP = '192.0.2.10';
-const ROUTER_IP = '192.0.2.1';
-const SERVER_IP = '198.51.100.20';
+const CLIENT_IP = '192.168.1.10';
+const ROUTER_IP = '192.168.1.1';
+const SERVER_IP = '203.0.113.10';
 const CLIENT_PORT = 49155;
 const SERVER_PORT = 80;
 const WINDOW = 64240;
@@ -286,6 +286,21 @@ const packets = [
     segments: SEGMENTS['http2-packet-7']!,
   }),
 ];
+
+const PACKET_ROLES: Record<string, 'control' | 'request' | 'response'> = {
+  'http2-packet-1': 'control',
+  'http2-packet-2': 'control',
+  'http2-packet-3': 'request',
+  'http2-packet-4': 'request',
+  'http2-packet-5': 'response',
+  'http2-packet-6': 'response',
+  'http2-packet-7': 'control',
+};
+
+for (const packet of packets) {
+  const role = PACKET_ROLES[packet.id];
+  if (role) packet.role = role;
+}
 
 export const HTTP2_PROTOCOL: ProtocolDefinition = {
   id: 'http2',

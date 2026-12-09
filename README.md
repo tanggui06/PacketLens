@@ -35,6 +35,8 @@ npm run build         # 类型检查 + 生产构建（含 PWA manifest/SW）
 - 冻结基线：[docs/baseline/01-development-baseline.md](docs/baseline/01-development-baseline.md)
 - 部署说明：[docs/deployment.md](docs/deployment.md)
 - C1.5 视觉审查：[docs/prototype/c1.5-visual-review.md](docs/prototype/c1.5-visual-review.md)
+- 拓扑构建规则：[docs/prototype/topology-construction-rules.md](docs/prototype/topology-construction-rules.md)
+- 六协议参考对齐审计：[docs/prototype/reference-alignment-audit.md](docs/prototype/reference-alignment-audit.md)
 - C2 TCP 复核：[docs/prototype/c2-tcp-review.md](docs/prototype/c2-tcp-review.md)
 - C2 TLS 复核：[docs/prototype/c2-tls-review.md](docs/prototype/c2-tls-review.md)
 - C2 HTTP/1.1 复核：[docs/prototype/c2-http1-review.md](docs/prototype/c2-http1-review.md)
@@ -53,38 +55,38 @@ npm run build         # 类型检查 + 生产构建（含 PWA manifest/SW）
 - 桌面满宽，按视口高度分配；底部控制台 300–380px；1280×800 可见 5 行、1920×1080 可见 7 行数据包；检查器打开时底部控制台压缩为 220px。
 - 1280/768/390/360 无页面级横向滚动；桌面无页面纵向滚动。
 - DNS 流程按参考站调整为：客户端 → 路由器 → 互联网云 → DNS 解析器 / 根 / .com TLD / 权威服务器。
-- 链路使用双向箭头，当前方向加粗；数据到达目标节点时图标跳动；节点圆圈已移除。
+- 链路常态为双向虚线，仅数据包当前方向段转为实线并加粗；数据到达目标节点时图标跳动；节点圆圈已移除。
 - 步骤切换驱动拓扑路径和节点状态；数据包表格标记当前步骤行，当前包自动滚入可视区。
 - 设备图形直接使用用户提供的矢量与位图素材（`public/devices/`）。
 - 暖纸 + 深海蓝令牌；链路/网格改为蓝色体系；深浅对比度测试。
-- 当前 106 个单元/组件测试、44 条 E2E + 1 条离线 E2E；六协议 golden fixtures 与 i18n key parity 通过。
+- 当前 111 个单元/组件测试、45 条 E2E + 1 条离线 E2E；六协议 golden fixtures 与 i18n key parity 通过。
 
 ## C2 进度
 
 已完成 **TCP**：
 
-- 9 个步骤、9 个数据包：SYN → SYN-ACK → ACK → 数据 → ACK → 主动 FIN → ACK → 被动 FIN → 最终 ACK。
-- TCP 首部字段：端口、Seq/Ack、Data Offset、8 个标志位、Window、Checksum、Urgent Pointer、SYN/SYN-ACK 的 MSS 选项。
+- 6 个步骤、14 个数据包：打开连接 → 发送数据 → 返回两个报文段（其中一个丢失）→ 发现缺口（SACK 重复 ACK）→ 重传缺口 → 关闭连接。
+- TCP 首部字段：端口、Seq/Ack、Data Offset、8 个标志位、Window、Checksum、Urgent Pointer、MSS 与 SACK 选项；丢包与重传状态在数据包表中标记，丢失包动画在链路中段停止。
 - 应用负载作为 opaque 层展示，不伪造明文。
-- 3 组 golden fixtures；序号算术、标志组合、TCP checksum 断言。
+- 5 组 golden fixtures；序号算术、标志组合、丢包/SACK/重传状态与 TCP checksum 断言。
 - `/protocol/tcp` E2E：播放、步骤跳转、数据包检查器、刷新恢复。
 
 已完成 **TLS**：
 
-- 6 个步骤、6 个数据包：ClientHello → ServerHello → 加密握手 → 客户端 Finished → 加密应用数据 → close_notify。
+- 6 个步骤、6 个数据包：ClientHello → ServerHello → 证书 → Finished → 加密数据 → 关闭。
 - 层结构：Ethernet II / IPv4 / TCP / TLS Record / Handshake 或 Encrypted payload。
 - ClientHello：random、session ID、TLS_AES_128_GCM_SHA256、SNI、supported_versions、signature_algorithms、x25519 key share、ALPN h2。
 - ServerHello：TLS 1.3、x25519 key share、会话 ID echo。
-- 加密握手/Finished/应用数据/close_notify 只展示 opaque 负载，不伪造证书明文。
+- 证书/Finished/加密数据/关闭只展示 opaque 负载，不伪造证书明文。
 - 3 组 golden fixtures；`/protocol/tls` E2E 覆盖明文 Handshake 和 opaque 记录。
 
 已完成 **HTTP/1.1**：
 
-- 4 个步骤、7 个数据包：TCP 建立、HTTP 请求、HTTP 响应、关闭。
+- 5 个步骤、7 个数据包：客户端请求、DNS 解析、TCP 连接、HTTP 交换、页面渲染（DNS 2 + TCP 3 + HTTP 2）。
 - 请求：`GET / HTTP/1.1`、Host、User-Agent、Accept、Connection。
 - 响应：`200 OK`、Date、Content-Type、`Content-Length: 42`、HTML 正文、Connection: close。
 - 层结构：Ethernet II / IPv4 / TCP / HTTP/1.1（文本）。
-- 3 组 golden fixtures：请求行与头部、响应状态行与头部、关闭。
+- 3 组 golden fixtures：DNS 查询/响应、请求行与头部、响应状态行与头部。
 - `/protocol/http1` E2E 覆盖请求/响应检查器和 Content-Length。
 
 已完成 **HTTP/2**：
@@ -99,7 +101,7 @@ npm run build         # 类型检查 + 生产构建（含 PWA manifest/SW）
 
 已完成 **HTTP/3**：
 
-- 6 个步骤、7 个数据包：QUIC Initial、服务器 Initial/Handshake、握手完成、1-RTT 请求、响应 DATA、连接关闭。
+- 6 个步骤、10 个数据包：选择 HTTP/3、INITIAL、SERVER HELLO/证书、FINISHED + GET、响应、新网络（连接迁移）。
 - QUIC 长头/短头、Version、DCID/SCID、Packet Number、Length varint。
 - QUIC payload 全部 opaque；HTTP/3 HEADERS/DATA、stream ID、QPACK 仅作为教学说明，不伪造解密字节。
 - UDP 443、IPv4 与 UDP checksum。
@@ -144,10 +146,10 @@ C2 六协议均已完成，五份复核记录已于 2026-12-08 通过人工签�
 
 - **WCAG 2.2 AA**：axe 扩展为 WCAG 2.2 A/AA 并启用 `target-size`，当前零违规；新增路由标题/焦点、快捷键开关、tab 键盘行为、对话框栈与 SVG 描述。人工读屏与 200% 缩放已签字，见 [docs/acceptance/p1-wcag-2.2-aa.md](docs/acceptance/p1-wcag-2.2-aa.md)。
 - **移动拓扑**：≤1023px 使用分层紧凑布局，四节点协议纵向排列，DNS 四角色 2×2；标签接近 1:1，桌面布局不变。
-- **拆包**：路由与命令面板按需加载，首页使用轻量协议清单；入口 472.40 KB minified / 146.74 KB gzip，`/protocol/dns` 首屏约 172.98 KB gzip，无 500 KB 告警。
-- **验证**：30 个单元测试文件 / 106 用例、44 条 E2E、离线搜索、四浏览器矩阵通过。
-- **体验优化**：时间轴按 50× 放慢（DNS 5.00 s、TCP 9.00 s）；数据包序号按 DNS/TCP/请求/响应着色并带图例；右栏新增流程、数据概览与协议层。
-- **方向性传输动画**：圆球严格沿实际 `forward` / `backward` 连线移动，当前段强高亮、已走过段淡色，反向线不点亮；到达后由播放时钟驱动节点弹跳，线恢复；单步、下一包和整体播放共用同一时钟。六协议当前无重叠 in-flight 包，采用单主球方案。
+- **拆包**：路由与命令面板按需加载，首页使用轻量协议清单；入口 473.94 KB minified / 147.30 KB gzip，`/protocol/dns` 首屏约 174.7 KB gzip，无 500 KB 告警。
+- **验证**：30 个单元测试文件 / 111 用例、45 条 E2E、离线搜索、四浏览器矩阵通过。
+- **体验优化**：时间轴按 50× 放慢（DNS 5.00 s、TCP 9.00 s）；数据包序号按控制/请求/响应语义着色并带图例；右栏新增流程、数据概览与协议层。
+- **方向性传输动画**：链路常态为双向虚线，仅数据包当前方向段转为实线；圆球严格沿实际 `forward` / `backward` 连线移动，当前段强高亮、已走过段淡色实线，反向线不点亮；到达后由播放时钟驱动节点弹跳，线恢复虚线；单步、下一包和整体播放共用同一时钟。六协议当前无重叠 in-flight 包，采用单主球方案。
 
 ## 部署
 

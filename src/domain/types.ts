@@ -83,6 +83,8 @@ export interface Layer {
   fields: Field[];
 }
 
+export type PacketRole = 'control' | 'request' | 'response';
+
 export interface Packet {
   id: Id;
   stepId: Id;
@@ -95,6 +97,9 @@ export interface Packet {
   infoKey: string;
   bytes: number[];
   layers: Layer[];
+  delivery?: 'delivered' | 'lost';
+  retransmissionOf?: Id;
+  role?: PacketRole;
 }
 
 export interface Timeline {

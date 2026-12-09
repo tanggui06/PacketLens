@@ -98,6 +98,9 @@ export const PacketSchema: z.ZodType<Packet> = z.object({
   infoKey: z.string().min(1),
   bytes: z.array(z.number().int().min(0).max(255)),
   layers: z.array(LayerSchema).min(1),
+  delivery: z.enum(['delivered', 'lost']).optional(),
+  retransmissionOf: z.string().min(1).optional(),
+  role: z.enum(['control', 'request', 'response']).optional(),
 });
 
 export const TimelineSchema: z.ZodType<Timeline> = z.object({

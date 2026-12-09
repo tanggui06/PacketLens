@@ -317,6 +317,22 @@ for (const packet of packets) {
   packet.routeNodeIds = ROUTES[packet.id];
 }
 
+const PACKET_ROLES: Record<string, 'control' | 'request' | 'response'> = {
+  'dns-packet-1': 'request',
+  'dns-packet-2': 'request',
+  'dns-packet-3': 'response',
+  'dns-packet-4': 'request',
+  'dns-packet-5': 'response',
+  'dns-packet-6': 'request',
+  'dns-packet-7': 'response',
+  'dns-packet-8': 'response',
+};
+
+for (const packet of packets) {
+  const role = PACKET_ROLES[packet.id];
+  if (role) packet.role = role;
+}
+
 export const DNS_PROTOCOL: ProtocolDefinition = {
   id: 'dns',
   group: 'application',

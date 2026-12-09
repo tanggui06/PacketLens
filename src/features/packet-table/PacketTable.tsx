@@ -6,8 +6,7 @@ import { formatMs } from '../../lib/time';
 import styles from './PacketTable.module.css';
 
 const ACCENT_CLASS: Record<PacketAccent, string> = {
-  dns: styles.accentDns,
-  tcp: styles.accentTcp,
+  control: styles.accentControl,
   request: styles.accentRequest,
   response: styles.accentResponse,
 };
@@ -60,12 +59,8 @@ export function PacketTable({
         </h2>
         <ul className={styles.legend} aria-label={t('packetTable.legend')}>
           <li>
-            <span className={`${styles.dot} ${styles.accentDns}`} aria-hidden="true" />
-            {t('packetTable.legendDns')}
-          </li>
-          <li>
-            <span className={`${styles.dot} ${styles.accentTcp}`} aria-hidden="true" />
-            {t('packetTable.legendTcp')}
+            <span className={`${styles.dot} ${styles.accentControl}`} aria-hidden="true" />
+            {t('packetTable.legendControl')}
           </li>
           <li>
             <span className={`${styles.dot} ${styles.accentRequest}`} aria-hidden="true" />
@@ -126,6 +121,8 @@ export function PacketTable({
                   data-testid="packet-row"
                   data-state={isCurrent ? 'current' : inStep ? 'step' : undefined}
                   data-step-active={inStep || undefined}
+                  data-delivery={packet.delivery}
+                  data-retransmission={packet.retransmissionOf ? 'true' : undefined}
                   tabIndex={0}
                   onClick={() => onSelect(packet)}
                   onKeyDown={(event) => {
@@ -157,7 +154,17 @@ export function PacketTable({
                   </td>
                   <td>{packet.protocolLabel}</td>
                   <td className={styles.mono}>{packet.bytes.length} B</td>
-                  <td className={styles.info}>{t(packet.infoKey)}</td>
+                  <td className={styles.info}>
+                    {packet.delivery === 'lost' ? (
+                      <span className={styles.statusLost}>{t('packetTable.lost')}</span>
+                    ) : null}
+                    {packet.retransmissionOf ? (
+                      <span className={styles.statusRetransmission}>
+                        {t('packetTable.retransmission')}
+                      </span>
+                    ) : null}
+                    {t(packet.infoKey)}
+                  </td>
                 </tr>
               );
             })}

@@ -27,7 +27,7 @@ test('TLS 1.3 vertical slice: hello, encrypted handshake, and opaque records', a
   await expect(page.getByTestId('field-detail')).toBeVisible();
   await expect(page.getByTestId('field-detail')).toContainText('bitOffset');
 
-  await page.getByRole('button', { name: '关闭' }).click();
+  await page.getByTestId('inspector').getByRole('button', { name: '关闭' }).click();
   await page.getByTestId('step-button').nth(3).click();
   await page.getByTestId('packet-row').nth(2).click();
   await expect(page.getByRole('tab', { name: 'TLS Record' })).toHaveAttribute(

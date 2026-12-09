@@ -8,6 +8,15 @@ async function seek(page: Page, timeMs: number) {
   }, timeMs);
 }
 
+async function linkDashes(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('line[data-edge-id]')].map((line) => ({
+      edgeId: line.getAttribute('data-edge-id'),
+      dash: getComputedStyle(line).strokeDasharray,
+    })),
+  );
+}
+
 async function ballGeometry(page: Page) {
   return page.evaluate(() => {
     const ball = document.querySelector('[data-testid="in-flight-ball"]');
@@ -43,6 +52,23 @@ async function ballGeometry(page: Page) {
     };
   });
 }
+
+test('keeps idle links dashed and only the passing segment solid', async ({ page }) => {
+  await page.goto('/protocol/dns');
+  await expect(page.getByTestId('protocol-title')).toHaveText('DNS');
+  await page.getByTestId('step-button').nth(0).click();
+  await expect(page.getByTestId('step-detail')).toBeVisible();
+
+  const idle = await linkDashes(page);
+  expect(idle.length).toBeGreaterThan(0);
+  expect(idle.filter((line) => line.dash === 'none')).toEqual([]);
+
+  await seek(page, 100);
+  const solid = (await linkDashes(page))
+    .filter((line) => line.dash === 'none')
+    .map((line) => line.edgeId);
+  expect(solid).toEqual(['link-client-router:forward']);
+});
 
 test('the ball follows the rendered forward directional line', async ({ page }) => {
   await page.goto('/protocol/dns');

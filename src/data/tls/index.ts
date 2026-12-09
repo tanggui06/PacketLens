@@ -223,6 +223,20 @@ const packets = [
   }),
 ];
 
+const PACKET_ROLES: Record<string, 'control' | 'request' | 'response'> = {
+  'tls-packet-1': 'control',
+  'tls-packet-2': 'control',
+  'tls-packet-3': 'control',
+  'tls-packet-4': 'control',
+  'tls-packet-5': 'response',
+  'tls-packet-6': 'control',
+};
+
+for (const packet of packets) {
+  const role = PACKET_ROLES[packet.id];
+  if (role) packet.role = role;
+}
+
 export const TLS_PROTOCOL: ProtocolDefinition = {
   id: 'tls',
   group: 'security',

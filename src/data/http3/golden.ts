@@ -6,27 +6,27 @@ export const HTTP3_GOLDEN_FIXTURES = [
     packetId: 'http3-packet-1',
     packetNumber: 0,
     payloadLength: 96,
-    checksum: 7396,
+    checksum: 2937,
   },
   {
     id: 'handshake',
-    packetId: 'http3-packet-3',
+    packetId: 'http3-packet-4',
     packetNumber: 1,
     payloadLength: 64,
-    checksum: 47112,
+    checksum: 42653,
   },
   {
     id: 'oneRtt',
-    packetId: 'http3-packet-5',
+    packetId: 'http3-packet-8',
     packetNumber: 2,
     payloadLength: 48,
-    checksum: 21220,
+    checksum: 17018,
   },
 ] as const;
 
 export const HTTP3_TEACHING_FRAMES = [
-  { packetId: 'http3-packet-5', frame: 'HEADERS', streamId: 0, qpackOpaque: true },
-  { packetId: 'http3-packet-6', frame: 'DATA', streamId: 0, qpackOpaque: false },
+  { packetId: 'http3-packet-8', frame: 'HEADERS', streamId: 0, qpackOpaque: true },
+  { packetId: 'http3-packet-9', frame: 'DATA', streamId: 0, qpackOpaque: false },
 ] as const;
 
 function findPacket(protocol: ProtocolDefinition, packetId: string): Packet | undefined {
@@ -99,11 +99,11 @@ export function validateHttp3Golden(protocol: ProtocolDefinition): string[] {
     if (version?.raw !== 1) issues.push('V-12: http3-packet-1 QUIC version must be 1');
   }
 
-  const oneRtt = findPacket(protocol, 'http3-packet-5');
+  const oneRtt = findPacket(protocol, 'http3-packet-8');
   if (oneRtt) {
-    const firstByte = findField(oneRtt, 'http3-packet-5.quic.firstByte');
+    const firstByte = findField(oneRtt, 'http3-packet-8.quic.firstByte');
     if (!String(firstByte?.display).includes('short header')) {
-      issues.push('V-12: http3-packet-5 must use a QUIC short header');
+      issues.push('V-12: http3-packet-8 must use a QUIC short header');
     }
     if (
       oneRtt.layers.some((layer) => layer.fields.some((field) => /http3\.headers/i.test(field.id)))

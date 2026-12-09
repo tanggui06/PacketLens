@@ -38,8 +38,11 @@ export interface TcpPacketInput {
   window?: number;
   urgentPointer?: number;
   mss?: number;
+  sack?: Array<{ left: number; right: number }>;
   payload?: number[];
   protocolLabel?: string;
+  delivery?: 'delivered' | 'lost';
+  retransmissionOf?: string;
 }
 
 function u16(value: number): number[] {
@@ -140,7 +143,9 @@ export function buildTcpPacket(input: TcpPacketInput): Packet {
   const window = input.window ?? 64240;
   const urgentPointer = input.urgentPointer ?? 0;
   const payload = input.payload ?? [];
-  const optionsLength = input.mss === undefined ? 0 : 4;
+  const sack = input.sack ?? [];
+  const sackLength = sack.length === 0 ? 0 : 2 + sack.length * 8;
+  const optionsLength = (input.mss === undefined ? 0 : 4) + sackLength;
   const tcpHeaderLength = 20 + optionsLength;
   const tcpLength = tcpHeaderLength + payload.length;
   const totalLength = 20 + tcpLength;
@@ -160,6 +165,9 @@ export function buildTcpPacket(input: TcpPacketInput): Packet {
     0x00,
     ...u16(urgentPointer),
     ...(input.mss === undefined ? [] : [0x02, 0x04, ...u16(input.mss)]),
+    ...(sack.length === 0
+      ? []
+      : [0x05, sackLength, ...sack.flatMap((block) => [...u32(block.left), ...u32(block.right)])]),
   ];
   const tcpBytes = [...tcpHeader, ...payload];
   const tcpChecksumValue = tcpChecksum(input.srcIp, input.dstIp, tcpBytes);
@@ -585,6 +593,67 @@ export function buildTcpPacket(input: TcpPacketInput): Packet {
             ],
           ),
         ]),
+    ...(sack.length === 0
+      ? []
+      : [
+          field(
+            `${input.id}.tcp.sack`,
+            'field.tcp.sack',
+            'field.tcp.sack.description',
+            160 + (input.mss === undefined ? 0 : 32),
+            sackLength * 8,
+            `SACK=${sack.map((block) => `${block.left}-${block.right}`).join(', ')}`,
+            `SACK=${sack.map((block) => `${block.left}-${block.right}`).join(', ')}`,
+            TCP_SPEC,
+            false,
+            [
+              field(
+                `${input.id}.tcp.sack.kind`,
+                'field.tcp.optionKind',
+                'field.tcp.optionKind.description',
+                160 + (input.mss === undefined ? 0 : 32),
+                8,
+                5,
+                '5 (SACK)',
+                TCP_SPEC,
+              ),
+              field(
+                `${input.id}.tcp.sack.length`,
+                'field.tcp.optionLength',
+                'field.tcp.optionLength.description',
+                168 + (input.mss === undefined ? 0 : 32),
+                8,
+                sackLength,
+                `${sackLength}`,
+                TCP_SPEC,
+              ),
+              ...sack.flatMap((block, index) => [
+                field(
+                  `${input.id}.tcp.sack.block${index + 1}.left`,
+                  'field.tcp.sackLeft',
+                  'field.tcp.sackLeft.description',
+                  176 + (input.mss === undefined ? 0 : 32) + index * 64,
+                  32,
+                  block.left,
+                  `${block.left}`,
+                  TCP_SPEC,
+                  true,
+                ),
+                field(
+                  `${input.id}.tcp.sack.block${index + 1}.right`,
+                  'field.tcp.sackRight',
+                  'field.tcp.sackRight.description',
+                  208 + (input.mss === undefined ? 0 : 32) + index * 64,
+                  32,
+                  block.right,
+                  `${block.right}`,
+                  TCP_SPEC,
+                  true,
+                ),
+              ]),
+            ],
+          ),
+        ]),
   ];
 
   const layers: Layer[] = [
@@ -634,5 +703,7 @@ export function buildTcpPacket(input: TcpPacketInput): Packet {
     infoKey: input.infoKey,
     bytes,
     layers,
+    ...(input.delivery ? { delivery: input.delivery } : {}),
+    ...(input.retransmissionOf ? { retransmissionOf: input.retransmissionOf } : {}),
   };
 }

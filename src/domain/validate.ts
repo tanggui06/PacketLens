@@ -191,11 +191,25 @@ export function validateProtocol(protocol: ProtocolDefinition): string[] {
     }
   }
 
+  const packetIds = new Set(protocol.timeline.packets.map((packet) => packet.id));
+
   for (const packet of protocol.timeline.packets) {
     const step = stepById.get(packet.stepId);
     if (!step) {
       addIssue(issues, 'V-03', `Packet ${packet.id} references missing step ${packet.stepId}`);
       continue;
+    }
+    if (packet.retransmissionOf) {
+      if (!packetIds.has(packet.retransmissionOf)) {
+        addIssue(
+          issues,
+          'V-10',
+          `Packet ${packet.id} retransmits missing packet ${packet.retransmissionOf}`,
+        );
+      }
+      if (packet.retransmissionOf === packet.id) {
+        addIssue(issues, 'V-10', `Packet ${packet.id} cannot retransmit itself`);
+      }
     }
     if (!nodeIds.has(packet.srcNodeId) || !nodeIds.has(packet.dstNodeId)) {
       addIssue(issues, 'V-10', `Packet ${packet.id} references a missing node`);

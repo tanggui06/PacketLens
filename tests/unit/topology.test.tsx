@@ -134,7 +134,7 @@ describe('TopologyView', () => {
     renderTopology({ timeMs: 100 });
 
     expect(screen.getByTestId('in-flight-label')).toHaveTextContent('DNS');
-    expect(screen.getByTestId('in-flight-ball')).toHaveAttribute('data-accent', 'dns');
+    expect(screen.getByTestId('in-flight-ball')).toHaveAttribute('data-accent', 'request');
     expect(screen.getByTestId('in-flight-ball')).toHaveAttribute(
       'data-edge-id',
       'link-client-router:forward',

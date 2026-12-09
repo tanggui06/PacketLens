@@ -6,7 +6,7 @@ export const HTTP2_GOLDEN_FIXTURES = [
     packetId: 'http2-packet-1',
     prefaceLength: 24,
     settingsLength: 12,
-    checksum: 23540,
+    checksum: 19081,
   },
   {
     id: 'streams',
@@ -20,7 +20,7 @@ export const HTTP2_GOLDEN_FIXTURES = [
     packetId: 'http2-packet-7',
     increment: 1024,
     lastStreamId: 3,
-    checksum: 2856,
+    checksum: 63932,
   },
 ] as const;
 

@@ -60,6 +60,13 @@ export interface TransferFrame {
 }
 
 export const BOUNCE_MS = 480;
+const LOST_PROGRESS = 0.55;
+
+function travelEndMs(packet: Packet): number {
+  return packet.delivery === 'lost'
+    ? packet.sendMs + (packet.arriveMs - packet.sendMs) * LOST_PROGRESS
+    : packet.arriveMs;
+}
 
 export function nodeBounds(node: SceneNode) {
   if (node.deviceType === 'client') {
@@ -227,7 +234,7 @@ export function getArrivalBounce(
   settleProgress?: number | null,
 ): ArrivalBounce | null {
   const candidate = timeline.packets
-    .filter((packet) => packet.arriveMs <= timeMs)
+    .filter((packet) => packet.delivery !== 'lost' && packet.arriveMs <= timeMs)
     .sort((a, b) => b.arriveMs - a.arriveMs || a.id.localeCompare(b.id))[0];
   if (!candidate) return null;
 
@@ -248,19 +255,19 @@ export function getTransferFrame(
   settleProgress?: number | null,
 ): TransferFrame | null {
   const moving = timeline.packets
-    .filter((packet) => packet.sendMs < timeMs && timeMs < packet.arriveMs)
+    .filter((packet) => packet.sendMs < timeMs && timeMs < travelEndMs(packet))
     .sort((a, b) => b.sendMs - a.sendMs || a.id.localeCompare(b.id));
 
   let packet = moving[0];
   let phase: 'travel' | 'arrived' = 'travel';
   let progress = packet
-    ? Math.max(0, Math.min(1, (timeMs - packet.sendMs) / (packet.arriveMs - packet.sendMs)))
+    ? Math.max(0, Math.min(1, (timeMs - packet.sendMs) / (travelEndMs(packet) - packet.sendMs)))
     : 0;
   let bounceProgress = 0;
 
   if (!packet) {
     const arrived = timeline.packets
-      .filter((candidate) => candidate.arriveMs <= timeMs)
+      .filter((candidate) => candidate.delivery !== 'lost' && candidate.arriveMs <= timeMs)
       .sort((a, b) => b.arriveMs - a.arriveMs || a.id.localeCompare(b.id));
     const candidate = arrived[0];
     if (!candidate) return null;

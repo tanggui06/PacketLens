@@ -1,5 +1,7 @@
 import { DNS_PROTOCOL } from '../../src/data/dns';
+import { TCP_PROTOCOL } from '../../src/data/tcp';
 import {
+  getArrivalBounce,
   getLinkGeometry,
   getTransferFrame,
   packetEdges,
@@ -92,5 +94,27 @@ describe('directional topology edges', () => {
 
     expect(frame.edge.edgeId).toBe('link-internet-authoritative:backward');
     expect(distanceToSegment(frame.position, frame.edge.start, frame.edge.end)).toBeLessThan(0.001);
+  });
+});
+
+describe('lost packet transfer', () => {
+  const tcpNodes = new Map(TCP_PROTOCOL.scene.nodes.map((node) => [node.id, node]));
+
+  it('stops the ball partway and never triggers arrival', () => {
+    const frame = getTransferFrame(TCP_PROTOCOL.timeline, 3700, TCP_PROTOCOL, tcpNodes)!;
+    expect(frame.packet.id).toBe('tcp-packet-6');
+    expect(frame.phase).toBe('travel');
+    expect(frame.progress).toBeLessThan(1);
+
+    const afterLoss = getTransferFrame(TCP_PROTOCOL.timeline, 3900, TCP_PROTOCOL, tcpNodes);
+    expect(afterLoss?.packet.id).not.toBe('tcp-packet-6');
+    expect(getArrivalBounce(TCP_PROTOCOL.timeline, 3900)).toBeNull();
+  });
+
+  it('lets the retransmission use the normal travel path', () => {
+    const frame = getTransferFrame(TCP_PROTOCOL.timeline, 6300, TCP_PROTOCOL, tcpNodes)!;
+    expect(frame.packet.id).toBe('tcp-packet-9');
+    expect(frame.packet.retransmissionOf).toBe('tcp-packet-6');
+    expect(frame.phase).toBe('travel');
   });
 });

@@ -18,9 +18,9 @@ describe('HTTP/3 data', () => {
     expect(HTTP3_GOLDEN_FIXTURES).toHaveLength(3);
   });
 
-  it('models Initial, Handshake, 1-RTT, and close', () => {
+  it('models selection, Initial, Handshake, 1-RTT, response, and migration', () => {
     expect(HTTP3_PROTOCOL.timeline.steps).toHaveLength(6);
-    expect(HTTP3_PROTOCOL.timeline.packets).toHaveLength(7);
+    expect(HTTP3_PROTOCOL.timeline.packets).toHaveLength(10);
     expect(HTTP3_PROTOCOL.timeline.durationMs).toBe(6000);
     expect(HTTP3_PROTOCOL.scene.nodes.map((node) => node.deviceType)).toEqual([
       'client',
